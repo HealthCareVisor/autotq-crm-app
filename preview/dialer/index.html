@@ -1404,6 +1404,10 @@ body.tqbon .console{margin-right:400px}
 .tqneed{font-size:12.5px;color:var(--dang-t);margin:8px 0 0}
 .tqca{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tqb{overflow:hidden}
+.tqbf .tqbmic{flex:none;width:42px;height:42px;border:1px solid var(--line-3);background:var(--surface)}
+.tqbmic.on{background:var(--coral-btn);border-color:var(--coral-btn);color:#fff;box-shadow:0 0 0 4px rgba(216,90,48,.22)}
+.tqvf .tqbmic{flex:none;display:inline-flex;align-items:center;gap:6px;width:auto;padding:0 14px}
+.tqbspk[aria-pressed="true"]{color:var(--coral);background:var(--coral-t)}
 .tqbf .tqbcam{flex:none;width:42px;height:42px;border:1px solid var(--line-3);background:var(--surface)}
 .tqthumb{display:block;max-width:180px;max-height:120px;border-radius:8px;margin:0 0 6px;border:1px solid var(--line)}
 .tqmail .tqch{margin-bottom:10px}.tqmail .tqch b{font-size:15px}
@@ -1774,7 +1778,8 @@ function vacant(id){const t=TEAM.find(x=>x.id===id);return !!(t&&t.vacant);}
 function teamById(id){if(id==="house")return {id:"house",name:"House",role:"Before the reps joined",c:"#A9A59C"};return TEAM.find(t=>t.id===id)||{name:"—",c:"#888"};}
 function emailOf(p){const c=company(p.cid);return p.name.toLowerCase().replace(/\s+/g,".")+"@"+((c&&c.website)||"company.com");}
 
-const SVG={sheet:'<rect x="3" y="4" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16" fill="none" stroke="currentColor" stroke-width="2"/>',sun:'<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+const SVG={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+ spk:'<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',sheet:'<rect x="3" y="4" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16" fill="none" stroke="currentColor" stroke-width="2"/>',sun:'<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h13V10"/>',
  filter:'<path d="M4 5h16l-6.2 7.6v5.6l-3.6 1.8v-7.4z"/>',
  panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><line x1="9.5" y1="4.5" x2="9.5" y2="19.5"/>',
@@ -14375,11 +14380,13 @@ function botAfterRender(){
   if(!ok||!BOT.open){if(el)el.remove();return;}
   if(!el){el=document.createElement("aside");el.id="tqbot";el.className="tqb";el.setAttribute("aria-label","TQbot");
     el.innerHTML='<div class="tqbh"><span class="tqbav">'+BRAND_MARK+'</span><div class="grow"><b>TQbot</b><span>Ask anything. You check every save.</span></div>'+
+      (window.speechSynthesis?'<button class="ibtn tqbspk" data-bact="voice" aria-pressed="'+botVoiceOn()+'" title="'+(botVoiceOn()?"Stop reading answers aloud":"Read answers aloud")+'" aria-label="Read answers aloud">'+svg("spk")+'</button>':'')+
       '<button class="ibtn" data-bact="new" title="New chat" aria-label="New chat">'+svg("plus")+'</button>'+
       '<button class="ibtn" data-bact="close" title="Close (Ctrl+J)" aria-label="Close">'+svg("x")+'</button></div>'+
       '<div class="tqbs" id="tqbScroll"></div><div class="tqbv" id="tqbView" aria-hidden="true"></div>'+
       '<div class="tqbf"><button class="ibtn tqbcam" data-bact="photo" title="Add a business card photo" aria-label="Add a business card photo">'+svg("camera")+'</button>'+
       '<input type="file" id="tqbPhoto" accept="image/*" hidden><textarea id="tqbIn" rows="1" placeholder="Ask TQbot anything" autocomplete="off"></textarea>'+
+      (dictOk()?'<button class="ibtn tqbmic" data-bact="mic" title="Talk instead of typing" aria-label="Dictate" aria-pressed="false">'+svg("mic")+'</button>':'')+
       '<button class="btn coral" data-bact="send" title="Send (Enter)" aria-label="Send">'+svg("arrow")+'</button></div>';
     document.body.appendChild(el);botPaint();}
 }
@@ -14416,7 +14423,38 @@ function botPaint(){
   if(atEnd||BOT.scrollEnd){el.scrollTop=el.scrollHeight;BOT.scrollEnd=false;}
   const sb=document.querySelector('#tqbot [data-bact="send"]');if(sb)sb.disabled=BOT.busy;
   if(BOT.view)botViewPaint();}
-function botSay(k,t){BOT.ui.push({k:k,t:t});}
+function botSay(k,t){BOT.ui.push({k:k,t:t});if(k==="bot")botSpeak(t);}
+/* ---- voice: dictation in (Web Speech recognition: Chrome, Edge, Safari) and answers read aloud (speechSynthesis) ---- */
+const DICT={rec:null,on:false,sel:"",base:""};
+function dictOk(){return !!(window.SpeechRecognition||window.webkitSpeechRecognition);}
+function dictSel(el){return el.id?"#"+el.id:(el.dataset&&el.dataset.bf&&el.dataset.bc?'[data-bf="'+el.dataset.bf+'"][data-bc="'+el.dataset.bc+'"]':"");}
+function dictEl(){return (DICT.sel&&document.querySelector("#tqbot "+DICT.sel))||document.getElementById("tqbIn");}
+function dictPaint(){document.querySelectorAll('#tqbot [data-bact="mic"]').forEach(b=>{b.classList.toggle("on",DICT.on);b.setAttribute("aria-pressed",String(DICT.on));
+  b.title=DICT.on?"Stop dictating":"Talk instead of typing";});}
+function dictToggle(){
+  if(DICT.on){try{DICT.rec.stop();}catch(e){}return;}
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("Dictation works in Chrome, Edge or Safari");return;}
+  const ed=document.querySelector("#tqbView .tqvedit textarea"),last=BOT.dictSel&&document.querySelector("#tqbot "+BOT.dictSel);
+  const el=ed&&ed.offsetParent?(last&&document.querySelector("#tqbView").contains(last)?last:ed):(last&&last.offsetParent?last:document.getElementById("tqbIn"));if(!el)return;
+  botVoiceStop();
+  const rec=new R();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+  Object.assign(DICT,{rec:rec,on:true,sel:dictSel(el),base:el.value});
+  const put=v=>{const f=dictEl();if(!f)return;f.value=v;f.dispatchEvent(new Event("input",{bubbles:true}));};
+  rec.onresult=e=>{let fin="",tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript;else tmp+=r[0].transcript;}
+    if(fin)DICT.base=botDictJoin(DICT.base,fin);put(tmp?botDictJoin(DICT.base,tmp):DICT.base);};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")toast("Allow the microphone to dictate");else if(e.error==="no-speech")toast("Didn't hear anything. Tap the mic and try again.");};
+  rec.onend=()=>{const was=DICT.on;Object.assign(DICT,{on:false,rec:null});if(was)put(DICT.base);dictPaint();const f=dictEl();if(f)f.focus();};
+  try{rec.start();}catch(e){DICT.on=false;}
+  dictPaint();el.focus();}
+function botVoiceOn(){try{return localStorage.getItem("autotq_tqb_voice")==="1";}catch(e){return false;}}
+function botVoiceStop(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function botVoicePick(){const all=window.speechSynthesis?speechSynthesis.getVoices():[],en=all.filter(v=>/^en/i.test(v.lang));
+  return en.find(v=>/natural|neural|aria|jenny|guy|samantha|google us english/i.test(v.name)&&/en[-_]US/i.test(v.lang))||en.find(v=>/en[-_]US/i.test(v.lang))||en[0]||null;}
+function botSpeak(md){if(!botVoiceOn()||!window.speechSynthesis)return;const t=botSpeakText(md);if(!t)return;
+  const u=new SpeechSynthesisUtterance(t.slice(0,1500)),v=botVoicePick();if(v){u.voice=v;u.lang=v.lang;}else u.lang="en-US";u.rate=1;speechSynthesis.speak(u);}
+function botVoiceSet(on){try{localStorage.setItem("autotq_tqb_voice",on?"1":"0");}catch(e){}
+  document.querySelectorAll('#tqbot [data-bact="voice"]').forEach(b=>{b.setAttribute("aria-pressed",String(on));b.title=on?"Stop reading answers aloud":"Read answers aloud";});
+  if(on){botVoiceStop();botSpeak("I'll read my answers out loud.");}else botVoiceStop();}
 /* ---- the page's context for the model: who is asking, today, the price list, the territory map ---- */
 function botCtx(){
   const me=teamById(USER),west=repForRegion("West");
@@ -14437,7 +14475,7 @@ function botWhere(){
   if(view==="roster"&&curCompany&&company(curCompany)){const c=company(curCompany);return "I'm on the account page of "+c.name+" (account id "+c.id+", "+typeLabel(c.type)+").";}
   return "";}
 async function botSend(text,img){
-  text=String(text||"").trim();if(!text||BOT.busy)return;botLoad();
+  text=String(text||"").trim();if(!text||BOT.busy)return;botLoad();botVoiceStop();if(DICT.on)try{DICT.rec.stop();}catch(e){}
   const content=[];
   const last=BOT.msgs[BOT.msgs.length-1];
   if(last&&last.role==="user"){ /* the last request failed: the rep's new words join it */
@@ -14873,6 +14911,16 @@ function botInitials(n){return String(n||"").replace(/\(.*?\)/g," ").trim().spli
 /* the email's first real line (skips the greeting), for the box */
 function botLeadLine(body){const ps=String(body||"").replace(/\r\n?/g,"\n").split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g," ").trim()).filter(Boolean);
   return (ps.find(p=>!/^(hi|hello|hey|dear|good (morning|afternoon))\b[^.?!]{0,40},?$/i.test(p))||ps[0]||"");}
+/* TQbot reading its answer aloud (Max, 2026-12-01: "have it have the capacity to talk back if they select to use that"):
+   the markdown goes, a list reads as sentences, "·" and dashes become pauses */
+function botSpeakText(md){let s=String(md==null?"":md).replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/`([^`]*)`/g,"$1")
+    .replace(/\*\*([^*]+)\*\*/g,"$1").replace(/\*([^*\n]+)\*/g,"$1").replace(/^#{1,6}\s+/gm,"").replace(/\s*[·—]\s*/g,", ");
+  const lines=s.split(/\n/).map(l=>l.trim()).filter(Boolean);
+  return lines.map((l,i)=>{const item=/^([-*•]|\d+[.)])\s+/.test(l);l=l.replace(/^([-*•]|\d+[.)])\s+/,"");
+    return (item||i<lines.length-1)&&!/[.!?:;]$/.test(l)?l+".":l;}).join(" ");}
+/* dictation adds to what's already in the box: one space between, a capital at the start of a sentence */
+function botDictJoin(prev,add){const a=String(add==null?"":add).trim(),base=String(prev==null?"":prev).replace(/\s+$/,"");if(!a)return String(prev==null?"":prev);
+  const t=!base||/[.!?]$/.test(base)?a.charAt(0).toUpperCase()+a.slice(1):a;return base?base+" "+t:t;}
 /*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
@@ -15005,7 +15053,8 @@ function botViewPaint(){const el=document.getElementById("tqbView");if(!el)retur
       '<dl class="tqmeta"><div><dt>From</dt><dd>'+esc(meName)+(me?' &lt;'+esc(me)+'&gt;':'')+'</dd></div><div><dt>To</dt><dd>'+esc(r.name||"")+(r.company?' · '+esc(r.company):'')+'</dd></div>'+
         '<div><dt>Subject</dt><dd class="s">'+esc(botFill(v.subject,r))+'</dd></div></dl><div class="tqmailbody">'+body+
         (botEmailLit(v).length?'<div class="tqatts">'+botEmailLit(v).map(l=>'<button class="tqatt" data-bact="litopen" data-id="'+esc(l.id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</button>').join("")+'</div>':'')+'</div>')+
-      '</div><div class="tqvf">'+(c.state==="open"?'<button class="btn" data-bact="viewedit">'+(V.edit?"See it":"Edit the email")+'</button>':'')+'<button class="btn coral" data-bact="viewback">Looks good</button></div>';}
+      '</div><div class="tqvf">'+(V.edit&&dictOk()?'<button class="btn tqbmic" data-bact="mic" aria-pressed="false" title="Talk instead of typing">'+svg("mic")+'Dictate</button>':'')+
+      (c.state==="open"?'<button class="btn" data-bact="viewedit">'+(V.edit?"See it":"Edit the email")+'</button>':'')+'<button class="btn coral" data-bact="viewback">Looks good</button></div>';}
   else{const seg=V.seg||"in",q=String(V.q||"").trim().toLowerCase(),all=botEmailRecips(v,true),offK=v.off||{};
     const rest=ok.length?sp.send.filter(r=>heldSet.has(r.email.toLowerCase())):[],nextL=botEmailSplit(rs,200+sp.over).send.slice(200);
     const skipL=sp.skip.concat(rest.map(r=>Object.assign({},r,{why:((chk.held.find(x=>String(x.email||"").toLowerCase()===r.email.toLowerCase())||{}).why)||"held"})));
@@ -15352,6 +15401,8 @@ document.addEventListener("click",e=>{
   if(a==="litopen"){botLitOpen(t.dataset.id);return;}
   if(a==="litpage"&&c){botLitPage(c);return;}
   if(a==="litmail"&&c){const v=c.v;location.href="mailto:?subject="+encodeURIComponent(v.subject||v.headline||"AutoTQ")+"&body="+encodeURIComponent(botLitText(v));return;}
+  if(a==="mic"){dictToggle();return;}
+  if(a==="voice"){botVoiceSet(!botVoiceOn());return;}
   if(a==="photo"){const f=document.getElementById("tqbPhoto");if(f){f.value="";f.click();}return;}
   if(a==="emailgo"&&c&&c.state==="open"){botEmailGo(c,t.dataset.mode);return;}
   if(a==="emailview"&&c){BOT.view={kind:t.dataset.v,cid:c.id,at:0,edit:false,seg:"in",q:""};botViewPaint();return;}
@@ -15368,6 +15419,8 @@ document.addEventListener("click",e=>{
   if(a==="mergeno"&&c){botMergeAct(c,"no");return;}
   if(a==="litcopy"&&c){navigator.clipboard.writeText(botLitText(c.v)).then(()=>toast("Copied"),()=>toast("Couldn't copy"));return;}
 });
+document.addEventListener("focusin",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot")||t.id==="tqbFind")return;
+  if(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(!t.type||t.type==="text"))){const sel=dictSel(t);if(sel)BOT.dictSel=sel;}});
 function botGrow(i){i.style.height="auto";i.style.height=Math.min(160,i.scrollHeight)+"px";}
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot"))return;
   if(t.id==="tqbIn"){botGrow(t);return;}
