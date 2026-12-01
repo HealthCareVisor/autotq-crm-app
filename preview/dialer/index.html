@@ -1767,7 +1767,8 @@ function chev(){return svg("chevR","chev");}
 function toast(m,undo){const t=document.getElementById("toast");t.textContent=m;
   if(undo){const b=document.createElement("button");b.type="button";b.className="tundo";b.textContent="Undo";b.onclick=e=>{e.stopPropagation();t.classList.remove("show");undo();};t.appendChild(b);}
   t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),undo?5000:1900);}
-function openSheet(html){document.getElementById("sheet").classList.remove("rawide","pagesheet");{const sc=document.getElementById("scrim");sc.classList.remove("pagemode");sc.style.left="";}logState.oppPageSnap=null;logState.oppPageLeave=false;document.getElementById("sheet").innerHTML='<div class="handle"></div><button class="ibtn sheetx" data-act="closesheet" title="Close (Esc)" aria-label="Close">'+svg("x")+'</button>'+html;document.getElementById("scrim").classList.add("open");try{fbUpdate();}catch(e){}try{if(smsAccess())smsDecorate(document.getElementById("sheet"));}catch(e){}}
+let pendingSheetCtx="";
+function openSheet(html){logState.sheetCtx=pendingSheetCtx;pendingSheetCtx="";document.getElementById("sheet").classList.remove("rawide","pagesheet");{const sc=document.getElementById("scrim");sc.classList.remove("pagemode");sc.style.left="";}logState.oppPageSnap=null;logState.oppPageLeave=false;document.getElementById("sheet").innerHTML='<div class="handle"></div><button class="ibtn sheetx" data-act="closesheet" title="Close (Esc)" aria-label="Close">'+svg("x")+'</button>'+html;document.getElementById("scrim").classList.add("open");try{fbUpdate();}catch(e){}try{if(smsAccess())smsDecorate(document.getElementById("sheet"));}catch(e){}}
 /* a sheet that fills the work area like a page (the deal page): the sidebar stays visible on wide screens */
 function openPageSheet(html){openSheet(html);const sh=document.getElementById("sheet"),sc=document.getElementById("scrim");sh.classList.add("pagesheet");sc.classList.add("pagemode");
   const sd=document.querySelector(".side");sc.style.left=window.innerWidth>640&&sd?Math.round(sd.getBoundingClientRect().right)+"px":"";sh.scrollTop=0;}
@@ -1775,7 +1776,7 @@ function oppPageState(){const sh=document.getElementById("sheet");if(!sh)return 
   return JSON.stringify([[...sh.querySelectorAll("input,select,textarea")].filter(e=>e.id!=="oConQ"&&e.id!=="oQuoteQ").map(e=>e.type==="checkbox"?e.checked:e.value),
     logState.oppStage,logState.oppContacts,logState.oppQuoteIds,logState.oppGhRep,logState.oppDistCid,logState.oppDistTbd]);}
 function oppPageChanged(){return !!logState.oppPageSnap&&!!logState.oppId&&!!oppById(logState.oppId)&&oppPageState()!==logState.oppPageSnap;}
-function closeSheet(){
+function closeSheet(){logState.sheetCtx="";
   {const sh=document.getElementById("sheet"),sc=document.getElementById("scrim");
    if(sh.classList.contains("pagesheet")&&sc.classList.contains("open")){
      if(!logState.oppPageLeave&&oppPageChanged()&&!confirm("Leave this deal without saving your changes?"))return;
@@ -5836,7 +5837,7 @@ function leadMetaLine(l,conf){const m=leadMeta(l,conf);
   const why=m.why?m.why.charAt(0).toUpperCase()+m.why.slice(1):"",src=[m.src.label,m.src.kind!==m.src.label?m.src.kind:""].filter(Boolean).join(", ");
   return '<p class="t2 leadmeta">'+leadHeatTag(m)+' '+esc([why,src,m.n?m.n+(m.n===1?" touch":" touches")+" ("+leadTouchTxt(m)+")":"No touches yet"].filter(Boolean).join(" · "))+'</p>';}
 function formLead(id){
-  const l=leadById(id);if(!l)return;logState.leadId=id;
+  const l=leadById(id);if(!l)return;logState.leadId=id;pendingSheetCtx="cl:"+id;
   const temps=["New","Voicemail","Interested","Warm","Hot"];
   openSheet('<div class="row" style="align-items:flex-start;gap:10px"><div class="grow"><h2 style="margin-right:0">'+esc(l.name)+'</h2><p style="color:var(--muted);font-size:14px;margin:0 0 4px">'+esc([l.title,l.company].filter(Boolean).join(" · "))+
    (l.city||l.state?' · '+esc([l.city,l.state].filter(Boolean).join(", ")):'')+' · '+esc(l.conf)+'</p>'+leadMetaLine(l,true)+'</div>'+
@@ -6093,7 +6094,7 @@ function saveEditConfLead(){
   save();render();formLead(l.id);toast(l.name+" updated");
 }
 function formLeadRec(id){
-  const l=myLeadById(id);if(!l)return;
+  const l=myLeadById(id);if(!l)return;pendingSheetCtx="lead:"+id;
   const touches=(l.touches||[]).slice().reverse();
   openSheet('<div class="row" style="align-items:flex-start;gap:10px"><div class="grow"><h2 style="margin-right:0">'+esc(l.name)+'</h2>'+
    '<p style="color:var(--muted);font-size:14px;margin:0 0 6px">'+esc([l.title,l.company].filter(Boolean).join(" · "))+(l.state?' · '+esc(l.state):'')+(l.conf?' · '+esc(l.conf):'')+'</p>'+leadMetaLine(l,false)+'</div>'+
@@ -10145,7 +10146,7 @@ function listLog(l,it,type,note){const pr=it.pid?person(it.pid):null;if(!pr&&!it
   if(!pr){rec.name=it.name;rec.company=it.company||"";} /* a row whose contact is gone still logs, under the name on the list */
   DB.activities.unshift(rec);
   if(pr)pr.last=rec.date;}
-function personSheetHTML(pid){
+function personSheetHTML(pid){pendingSheetCtx="p:"+pid;
   const p=person(pid);if(!p)return'<div class="empty">Not found.</div>';
   const c=company(p.cid);
   const acts=actsForPerson(pid).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
@@ -14742,10 +14743,10 @@ function botEmailHtml(body,u){
   return '<html><body style="'+SEND_FONT+'">'+paras.map(p=>'<p style="margin:0 0 12px;'+SEND_FONT+'">'+esc(p).replace(/\n/g,"<br>")+'</p>').join("")+
     '<div id="Signature" style="margin-top:14px">'+sendSigHtml(u)+'</div></body></html>';}
 /* the email card's people: TQbot's picks (kind + id) then the list find_people last showed, as [k,id] rows (botRowObj's kinds),
-   each once, 200 at most (mail-merge's batch limit) */
+   each once; 1000 rows at most (botEmailSplit then sends 200 at a time, mail-merge's batch limit) */
 function botEmailRowsFrom(people,lastRows){
   const K={contact:"p",lead:"lead",conference_lead:"cl"},seen=new Set(),out=[];
-  const add=(k,id)=>{id=String(id||"");if(!k||!id||seen.has(k+":"+id)||out.length>=200)return;seen.add(k+":"+id);out.push([k,id]);};
+  const add=(k,id)=>{id=String(id||"");if(!k||!id||seen.has(k+":"+id)||out.length>=1000)return;seen.add(k+":"+id);out.push([k,id]);};
   (people||[]).forEach(p=>p&&add(K[p.kind],p.id));(lastRows||[]).forEach(r=>r&&add(r[0],r[1]));
   return out;}
 /* why the card shows someone as skipped before anything is pressed (mail-merge holds the same people) */
@@ -14769,6 +14770,18 @@ function botOrderRow(o,s){o=o||{};s=s||{};const day=x=>String(x||"").slice(0,10)
     customer_told:o.notifiedAt?day(o.notifiedAt)+(o.notifiedTo?" to "+o.notifiedTo:""):"",credited_to:s.credit||""};
   if(s.money)Object.assign(row,{amount:+o.amount||0,invoice:o.qbInv||"",invoiced_on:day(o.invoicedAt),billing:o.status||""});
   return row;}
+/* who this press sends to: the first `max` people with a usable email (the skipped ones don't use up places); over = how many
+   more could go in the next batch */
+function botEmailSplit(recips,max){max=max||200;const ok=(recips||[]).filter(r=>!r.why),skip=(recips||[]).filter(r=>r.why);
+  return {send:ok.slice(0,max),skip:skip,over:Math.max(0,ok.length-max)};}
+/* mail-merge's send plan ([{day,n}], Eastern days) in plain words, for the card */
+function botPlanText(plan,today){if(!plan||!plan.length)return "";
+  const lab=d=>{if(d===today)return "today";const t=new Date(today+"T12:00:00Z"),x=new Date(d+"T12:00:00Z");
+    if(Math.round((x-t)/864e5)===1)return "tomorrow";
+    return "on "+x.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",timeZone:"UTC"}).replace(",","");};
+  if(plan.length===1)return "All "+plan[0].n+" go out "+lab(plan[0].day).replace(/^on /,"on ")+".";
+  const parts=plan.map((p,i)=>(i===plan.length-1?"the last ":"")+p.n+(i===0?" go out ":" ")+lab(p.day));
+  return parts.slice(0,-1).join(", ")+" and "+parts[parts.length-1]+" (50 a day from your mailbox).";}
 /*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
@@ -14805,36 +14818,53 @@ async function botEmailBatches(){const r=await botMergeLoad();
 /* TQbot's email card (Max, 2026-12-01): the email TQbot wrote, to the people it picked or the list it just built; Preview first /
    Send now / Save to Outlook drafts hand it to mail-merge (same limits and held-address rules as the Outlook button) from the rep's
    own mailbox, signed with their signature (sendSigHtml). After a press the batch's own card shows how it's going. */
-function botLastListRows(){for(let i=BOT.ui.length-1;i>=0;i--){const u=BOT.ui[i],c=u&&u.k==="card"&&BOT.cards[u.id];if(c&&c.tool==="build_list")return c.v.rows||[];}return [];}
+function botLastListRows(){for(let i=BOT.ui.length-1;i>=0;i--){const u=BOT.ui[i],c=u&&u.k==="card"&&BOT.cards[u.id];
+  if(c&&c.tool==="build_list"&&((c.v.rows||[]).length||(c.v.pids||[]).length))return c.v.rows||(c.v.pids||[]).map(id=>["p",id]);}return [];}
+function etToday(){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function botEmailSig(c){const sp=botEmailSplit(botEmailRecips(c.v),200);return [c.v.subject,c.v.body,sp.send.map(r=>r.email).join(",")].join("\u0001");}
+/* the server's dry run: exactly who mail-merge would send to and who it holds (missing fields, unsubscribed, already sent…) */
+async function botEmailCheck(c){if(c.state!=="open"||c.checking)return;const sig=botEmailSig(c);if(c.chk&&c.chk.sig===sig)return;
+  const sp=botEmailSplit(botEmailRecips(c.v),200);if(!sp.send.length||!String(c.v.subject||"").trim()||!String(c.v.body||"").trim()){c.chk=null;return;}
+  c.checking=true;botPaintCard(c);
+  const r=await mergeApi({action:"check",mode:"send",subject:String(c.v.subject).trim(),html:botEmailHtml(c.v.body,USER),recipients:sp.send.map(x=>({email:x.email,name:x.name,type:""}))});
+  c.checking=false;c.chk=r&&r.ok?{sig:sig,ready:r.ready,held:r.held||[],plan:r.plan||[]}:{sig:sig,err:(r&&r.error)||"couldn't check"};
+  if(botEmailSig(c)!==sig)c.chk=null;botPaintCard(c);}
+function botEmailCheckSoon(c){clearTimeout(c._ct);c._ct=setTimeout(()=>botEmailCheck(c),700);}
 function botEmailRecips(v){return (v.rows||[]).map(botRowObj).filter(Boolean).map(r=>{const o=r.o;
   return {k:r.k,id:o.id,name:o.name||o.email||"",email:String(o.email||"").trim(),why:botEmailWhy(o)};});}
-function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips(v),ok=rs.filter(r=>!r.why),skip=rs.filter(r=>r.why);
-  const dis=open?"":" disabled",miss=botMissing(c),busy=!!c.busy,sig=(SEND_SIGS[USER]||{lines:[shortName(USER)||""]}).lines[0];
+function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips(v),sp=botEmailSplit(rs,200);
+  const chk=open&&c.chk&&c.chk.sig===botEmailSig(c)?c.chk:null,heldS=chk&&!chk.err?chk.held:[],heldSet=new Set(heldS.map(h=>String(h.email||"").toLowerCase()));
+  const ok=sp.send.filter(r=>!heldSet.has(r.email.toLowerCase())),skip=sp.skip.concat(heldS.map(h=>({name:h.name||h.email,why:h.why})));
+  const dis=open?"":" disabled",miss=botMissing(c),busy=!!c.busy||!!c.checking,sig=(SEND_SIGS[USER]||{lines:[shortName(USER)||""]}).lines[0];
+  if(open&&!chk&&!c.checking)botEmailCheckSoon(c);
   let h='<div class="tqc'+(open?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("mail")+'<b>Email</b><span class="pill '+(open?"info":c.state==="saved"?"ok":"gray")+'">'+
     (open?ok.length+" "+(ok.length===1?"person":"people"):c.state==="saved"?"Handed off":"Not sent")+'</span></div>'+
     '<p class="tqcx">To '+(ok.length?esc(ok.slice(0,8).map(r=>r.name).join(", "))+(ok.length>8?" and "+(ok.length-8)+" more":""):"nobody with an email yet")+'</p>'+
     (skip.length?'<details class="tqmore" style="display:block;margin:2px 0 4px"><summary style="margin:0">'+skip.length+' skipped</summary>'+
       skip.map(r=>esc(r.name)+' — '+esc(r.why)).join("<br>")+'</details>':'')+
+    (sp.over?'<p class="tqcx">'+sp.over+' more not included — 200 at a time. Ask TQbot for the next 200 after this.</p>':'')+
+    (chk&&!chk.err&&chk.plan&&chk.plan.length>1?'<p class="tqcx">'+esc(botPlanText(chk.plan,etToday()))+'</p>':'')+
     '<label class="fl">Subject</label><input class="f" data-bf="subject" data-bc="'+c.id+'" value="'+esc(v.subject||"")+'"'+dis+'>'+
     '<label class="fl">Email</label><textarea class="f" rows="7" data-bf="body" data-bc="'+c.id+'"'+dis+'>'+esc(v.body||"")+'</textarea>'+
     '<p class="t2" style="white-space:normal;margin:4px 0 0">From your mailbox, signed '+esc(sig)+'.</p>';
-  if(open){const off=busy||miss.length?" disabled":"";
+  if(open){const off=busy||miss.length||(chk&&!chk.err&&!chk.ready)?" disabled":"",n=chk&&!chk.err?" ("+chk.ready+")":"";
+    if(c.checking)h+='<p class="t2" style="margin:6px 0 0">Checking who gets it…</p>';
     if(miss.length)h+='<p class="tqcx" style="color:var(--warn-t)">Needs '+esc(miss.join(", "))+'.</p>';
-    h+='<div class="tqca"><button class="btn coral" data-bact="emailgo" data-mode="preview" data-id="'+c.id+'"'+off+'>Preview first</button>'+
-      '<button class="btn" data-bact="emailgo" data-mode="send" data-id="'+c.id+'"'+off+'>Send now</button>'+
-      '<button class="btn" data-bact="emailgo" data-mode="drafts" data-id="'+c.id+'"'+off+'>Save to Outlook drafts</button>'+
+    h+='<div class="tqca"><button class="btn coral" data-bact="emailgo" data-mode="preview" data-id="'+c.id+'"'+off+'>Preview first'+n+'</button>'+
+      '<button class="btn" data-bact="emailgo" data-mode="send" data-id="'+c.id+'"'+off+'>Send now'+n+'</button>'+
+      '<button class="btn" data-bact="emailgo" data-mode="drafts" data-id="'+c.id+'"'+off+'>Save to Outlook drafts'+n+'</button>'+
       '<button class="btn ghost" data-bact="emailno" data-id="'+c.id+'"'+(busy?" disabled":"")+'>Cancel</button></div>';}
   if(c.note)h+='<p class="tqcx" style="margin-top:8px">'+esc(c.note)+'</p>';
   return h+'</div>';}
 async function botEmailGo(c,mode){if(c.busy||c.state!=="open"||botMissing(c).length)return;c.busy=true;c.note="";botPaintCard(c);
-  const v=c.v,rs=botEmailRecips(v).filter(r=>!r.why);
+  const v=c.v,rs=botEmailSplit(botEmailRecips(v),200).send;
   const r=await mergeApi({action:"queue",mode:mode,subject:String(v.subject||"").trim(),html:botEmailHtml(v.body,USER),recipients:rs.map(x=>({email:x.email,name:x.name,type:""}))});
   c.busy=false;
   if(r.status===401||r.signin){c.note="Sign in again, then press it again.";botPaintCard(c);return;}
   if(!r.ok){c.note=(r.error||"That didn't go through.")+(r.needsPermission?" Preview first and Send now still work.":"");botSave();botPaintCard(c);return;}
   const held=(r.held||[]).length,n=r.ready||rs.length;
   const txt=mode==="preview"?"A preview is in your inbox. Press Send on the card below when it looks right."+(held?" "+held+" held back.":""):
-    mode==="send"?(r.inHours===false?"Sending "+n+" starting 6am ET.":"Sending "+(r.today!=null?r.today:n)+" now"+(r.minutes?", about "+r.minutes+" min":"")+(r.later>0?"; the other "+r.later+" go tomorrow":"")+".")+(held?" "+held+" held back.":""):
+    mode==="send"?(botPlanText(r.plan,etToday())||("Sending "+n+"."))+(held?" "+held+" held back.":""):
     (r.toDraft||n)+" draft"+((r.toDraft||n)===1?"":"s")+" going into your Outlook Drafts. Send them from Outlook when you're ready."+(held?" "+held+" held back.":"");
   c.note=txt;c.v.job={id:r.job,mode:mode};
   mergeAddCard({id:r.job,subject:v.subject,status:mode==="preview"?"awaiting":mode==="send"?"sending":"drafting",toSend:n});
@@ -15149,6 +15179,7 @@ function botGrow(i){i.style.height="auto";i.style.height=Math.min(160,i.scrollHe
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot"))return;
   if(t.id==="tqbIn"){botGrow(t);return;}
   if(t.dataset.bf&&t.dataset.bc){const c=BOT.cards[t.dataset.bc];if(!c||c.state!=="open")return;c.v[t.dataset.bf]=t.dataset.bf==="state"?t.value.toUpperCase():t.value;
+    if(c.tool==="propose_email")botEmailCheckSoon(c);
     if(t.tagName==="SELECT"||!botMissingSame(c))botPaintCard(c);else botSaveSoon();}});
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot")||!t.dataset.bf)return;const c=BOT.cards[t.dataset.bc];if(c&&c.state==="open"){c.v[t.dataset.bf]=t.value;botPaintCard(c);}});
 function botMissingSame(c){const k=botMissing(c).join("|");const same=c._miss===k;c._miss=k;return same;}
@@ -15184,9 +15215,22 @@ function smsDecorate(root){if(!root)return;
     const d=dialDigits(decodeURIComponent(a.getAttribute("href").slice(4)));if(!d)return;
     const b=document.createElement("button");b.type="button";b.dataset.act="smsopen";b.dataset.num=d;b.textContent="Text";
     b.className=a.classList.contains("block")?"smsbtn btn block smsbig":"smsbtn";b.title="Text "+dialFmt(d);a.insertAdjacentElement("afterend",b);});}
-function smsOpen(d){const e=dialFindByDigits(d);logState.sms={d:d,key:e?e.key:""};
+function smsCands(d){const out=[];
+  (DB.people||[]).forEach(p=>{if(p&&!p.removed&&[p.phone,p.mobile].some(x=>dialDigits(x)===d))out.push(dialEntry("p",p));});
+  ensureLeads();(DB.leads||[]).forEach(l=>{if(l&&!l.removed&&dialDigits(l.phone)===d)out.push(dialEntry("lead",l));});
+  (DB.confLeads||[]).forEach(l=>{if(l&&dialDigits(l.phone)===d)out.push(dialEntry("cl",l));});
+  return out;}
+/* which record a Text from here belongs to: the open sheet's record, else the contact page you're on, else the only match */
+function smsPick(d,cands){const has=k=>cands.some(c=>c.key===k);
+  const sc=document.getElementById("scrim"),sheetOpen=!!(sc&&sc.classList.contains("open"));
+  if(sheetOpen&&logState.sheetCtx&&has(logState.sheetCtx))return logState.sheetCtx;
+  if(view==="person"&&curPerson&&has("p:"+curPerson))return "p:"+curPerson;
+  return cands.length?cands[0].key:"";}
+function smsOpen(d){const cands=smsCands(d),key=smsPick(d,cands),e=cands.find(c=>c.key===key)||null;logState.sms={d:d,key:key};
+  const pick=cands.length>1?'<label class="fl">Log it on</label><div class="chips" id="smsWho">'+cands.map(c=>'<span class="chip'+(c.key===key?" on":"")+'" data-act="smspick" data-key="'+esc(c.key)+'">'+
+    esc(c.name)+(c.co?' · '+esc(c.co):'')+(c.k!=="p"?' · '+esc(c.src):'')+'</span>').join("")+'</div>':'';
   openSheet('<h2>Text '+esc(e?e.name:dialFmt(d))+'</h2><p style="color:var(--muted);font-size:14px;margin:0 0 6px">'+esc(dialFmt(d))+(e&&e.co?' · '+esc(e.co):'')+'</p>'+
-    '<label class="fl">Message <span style="font-weight:400;color:var(--hint)">optional</span></label><textarea class="f" id="smsMsg" placeholder="Type it here or in Messages"></textarea>'+
+    pick+'<label class="fl">Message <span style="font-weight:400;color:var(--hint)">optional</span></label><textarea class="f" id="smsMsg" placeholder="Type it here or in Messages"></textarea>'+
     '<button class="btn coral block" data-act="smsgo" style="margin-top:16px">Open in Messages</button>');
   const m=document.getElementById("smsMsg");if(m)m.focus();}
 function smsLog(e,d,msg){if(!e)return null;const r=e.rec,now=new Date().toISOString(),note="Texted"+(msg?": "+msg:""),ph=dialFmt(d);let a=null;
@@ -15195,7 +15239,7 @@ function smsLog(e,d,msg){if(!e)return null;const r=e.rec,now=new Date().toISOStr
   else{const t={date:todayStr(),method:"text",note:note,by:USER};r.touches=r.touches||[];touchAct(r,t);r.touches.push(t);
     a=(DB.activities||[]).find(x=>x.id===t.actId)||null;if(a){a.sms=true;a.phone=ph;a.date=now;}}
   save();return a;}
-function smsGo(){const S=logState.sms;if(!S||!S.d)return;const msg=(val("smsMsg")||"").trim(),e=dialFindByDigits(S.d);
+function smsGo(){const S=logState.sms;if(!S||!S.d)return;const msg=(val("smsMsg")||"").trim(),e=S.key?dialRecByKey(S.key):null;
   const a=smsLog(e,S.d,msg);logState.sms=null;closeSheet();render();
   toast(a?"Texted "+(e.name||dialFmt(S.d))+" — logged":"Messages opened. This number isn't on a CRM record, so nothing was logged.");
   location.href=smsHref(S.d,msg);}
@@ -15300,6 +15344,7 @@ document.addEventListener("click",e=>{
   if(a==="tqbot"){botToggle();return;}
   if(a==="smsopen"){smsOpen(t.dataset.num);return;}
   if(a==="smsgo"){smsGo();return;}
+  if(a==="smspick"){if(logState.sms)logState.sms.key=t.dataset.key;document.querySelectorAll("#smsWho .chip").forEach(x=>x.classList.toggle("on",x.dataset.key===t.dataset.key));return;}
   if(a==="botwk"){logState.botWk=Math.min(0,(logState.botWk||0)+(+t.dataset.v||0));render();return;}
   if(a.indexOf("tqc")===0&&tqcAct(a,t))return;
   if(a==="pickuser"){logState.pwEmail=t.dataset.email;renderLogin();return;}
