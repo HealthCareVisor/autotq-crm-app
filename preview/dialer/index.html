@@ -1403,6 +1403,9 @@ body.tqbon .console{margin-right:400px}
 .tqc.done .f{background:transparent;border-color:transparent;padding-left:0;color:var(--ink)}
 .tqneed{font-size:12.5px;color:var(--dang-t);margin:8px 0 0}
 .tqca{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.smsbtn{margin-left:6px;padding:1px 9px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:600 11px/1.6 Inter,system-ui,sans-serif;color:var(--ink-2);cursor:pointer;vertical-align:1px;white-space:nowrap}
+.smsbtn:hover{border-color:var(--ink-3,#888);color:var(--ink)}
+.btn.block.smsbig{margin-top:8px}
 .tqca .btn:disabled{opacity:.45;cursor:not-allowed}
 .tql{display:flex;flex-direction:column;gap:1px;margin:2px -4px}
 .tql button{all:unset;cursor:pointer;display:flex;flex-direction:column;padding:6px 8px;border-radius:8px}.tql button:hover{background:var(--hover)}
@@ -1764,7 +1767,7 @@ function chev(){return svg("chevR","chev");}
 function toast(m,undo){const t=document.getElementById("toast");t.textContent=m;
   if(undo){const b=document.createElement("button");b.type="button";b.className="tundo";b.textContent="Undo";b.onclick=e=>{e.stopPropagation();t.classList.remove("show");undo();};t.appendChild(b);}
   t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),undo?5000:1900);}
-function openSheet(html){document.getElementById("sheet").classList.remove("rawide","pagesheet");{const sc=document.getElementById("scrim");sc.classList.remove("pagemode");sc.style.left="";}logState.oppPageSnap=null;logState.oppPageLeave=false;document.getElementById("sheet").innerHTML='<div class="handle"></div><button class="ibtn sheetx" data-act="closesheet" title="Close (Esc)" aria-label="Close">'+svg("x")+'</button>'+html;document.getElementById("scrim").classList.add("open");try{fbUpdate();}catch(e){}}
+function openSheet(html){document.getElementById("sheet").classList.remove("rawide","pagesheet");{const sc=document.getElementById("scrim");sc.classList.remove("pagemode");sc.style.left="";}logState.oppPageSnap=null;logState.oppPageLeave=false;document.getElementById("sheet").innerHTML='<div class="handle"></div><button class="ibtn sheetx" data-act="closesheet" title="Close (Esc)" aria-label="Close">'+svg("x")+'</button>'+html;document.getElementById("scrim").classList.add("open");try{fbUpdate();}catch(e){}try{if(smsAccess())smsDecorate(document.getElementById("sheet"));}catch(e){}}
 /* a sheet that fills the work area like a page (the deal page): the sidebar stays visible on wide screens */
 function openPageSheet(html){openSheet(html);const sh=document.getElementById("sheet"),sc=document.getElementById("scrim");sh.classList.add("pagesheet");sc.classList.add("pagemode");
   const sd=document.querySelector(".side");sc.style.left=window.innerWidth>640&&sd?Math.round(sd.getBoundingClientRect().right)+"px":"";sh.scrollTop=0;}
@@ -2240,6 +2243,7 @@ function render(){
    '</div></div>';
   {const ns2=document.querySelector(".snavs");if(ns2&&nsTop)ns2.scrollTop=nsTop;}
   if(view==="board")wbAfter();
+  try{if(smsAccess())smsDecorate(document.body);}catch(e){}
   applyColW();
   topScrollSync();
   fitZoom();
@@ -4612,7 +4616,7 @@ const LOG_TYPES=[["call","phone","Call"],["email","mail","Email"],["visit","pin"
 const VISIT_WITH=[["","Just me"],["distrep","With a distributor rep"],["manrep","With a man-rep"],["team","With a teammate"]];
 function iconFor(t){return {call:"phone",voicemail:"phone",meeting:"pin",visit:"pin",cotravel:"pin",mrtravel:"pin",email:"mail",training:"school",demo:"box",note:"note",quote:"file"}[t]||"note";}
 function toneFor(t){return {call:"info",voicemail:"warn",meeting:"coral",visit:"coral",cotravel:"coral",mrtravel:"coral",email:"info",training:"ok",demo:"coral",note:"",quote:"warn"}[t]||"";}
-function actLabel(t,a){if(a&&a.vm)return "Call · left voicemail";if(a&&a.type==="visit"&&a.with){const nm=withNames(a);if(nm.length)return "Visit · with "+nm.join(", ");return "Visit · "+((VISIT_WITH.find(w=>w[0]===a.with)||["",""])[1].replace(/^With /,"with "));}return {voicemail:"Call · left voicemail",cotravel:"Visit · with a distributor rep",mrtravel:"Visit · with a man-rep",visit:"Visit",meeting:"Visit",training:"Training"}[t]||titlecase(t||"note");}
+function actLabel(t,a){if(a&&a.sms)return "Text";if(a&&a.vm)return "Call · left voicemail";if(a&&a.type==="visit"&&a.with){const nm=withNames(a);if(nm.length)return "Visit · with "+nm.join(", ");return "Visit · "+((VISIT_WITH.find(w=>w[0]===a.with)||["",""])[1].replace(/^With /,"with "));}return {voicemail:"Call · left voicemail",cotravel:"Visit · with a distributor rep",mrtravel:"Visit · with a man-rep",visit:"Visit",meeting:"Visit",training:"Training"}[t]||titlecase(t||"note");}
 /* Max, 2026-10-16: keep everything already logged and recategorize it under the six types — runs once per record */
 function normActTypes(){
   let ch=false;
@@ -7460,7 +7464,7 @@ async function dialCardWrite(){const S=dialS(),e=dialCur();if(!e||!DIAL_MAIL_OUT
   m.writing=true;delete m.err;m.ver++;dialCardMailPaint();
   try{const r=await supa("/functions/v1/dialer?action=draft",{method:"POST",body:JSON.stringify(body)});const b=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(b.error||("HTTP "+r.status));
-    m.subject=String(b.subject||m.subject);m.body=String(b.body||m.body);if(b.literature_id!=null)m.lit=String(b.literature_id||"");m.ai=true;m.edited=true;}
+    m.subject=String(b.subject||m.subject);m.body=String(b.body||m.body);if(b.literature_id!=null)m.lit=dialLitPick(e,dialLitFor(e),b.literature_id);m.ai=true;m.edited=true;}
   catch(err){m.err="Couldn't write it just now ("+String((err&&err.message)||err).slice(0,80)+"). The template is still there to edit.";}
   m.writing=false;m.ver++;dialCardMailPaint();}
 /* ---- texts (Max, 2026-11-19: "I also get texting through the dialer… where I can text" — only people he talked to). Sent and
@@ -7907,15 +7911,32 @@ document.addEventListener("keydown",e=>{
    stands in if the function can't be reached. Nothing sends until Approve: send-invoice "notify" from the seat's own mailbox, with the
    chosen Marketing-library PDF attached (private bucket `marketing`). Pushed calls take their sent emails into the CRM. */
 /* retired from the Dialer 2026-11-24 (Max: "remove outdated literature from dialer"): the AutoTQ product overview (old Canva deck), the Manufacturing and FAU deployment briefs (stat tiles that aren't verified: "1:1", "100% of shifts trained"). Then (Max: "only have stuff inside of dialer that is the one-pager, brochure or industry specific literature") the First-Time Users study went too and the tri-fold brochure came in as the general piece. Per-industry one-pagers with verified stats only are being built to replace them. A draft that still names a retired piece goes without it. */
+/* 2026-11-24 (Max, on Walsh Construction getting the manufacturing brief: "the system should know to provide a construction one-pager.
+   All one-pagers should be updated per industry. Don't use stats on them unless you absolutely know for a fact they're correct."):
+   one one-pager per industry (AutoTQ_Literature_Refresh_2026-11/source/build_industry_onepagers.py — only primary-sourced numbers,
+   customers named only from the approved copy), listed most specific first: campus, police, K-12, healthcare/EMS/fire, arenas,
+   maritime, construction, public works, manufacturing; then the verified secondary pieces; Workplace EHS + the brochure fit anyone.
+   The company (name, account industry) is matched before the title, and the title before the list/source, so "Walsh Construction"
+   → construction whatever the person's title says. Schools no longer match a bare "district" (water, fire and port districts aren't
+   schools); a "Security" title alone no longer means police. Checked on the 2026-11-24 live dump (6,636 dialer contacts).
+   Campus = the FAU-cover piece below (its page 2 is the campus one-pager); the plain campus one-pager stays on the hub only. */
 const DIAL_LIT=[
- {id:"schools",title:"One-pager · Schools & campuses",path:"hub/pdf/lit-onepager-schools.pdf",m:/school|district|academy|education|\besd\b|student|nurse/i},
  /* universities (Max, 2026-11-24: "save that for universities on the dialer"): the campus one-pager behind an FAU cover (FAU logo + the
     DB-01 campus map) = New_Pieces/AutoTQ_Campus_FAU_Plan.pdf, built by source/build_fau_campus.py; was lit-campus-mci.pdf */
  {id:"campus",title:"Campus one-pager · FAU cover",path:"hub/pdf/lit-campus-fau-plan.pdf",m:/universit|college|campus|iaclea/i},
- {id:"police",title:"One-pager · Police & public safety",path:"hub/pdf/lit-onepager-police.pdf",m:/police|sheriff|law enforcement|public safety|tribal|marshal|security/i},
+ /* the same campus page without the FAU cover (Max, 2026-11-24: "give standard onepager" → offer both); the FAU cover stays the default */
+ {id:"campusone",title:"One-pager · Campus & higher ed",path:"hub/pdf/lit-onepager-campus.pdf",m:/universit|college|campus|iaclea/i},
+ {id:"police",title:"One-pager · Police & public safety",path:"hub/pdf/lit-onepager-police.pdf",m:/police|sheriff|law enforcement|public safety|tribal|\bnation\b|\bfbi\b|\bdps\b|homeland security|security (services|officers?)|corrections|probation|\bjail\b|detention/i},
+ {id:"schools",title:"One-pager · Schools (K–12)",path:"hub/pdf/lit-onepager-schools.pdf",m:/school|\bisd\b|\busd\b|\besd\b|academy|education|student|\bnasn\b|\bk-?12\b|elementary/i},
+ {id:"health",title:"One-pager · Healthcare, EMS & fire",path:"hub/pdf/lit-onepager-healthcare.pdf",m:/hospital|health|medical|clinic|\bems\b|\bfire\b|rescue|ambulance|paramedic|nurs(e|ing)/i},
+ {id:"arenas",title:"One-pager · Arenas & sports venues",path:"hub/pdf/lit-onepager-arenas.pdf",m:/arena|stadium|\bsports?\b|hockey|kraken|athletic|venue|\brinks?\b|seahawks|mariners|sounders|ballpark|coliseum/i},
+ {id:"maritime",title:"One-pager · Maritime & seafood",path:"hub/pdf/lit-onepager-maritime.pdf",m:/maritime|marine|seafood|\bfish(ing|eries|ermen)?\b|vessel|shipyard|\bships?\b|\bboats?\b|port of|harbou?r|wharf|\bdocks?\b|ferr(y|ies)\b|\btugs?\b/i},
+ {id:"construction",title:"One-pager · Construction",path:"hub/pdf/lit-onepager-construction.pdf",m:/construct|contractor|contracting|\bbuilders?\b|electrical|mechanical|concrete|paving|crane|roofing|excavat|plumbing|sellen|walsh|flatiron|kiewit|skanska|mortenson|hoffman|andersen|balfour beatty|kraemer/i},
+ {id:"publicworks",title:"One-pager · Public works, utilities & government",path:"hub/pdf/lit-onepager-public-works.pdf",m:/public works|county|city of|\btown of\b|municipal|government|utilit|\bpud\b|\benergy\b|general electric|power administration|pacificorp|avista|water|sewer|transit|transport|\bdot\b|highway|\broads?\b|state of|department of|\bdept\b|water and power|division of emergency|office of emergency|\boem\b/i},
+ {id:"manufacturing",title:"One-pager · Manufacturing & industrial",path:"hub/pdf/lit-onepager-manufacturing.pdf",m:/manufactur|aerospace|\baero|steel|metal|\bplants?\b|fabricat|industrial|foundry|\bmills?\b|recycl|chemical|semiconductor|plastics|composite|\bfoods?\b|bakery|bakeries|processing|machin|packag|lumber|fluke|boeing|paccar|hexcel|georgia-pacific|cliffs|toyota/i},
  {id:"le",title:"Law enforcement deployment brief",path:"hub/pdf/lit-le-db.pdf",m:/police|sheriff|law enforcement/i},
- {id:"arena",title:"Arena flyer",path:"hub/pdf/lit-arena-flyer.pdf",m:/arena|stadium|sport|hockey|kraken|venue|rink|athletic/i},
- {id:"panthers",title:"Florida Panthers deployment brief",path:"hub/pdf/lit-panthers-db.pdf",m:/arena|stadium|sport|hockey|kraken|venue|rink/i},
+ {id:"panthers",title:"Florida Panthers deployment brief",path:"hub/pdf/lit-panthers-db.pdf",m:/arena|stadium|\bsports?\b|hockey|kraken|venue|\brinks?\b/i},
+ {id:"arena",title:"Arena flyer (hockey)",path:"hub/pdf/lit-arena-flyer.pdf",m:/hockey|kraken|\brinks?\b|ice arena|ice cent(er|re)|skating/i},
  {id:"ehs",title:"One-pager · Workplace EHS",path:"hub/pdf/lit-onepager-ehs.pdf",any:true},
  {id:"brochure",title:"AutoTQ brochure (tri-fold)",path:"hub/pdf/lit-new-story-brochure.pdf",any:true},
  {id:"sell",title:"Distributor sell sheet",path:"hub/pdf/lit-new-sell-sheet.pdf",dist:true,any:true},
@@ -7924,12 +7945,21 @@ const DIAL_LIT=[
     AutoTQ is Designed for Intuitive, Rapid Hemorrhage Control", IEEE Pulse 16(6), DOI 10.1109/MPULS.2025.3640853; offered to everyone */
  {id:"ieee",title:"Research paper · IEEE Pulse (Under Pressure)",path:"hub/pdf/lit-ieee-under-pressure.pdf",any:true,both:true},
 ];
-/* the pieces that fit this person: their market's first, then the general ones (distributor contacts get distributor pieces) */
+/* the pieces that fit this person: what their company matches first, then their title, then the list or source they came from
+   (a vendor met at an emergency-management show isn't government), then the general ones (distributor contacts get distributor pieces) */
 function dialLitFor(e){e=e||{rec:{}};const r=e.rec||{},c=r.cid?company(r.cid):null;
   const isDist=(c&&(c.type==="distributor"||c.type==="manrep"))||r.kind==="distributor";
-  const hay=[e.co,e.title,c&&c.industry,c&&c.name,r.conf,r.source].filter(Boolean).join(" ");
-  const pool=DIAL_LIT.filter(l=>l.both||!!l.dist===!!isDist); /* both = offered to end users and distributors alike */
-  return pool.filter(l=>l.m&&l.m.test(hay)).concat(pool.filter(l=>l.any)).slice(0,6);}
+  /* "Environmental Health & Safety" / "Occupational Safety and Health" are safety words, not healthcare */
+  const ehs=x=>String(x||"").replace(/\b(environment(al)?,?\s*|occupational\s*)?(health,?\s*(and|&)?\s*safety|safety,?\s*(and|&)?\s*health)\b/gi," ");
+  const tiers=[[e.co,c&&c.name,c&&c.industry],[e.title],[r.conf,r.source]].map(t=>ehs(t.filter(Boolean).join(" ")));
+  const pool=DIAL_LIT.filter(l=>l.both||!!l.dist===!!isDist),out=[]; /* both = offered to end users and distributors alike */
+  tiers.forEach(h=>{if(h.trim())pool.forEach(l=>{if(l.m&&l.m.test(h)&&!out.includes(l))out.push(l);});});
+  pool.forEach(l=>{if(l.any&&!out.includes(l))out.push(l);});
+  return out.slice(0,6);}
+/* the one to attach: a campus gets the campus one-pager, anyone else the first piece made for their industry, else the general one.
+   The writer (Claude) only decides whether something goes at all; which piece is this rule. */
+function dialLitBest(e,lits){return (e&&dialIsCampus(e)&&lits.find(l=>l.id==="campus"))||lits.find(l=>!l.any)||lits[0]||null;}
+function dialLitPick(e,lits,aiId){return aiId?((dialLitBest(e,lits)||{}).id||String(aiId)):"";}
 function dialMails(){DB.dialMail=DB.dialMail||[];return DB.dialMail;}
 function dialDraftsPending(){return dialMails().filter(m=>m&&!m.removed&&m.by===USER&&(m.status==="draft"||m.status==="drafting"));}
 function dialMyMailbox(){return Object.keys(TEAM_EMAILS).find(e=>TEAM_EMAILS[e]===USER)||"";}
@@ -7950,7 +7980,7 @@ function dialTemplate(m,c,e,lits){
   /* how we met them, and a campus gets FAU + the schools page instead of the general proof (Max, 2026-11-24) */
   const met=e?dialHowMet(e):null,campus=e&&dialIsCampus(e),pf=campus?"\n\n"+DIAL_CAMPUS_LINE:(proof?" "+proof:"");
   if(m.out==="vm")return {subject:"just tried you",lit:"",body:"Hi "+first+",\n\nJust left you a voicemail."+(met?" "+met.vm:"")+" Quick version: if someone at "+co+" got badly hurt and started bleeding, would the person next to them know what to do?\n\n"+what+pf+"\n\nWorth a quick look?"+sig};
-  const lit=((campus&&lits.find(l=>l.id==="campus"||l.id==="fau"))||lits[0]||{}).id||""; /* a campus gets the campus one-pager first */
+  const lit=(dialLitBest(e,lits)||{}).id||""; /* a campus gets the campus one-pager, everyone else their industry's */
   if(m.out==="meeting"){const w=c.meet&&c.meet.when?dialDayTxt(c.meet.when.slice(0,10),todayStr())+" at "+fmtTimeShort(c.meet.when):"our time";
     return {subject:"see you "+(c.meet&&c.meet.when?dialDayTxt(c.meet.when.slice(0,10),todayStr()):"soon"),lit:lit,body:"Hi "+first+",\n\nThanks for the time today, looking forward to "+w+". I'll show you how it works and where it'd go at "+co+(c.meet&&c.meet.distName?" — "+c.meet.distName+" can get it to you locally":"")+".\n\nSent over a quick overview in case it's handy before then."+sig};}
   if(m.out==="callback")return {subject:"talk "+(c.cb?dialDayTxt(c.cb,todayStr()):"soon"),lit:lit,body:"Hi "+first+",\n\nThanks for picking up. I'll give you a call back "+(c.cb?dialDayTxt(c.cb,todayStr()):"soon")+". Sent over a one-pager in the meantime.\n\n"+what+(campus?pf:"")+sig};
@@ -7998,7 +8028,7 @@ async function dialWrite(m,e){
   m.status="drafting";dialMailPaint();
   try{const r=await supa("/functions/v1/dialer?action=draft",{method:"POST",body:JSON.stringify(body)});const b=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(b.error||("HTTP "+r.status));
-    m.subject=String(b.subject||"");m.body=String(b.body||"");m.lit=String(b.literature_id||"");m.ai=true;delete m.err;}
+    m.subject=String(b.subject||"");m.body=String(b.body||"");m.lit=dialLitPick(e,lits,b.literature_id);m.ai=true;delete m.err;}
   catch(err){const t=dialTemplate(m,c,e,lits);m.subject=t.subject;m.body=t.body;m.lit=t.lit;m.ai=false;m.err=String((err&&err.message)||err).slice(0,140);}
   m.status="draft";save();dialMailPaint();}
 /* keep a half-typed call note: only redraw the email list when it is on screen, otherwise just the tab's count */
@@ -14260,7 +14290,7 @@ document.addEventListener("change",e=>{
    New opportunity form checked by oppMissing() and saved by saveOpp(), and listMake (= Save list). Nothing saves with a blank
    required value; optional blanks show as "none". The conversation is kept per seat on this device (autotq_bot_v1:<seat>). */
 const BOT_FN="/functions/v1/crm-bot",BOT_STORE="autotq_bot_v1";
-const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity","propose_opportunity","propose_email_batch"]);
+const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity","propose_opportunity","propose_email_batch","propose_email"]);
 const BOT={open:false,busy:false,msgs:[],ui:[],cards:{},held:null,notes:[],off:"",user:"",n:0};
 function botAccess(u){u=u||USER;return !!u&&!vacant(u)&&!DIALER_HUB;}
 function botStoreKey(){return BOT_STORE+":"+USER;}
@@ -14402,7 +14432,7 @@ function botCardDone(c,result){
   const content=H.results.slice();
   H.ids.forEach(id=>{const x=BOT.cards[id];content.push({type:"tool_result",tool_use_id:x.tuid,content:JSON.stringify(x.result||{ok:false})});});
   BOT.held=null;BOT.msgs.push({role:"user",content:content});botRun();}
-function botCardName(t){return {propose_contact:"contact",propose_account:"account",propose_activity:"activity",propose_opportunity:"deal",mail_merge:"email batch"}[t]||"card";}
+function botCardName(t){return {propose_email:"email",propose_contact:"contact",propose_account:"account",propose_activity:"activity",propose_opportunity:"deal",mail_merge:"email batch"}[t]||"card";}
 /* ---------- read tools ---------- */
 function botTool(name,x){
   if(name==="search_crm")return botSearch(x.query,x.kinds);
@@ -14664,6 +14694,51 @@ function botWeekHTML(who){
       g.n+=(+r.n||1);(r.names||[]).forEach(x=>{if(!g.names.includes(x))g.names.push(x);});if(r.extra)g.extra.push(r.extra);});
     return '<div class="tqday"><p class="tqdh">'+esc(d===todayStr()?"Today":lbl(d))+'</p>'+order.map(k=>botLogLine(groups[k])).join("")+'</div>';}).join("")+'</div>';
   return h;}
+/*SEND-CORE*/
+/* TQbot email (Max, 2026-12-01: "Preview first / Send now / Save to Outlook drafts", "Yes, copy them"): every email TQbot writes goes
+   out from the rep's own mailbox through `mail-merge`, signed with that person's real Outlook signature — copied once from their sent
+   mail on 2026-12-01, text only, first line bold, Suite 5 everywhere (Max 2026-09-17: Suite 5 is correct; some Outlook signatures still
+   say Suite 4). Hannah had no Outlook signature, so hers is name · title. Values are copied here, not read from the Dialer's DIAL_SIGS,
+   so the CRM never depends on Dialer code. Tested by AutoTQ_CRM_scripts/crm-bot/page_core_test.ts. */
+const SEND_CONF="CONFIDENTIALITY NOTICE: This email and any attachments may contain confidential or proprietary information belonging to Golden Hour Medical, Inc. and are intended solely for the individual(s) addressed. If you received this message in error, please notify the sender and delete it. Any unauthorized review, use, disclosure, copying, or distribution is prohibited.";
+const SEND_ADDR=["6590 W Rogers Circle Suite 5","Boca Raton, FL 33487"];
+const SEND_SIGS={
+  johnm:{lines:["John Morrison","East Coast Regional Sales Manager | Golden Hour Medical, Inc.","e | Johnmorrison@goldenhourmedical.com","c | (440) 574-3254","AutoTQ"].concat(SEND_ADDR),conf:true},
+  john:{lines:["John Cornejo","Regional Manager | TheAutoTQ.com","email - john@goldenhourmedical.com","cell - (317) 716 0514"].concat(SEND_ADDR),conf:true},
+  jamie:{lines:["Jamie Saltzman","VP of Commercial Strategy | Golden Hour Medical, Inc.","e | Jamie@goldenhourmedical.com","c | (603) 493-0201"].concat(SEND_ADDR),conf:true},
+  kellan:{lines:["Kellan Phillips","Business Development Representative | TheAutoTQ.com","email - kellan@goldenhourmedical.com","cell - (904) 719-5996"].concat(SEND_ADDR),conf:false},
+  laresa:{lines:["Laresa McIntyre","Chief Financial Officer | Golden Hour Medical, Inc.","e | billing@goldenhourmedical.com","c | (561) 289-4898"].concat(SEND_ADDR),conf:true},
+  hannah:{lines:["Hannah Herbst","Founder / CEO | TheAutoTQ.com"],conf:false},
+  max:{lines:["Max Herbst","Head of Operations | TheAutoTQ.com","(561) 609-5411 · max@goldenhourmedical.com","6590 W Rogers Circle, Suite 5 · Boca Raton, FL 33487"],conf:true}};
+const SEND_FONT="font-family:Aptos,Calibri,Helvetica,Arial,sans-serif;font-size:12pt;color:#000000";
+function sendSigHtml(u){
+  let s=SEND_SIGS[u];
+  if(!s){const t=(TEAM||[]).find(x=>x.id===u);if(!t)return "";s={lines:[t.name,t.role+" | TheAutoTQ.com"],conf:false};}
+  const f=' style="font-family:\'Aptos Serif\',Aptos,Georgia,\'Times New Roman\',serif;font-size:12pt;color:#000000"';
+  return s.lines.map((l,i)=>'<div'+f+'>'+(i?esc(l):'<b>'+esc(l)+'</b>')+'</div>').join("")+
+    (s.conf?'<div'+f+'><br></div><div style="font-family:Helvetica,Arial,sans-serif;font-size:8pt;color:#666666">'+esc(SEND_CONF)+'</div>':'');}
+/* the rep's words → the email's HTML: a blank line starts a new paragraph, a single line break stays a line break, {{name}} /
+   {{company}} stay for mail-merge to fill, the signature sits in <div id="Signature"> (mail-merge puts its opt-out line above it) */
+function botEmailHtml(body,u){
+  const paras=String(body==null?"":body).replace(/\r\n?/g,"\n").trim().split(/\n[ \t]*\n+/).map(p=>p.trim()).filter(Boolean);
+  return '<html><body style="'+SEND_FONT+'">'+paras.map(p=>'<p style="margin:0 0 12px;'+SEND_FONT+'">'+esc(p).replace(/\n/g,"<br>")+'</p>').join("")+
+    '<div id="Signature" style="margin-top:14px">'+sendSigHtml(u)+'</div></body></html>';}
+/* the email card's people: TQbot's picks (kind + id) then the list find_people last showed, as [k,id] rows (botRowObj's kinds),
+   each once, 200 at most (mail-merge's batch limit) */
+function botEmailRowsFrom(people,lastRows){
+  const K={contact:"p",lead:"lead",conference_lead:"cl"},seen=new Set(),out=[];
+  const add=(k,id)=>{id=String(id||"");if(!k||!id||seen.has(k+":"+id)||out.length>=200)return;seen.add(k+":"+id);out.push([k,id]);};
+  (people||[]).forEach(p=>p&&add(K[p.kind],p.id));(lastRows||[]).forEach(r=>r&&add(r[0],r[1]));
+  return out;}
+/* why the card shows someone as skipped before anything is pressed (mail-merge holds the same people) */
+function botEmailWhy(o){o=o||{};const e=String(o.email||"").trim();
+  if(!/^[^@\s<>(),;:"]+@[^@\s<>(),;:"]+\.[a-z]{2,}$/i.test(e))return "no email";
+  if(/verify before sending/i.test(String(o.note||"")+" "+String(o.notes||"")+" "+String(o.emailNote||"")))return "verify before sending";
+  return /company inbox/i.test(String(o.emailNote||""))?"company inbox":"";}
+/* the Text button (Max, 2026-12-01): the reps text from their own phones (Twilio can't text from a verified cell), so Text opens
+   Messages with the number and the message filled in; "?&body=" works on iPhone, Mac Messages and Android */
+function smsHref(digits,msg){return "sms:+1"+digits+(msg?"?&body="+encodeURIComponent(msg):"");}
+/*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
    personal copies; edge function `mail-merge` queues the batch as "awaiting" and mails the rep a preview with a link to <CRM>?merge=<jobId>.
@@ -14696,12 +14771,53 @@ async function botMergeLoad(focusId){
 async function botEmailBatches(){const r=await botMergeLoad();
   if(!r||!r.ok)return {error:r&&r.signin?"The rep needs to sign in again.":"Couldn't reach the email batches ("+((r&&r.error)||"error")+")."};
   return {today_left:r.todayLeft,batches:(r.jobs||[]).map(mergeBrief),note:"Waiting batches are on the rep's screen as cards with Send and Cancel."};}
+/* TQbot's email card (Max, 2026-12-01): the email TQbot wrote, to the people it picked or the list it just built; Preview first /
+   Send now / Save to Outlook drafts hand it to mail-merge (same limits and held-address rules as the Outlook button) from the rep's
+   own mailbox, signed with their signature (sendSigHtml). After a press the batch's own card shows how it's going. */
+function botLastListRows(){for(let i=BOT.ui.length-1;i>=0;i--){const u=BOT.ui[i],c=u&&u.k==="card"&&BOT.cards[u.id];if(c&&c.tool==="build_list")return c.v.rows||[];}return [];}
+function botEmailRecips(v){return (v.rows||[]).map(botRowObj).filter(Boolean).map(r=>{const o=r.o;
+  return {k:r.k,id:o.id,name:o.name||o.email||"",email:String(o.email||"").trim(),why:botEmailWhy(o)};});}
+function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips(v),ok=rs.filter(r=>!r.why),skip=rs.filter(r=>r.why);
+  const dis=open?"":" disabled",miss=botMissing(c),busy=!!c.busy,sig=(SEND_SIGS[USER]||{lines:[shortName(USER)||""]}).lines[0];
+  let h='<div class="tqc'+(open?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("mail")+'<b>Email</b><span class="pill '+(open?"info":c.state==="saved"?"ok":"gray")+'">'+
+    (open?ok.length+" "+(ok.length===1?"person":"people"):c.state==="saved"?"Handed off":"Not sent")+'</span></div>'+
+    '<p class="tqcx">To '+(ok.length?esc(ok.slice(0,8).map(r=>r.name).join(", "))+(ok.length>8?" and "+(ok.length-8)+" more":""):"nobody with an email yet")+'</p>'+
+    (skip.length?'<details class="tqmore" style="display:block;margin:2px 0 4px"><summary style="margin:0">'+skip.length+' skipped</summary>'+
+      skip.map(r=>esc(r.name)+' — '+esc(r.why)).join("<br>")+'</details>':'')+
+    '<label class="fl">Subject</label><input class="f" data-bf="subject" data-bc="'+c.id+'" value="'+esc(v.subject||"")+'"'+dis+'>'+
+    '<label class="fl">Email</label><textarea class="f" rows="7" data-bf="body" data-bc="'+c.id+'"'+dis+'>'+esc(v.body||"")+'</textarea>'+
+    '<p class="t2" style="white-space:normal;margin:4px 0 0">From your mailbox, signed '+esc(sig)+'.</p>';
+  if(open){const off=busy||miss.length?" disabled":"";
+    if(miss.length)h+='<p class="tqcx" style="color:var(--warn-t)">Needs '+esc(miss.join(", "))+'.</p>';
+    h+='<div class="tqca"><button class="btn coral" data-bact="emailgo" data-mode="preview" data-id="'+c.id+'"'+off+'>Preview first</button>'+
+      '<button class="btn" data-bact="emailgo" data-mode="send" data-id="'+c.id+'"'+off+'>Send now</button>'+
+      '<button class="btn" data-bact="emailgo" data-mode="drafts" data-id="'+c.id+'"'+off+'>Save to Outlook drafts</button>'+
+      '<button class="btn ghost" data-bact="emailno" data-id="'+c.id+'"'+(busy?" disabled":"")+'>Cancel</button></div>';}
+  if(c.note)h+='<p class="tqcx" style="margin-top:8px">'+esc(c.note)+'</p>';
+  return h+'</div>';}
+async function botEmailGo(c,mode){if(c.busy||c.state!=="open"||botMissing(c).length)return;c.busy=true;c.note="";botPaintCard(c);
+  const v=c.v,rs=botEmailRecips(v).filter(r=>!r.why);
+  const r=await mergeApi({action:"queue",mode:mode,subject:String(v.subject||"").trim(),html:botEmailHtml(v.body,USER),recipients:rs.map(x=>({email:x.email,name:x.name,type:""}))});
+  c.busy=false;
+  if(r.status===401||r.signin){c.note="Sign in again, then press it again.";botPaintCard(c);return;}
+  if(!r.ok){c.note=(r.error||"That didn't go through.")+(r.needsPermission?" Preview first and Send now still work.":"");botSave();botPaintCard(c);return;}
+  const held=(r.held||[]).length,n=r.ready||rs.length;
+  const txt=mode==="preview"?"A preview is in your inbox. Press Send on the card below when it looks right."+(held?" "+held+" held back.":""):
+    mode==="send"?(r.inHours===false?"Sending "+n+" starting 6am ET.":"Sending "+(r.today!=null?r.today:n)+" now"+(r.minutes?", about "+r.minutes+" min":"")+(r.later>0?"; the other "+r.later+" go tomorrow":"")+".")+(held?" "+held+" held back.":""):
+    (r.toDraft||n)+" draft"+((r.toDraft||n)===1?"":"s")+" going into your Outlook Drafts. Send them from Outlook when you're ready."+(held?" "+held+" held back.":"");
+  c.note=txt;c.v.job={id:r.job,mode:mode};
+  mergeAddCard({id:r.job,subject:v.subject,status:mode==="preview"?"awaiting":mode==="send"?"sending":"drafting",toSend:n});
+  botCardDone(c,{ok:true,mode:mode,id:r.job,summary:(mode==="preview"?"queued the email with a preview to the rep's inbox":mode==="send"?"started sending the email":"saved the email as Outlook drafts")+
+    ' "'+v.subject+'" to '+n+(n===1?" person":" people")+". "+txt,text:txt});
+  setTimeout(()=>botMergeLoad(r.job),1500);toast(txt);}
 function botMergeCardHTML(c){const j=c.v.job||{},n=j.toSend||0,names=j.names||[];
-  const st=j.status==="cancelled"?["Cancelled","gray"]:j.status==="done"?["Sent","ok"]:j.status==="sending"?["Sending","info"]:j.status==="awaiting"?["Waiting for you","warn"]:["Loading","gray"];
+  const st=j.status==="drafting"?["Saving drafts","info"]:j.status==="drafted"?["In your Drafts","ok"]:j.status==="cancelled"?["Cancelled","gray"]:j.status==="done"?["Sent","ok"]:j.status==="sending"?["Sending","info"]:j.status==="awaiting"?["Waiting for you","warn"]:["Loading","gray"];
   let h='<div class="tqc'+(c.state==="open"?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("mail")+'<b>Email batch</b><span class="pill '+st[1]+'">'+st[0]+'</span></div>'+
     '<p class="tqcx"><b>'+esc(j.subject||"…")+'</b></p>'+
     (n?'<p class="tqcx">To '+n+' '+(n===1?"person":"people")+(names.length?': '+esc(names.join(", "))+(n>names.length?' and '+(n-names.length)+' more':''):'')+'</p>':'');
-  if(j.status==="sending"||j.status==="done")h+='<p class="tqcx">'+(j.sent||0)+' sent'+(j.failed?' · '+j.failed+' failed':'')+(j.status==="sending"?' · '+Math.max(0,n-(j.sent||0)-(j.failed||0))+' to go':'')+'</p>';
+  if(j.status==="drafting"||j.status==="drafted")h+='<p class="tqcx">'+(j.drafted||0)+' draft'+((j.drafted||0)===1?"":"s")+' saved in your Outlook Drafts'+
+    (j.sentFromDrafts?' · '+j.sentFromDrafts+' sent':'')+(j.status==="drafting"?' · '+Math.max(0,(j.toSend||0))+' to go':'')+'</p>';
+  else if(j.status==="sending"||j.status==="done")h+='<p class="tqcx">'+(j.sent||0)+' sent'+(j.failed?' · '+j.failed+' failed':'')+(j.status==="sending"?' · '+Math.max(0,n-(j.sent||0)-(j.failed||0))+' to go':'')+'</p>';
   if((j.heldList||[]).length)h+='<details class="tqmore" style="display:block;margin:2px 0 4px"><summary style="margin:0">'+(j.held||j.heldList.length)+' held back</summary>'+
     j.heldList.map(x=>esc(x.name||x.email||"")+(x.why?' — '+esc(x.why):'')).join("<br>")+'</details>';
   if(c.state==="open"&&(j.status==="awaiting"||!j.status))h+='<p class="t2" style="white-space:normal;margin:6px 0 0">Check the preview in your inbox first. It goes out from your own mailbox, 3 a minute, 6am–10pm ET'+
@@ -14736,7 +14852,7 @@ async function botMergeAct(c,act){if(c.busy)return;c.busy=true;botPaintCard(c);
 const BOT_CHAT_READERS=["max","hannah","jamie"];
 const BOT_TOOL_WORDS={search_crm:"looked up",get_record:"opened a record",my_numbers:"checked numbers",who_covers:"checked who covers a state",build_list:"built a list",
   find_people:"found people",find_literature:"found literature",make_literature:"made literature",email_batches:"checked email batches",
-  propose_contact:"card: contact",propose_account:"card: account",propose_activity:"card: activity",propose_opportunity:"card: deal",propose_email_batch:"card: email batch"};
+  propose_contact:"card: contact",propose_account:"card: account",propose_activity:"card: activity",propose_opportunity:"card: deal",propose_email_batch:"card: email batch",propose_email:"card: email"};
 function botChatsHTML(id){
   if(!BOT_CHAT_READERS.includes(USER))return "";
   const C=(BOT.chats=BOT.chats||{}),c=C[id];
@@ -14775,6 +14891,8 @@ function botMakeLit(x){botLogAdd(x.kind==="email"?"email_draft":"onepager",{name
 /* ---------- write cards ---------- */
 const BOT_SPOKE=[["none","Not yet"],["call","Call"],["email","Email"],["visit","Visit"],["training","Train"],["demo","Demo"]];
 function botCardInit(tool,x){const v=Object.assign({},x);
+  if(tool==="propose_email"){v.subject=String(v.subject||"");v.body=String(v.body||"");
+    v.rows=botEmailRowsFrom(v.people,v.use_last_list?botLastListRows():[]);delete v.people;return v;}
   if(tool==="propose_contact"){const hit=(v.company_id&&company(v.company_id))||bcMatchCompany(v.company);if(hit){v.company_id=hit.id;v.company=hit.name;}else v.company_id="";
     v.state=String(v.state||"").toUpperCase().slice(0,2);}
   if(tool==="propose_account"){v.state=String(v.state||"").toUpperCase().slice(0,2);}
@@ -14806,6 +14924,8 @@ function botFields(tool,v){
   return [];}
 function botVal(v,k){const x=v[k];return x==null?"":String(x).trim();}
 function botMissing(c){const v=c.v,m=[];
+  if(c.tool==="propose_email"){if(!String(v.subject||"").trim())m.push("a subject");if(!String(v.body||"").trim())m.push("the email");
+    if(!botEmailRecips(v).some(r=>!r.why))m.push("someone with an email");return m;}
   botFields(c.tool,v).forEach(f=>{if(f[3](v)&&!botVal(v,f[0]))m.push(f[1]);if(f[2]==="state"&&botVal(v,f[0])&&!Object.values(STATE_NAMES).includes(botVal(v,f[0]).toUpperCase()))m.push(f[1]+" (two letters)");
     if(f[2]==="date"&&botVal(v,f[0])&&!/^\d{4}-\d{2}-\d{2}$/.test(botVal(v,f[0])))m.push(f[1]+" (a date)");});
   if(c.tool==="propose_contact"&&botVal(v,"email")&&!dialEmailOk(v.email))m.push("a real email (or none)");
@@ -14826,6 +14946,7 @@ function botCardHTML(c){
   const t=c.tool,v=c.v,done=c.state!=="open";
   if(t==="build_list")return botListCardHTML(c);
   if(t==="mail_merge")return botMergeCardHTML(c);
+  if(t==="propose_email")return botEmailCardHTML(c);
   if(t==="find_literature")return botLitsCardHTML(c);
   if(t==="make_literature")return botLitCardHTML(c);
   const title={propose_contact:v.company_id?"New contact":"New contact + account",propose_account:"New account",propose_activity:"Log "+((LOG_TYPES.find(x=>x[0]===v.type)||[0,0,"activity"])[2]).toLowerCase(),propose_opportunity:"New opportunity"}[t]||"Card";
@@ -14987,6 +15108,8 @@ document.addEventListener("click",e=>{
   if(a==="litopen"){botLitOpen(t.dataset.id);return;}
   if(a==="litpage"&&c){botLitPage(c);return;}
   if(a==="litmail"&&c){const v=c.v;location.href="mailto:?subject="+encodeURIComponent(v.subject||v.headline||"AutoTQ")+"&body="+encodeURIComponent(botLitText(v));return;}
+  if(a==="emailgo"&&c&&c.state==="open"){botEmailGo(c,t.dataset.mode);return;}
+  if(a==="emailno"&&c&&c.state==="open"){botCardDone(c,{ok:false,cancelled:true,note:"The rep chose not to send this email."});return;}
   if(a==="mergeok"&&c){botMergeAct(c,"ok");return;}
   if(a==="mergeno"&&c){botMergeAct(c,"no");return;}
   if(a==="litcopy"&&c){navigator.clipboard.writeText(botLitText(c.v)).then(()=>toast("Copied"),()=>toast("Couldn't copy"));return;}
@@ -15019,6 +15142,32 @@ document.addEventListener("keydown",e=>{
 const CALL_USERS=["johnm","john","max","hannah"],CALL_RING=["johnm","john"]; /* hannah (2026-11-23, to try it): no caller ID of her own, so her Call opens her phone and the sheet logs it */
 const TQC={dev:null,state:"off",err:"",call:null,accepted:false,acceptedAt:0,startedAt:0,muted:false,ent:null,d:"",tick:null,pend:null,via:""};
 function callAccess(u){u=u||USER;return CALL_USERS.includes(u)&&!DIALER_HUB;}
+/* Text (Max, 2026-12-01: "calling inside of the CRM + texting for John M, John C… and Hannah"): beside every phone link, Text opens
+   Messages on the rep's own phone or Mac (smsHref) and logs the text on the record the number belongs to — a contact, a Leads row
+   (as a "text" touch) or a conference lead — as a note flagged sms (labelled "Text"). Max has it too, to try it on /preview/. */
+const SMS_USERS=["johnm","john","hannah","max"];
+function smsAccess(u){u=u||USER;return SMS_USERS.includes(u)&&!DIALER_HUB;}
+function smsDecorate(root){if(!root)return;
+  root.querySelectorAll('a[href^="tel:"]').forEach(a=>{
+    if(a.closest("#tqbot,#tqcbar,#dialbar"))return;const n=a.nextElementSibling;if(n&&n.classList&&n.classList.contains("smsbtn"))return;
+    const d=dialDigits(decodeURIComponent(a.getAttribute("href").slice(4)));if(!d)return;
+    const b=document.createElement("button");b.type="button";b.dataset.act="smsopen";b.dataset.num=d;b.textContent="Text";
+    b.className=a.classList.contains("block")?"smsbtn btn block smsbig":"smsbtn";b.title="Text "+dialFmt(d);a.insertAdjacentElement("afterend",b);});}
+function smsOpen(d){const e=dialFindByDigits(d);logState.sms={d:d,key:e?e.key:""};
+  openSheet('<h2>Text '+esc(e?e.name:dialFmt(d))+'</h2><p style="color:var(--muted);font-size:14px;margin:0 0 6px">'+esc(dialFmt(d))+(e&&e.co?' · '+esc(e.co):'')+'</p>'+
+    '<label class="fl">Message <span style="font-weight:400;color:var(--hint)">optional</span></label><textarea class="f" id="smsMsg" placeholder="Type it here or in Messages"></textarea>'+
+    '<button class="btn coral block" data-act="smsgo" style="margin-top:16px">Open in Messages</button>');
+  const m=document.getElementById("smsMsg");if(m)m.focus();}
+function smsLog(e,d,msg){if(!e)return null;const r=e.rec,now=new Date().toISOString(),note="Texted"+(msg?": "+msg:""),ph=dialFmt(d);let a=null;
+  if(e.k==="p"){a={id:uid(),type:"note",sms:true,pid:r.id,cid:r.cid||null,phone:ph,note:note,date:now,by:USER,norm:2};DB.activities.unshift(a);if(!r.last||r.last<now)r.last=now;}
+  else if(e.k==="cl"){a={id:uid(),type:"note",sms:true,refId:r.id,name:r.name||"",company:r.company||"",conf:r.conf||"",pid:r.refPid||null,phone:ph,note:note,date:now,by:USER,norm:2};DB.activities.unshift(a);}
+  else{const t={date:todayStr(),method:"text",note:note,by:USER};r.touches=r.touches||[];touchAct(r,t);r.touches.push(t);
+    a=(DB.activities||[]).find(x=>x.id===t.actId)||null;if(a){a.sms=true;a.phone=ph;a.date=now;}}
+  save();return a;}
+function smsGo(){const S=logState.sms;if(!S||!S.d)return;const msg=(val("smsMsg")||"").trim(),e=dialFindByDigits(S.d);
+  const a=smsLog(e,S.d,msg);logState.sms=null;closeSheet();render();
+  toast(a?"Texted "+(e.name||dialFmt(S.d))+" — logged":"Messages opened. This number isn't on a CRM record, so nothing was logged.");
+  location.href=smsHref(S.d,msg);}
 async function tqcInit(){
   if(!callAccess()||!authed()||TQC.state==="loading"||TQC.state==="ready")return;
   TQC.state="loading";
@@ -15118,6 +15267,8 @@ document.addEventListener("click",e=>{
   const a=t.dataset.act,id=t.dataset.id;
   if(a.indexOf("dial")===0&&dialAct(a,t))return;
   if(a==="tqbot"){botToggle();return;}
+  if(a==="smsopen"){smsOpen(t.dataset.num);return;}
+  if(a==="smsgo"){smsGo();return;}
   if(a==="botwk"){logState.botWk=Math.min(0,(logState.botWk||0)+(+t.dataset.v||0));render();return;}
   if(a.indexOf("tqc")===0&&tqcAct(a,t))return;
   if(a==="pickuser"){logState.pwEmail=t.dataset.email;renderLogin();return;}
