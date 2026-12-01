@@ -14441,6 +14441,7 @@ function botTool(name,x){
   if(name==="who_covers")return botCovers(x.state,x.distributor);
   if(name==="build_list")return botList(x.request,x.name);
   if(name==="find_people")return botFindPeople(x);
+  if(name==="order_status")return botOrderStatus(x);
   if(name==="email_batches")return botEmailBatches();
   if(name==="find_literature")return botLits(x.market);
   if(name==="make_literature")return botMakeLit(x);
@@ -14638,6 +14639,23 @@ function distPiecesFor(text){const t=" "+String(text||"").toLowerCase().replace(
   if(!hit)return null;
   const stem=hit.replace(/&/g,"and").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,""),dir=DIST_PIECES_BASE+encodeURIComponent(hit)+"/";
   return {name:hit,brochure:dir+"AutoTQ_"+stem+"_Brochure.pdf",catalog:dir+"AutoTQ_"+stem+"_Fleet_Safety_Catalog.pdf"};}
+/* order_status: find orders by account, contact / demo holder, ship-to, PO, serial or Devin id; newest first, 15 at most.
+   Everyone sees shipping; dollars only for admins, Laresa and orders credited to the rep (botOrderRow) */
+function botOrderStatus(x){x=x||{};const q=String(x.query||"").trim().toLowerCase(),only=x.only||"any";
+  const all=profile()==="admin"||USER==="laresa",waiting=new Set(toShipList().map(o=>o.id));
+  const hay=o=>[o.account,o.poNo,o.contactName,o.contactEmail,o.tqId,o.shipTracking,o.shipTo&&o.shipTo.name,o.shipTo&&o.shipTo.attn,o.shipTo&&o.shipTo.city,
+    (o.serials||[]).map(z=>z&&z.code).join(" "),(orderCompany(o)||{}).name].join(" ").toLowerCase();
+  const words=q.split(/\s+/).filter(Boolean);
+  let list=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(!words.length||words.every(w=>hay(o).includes(w))));
+  if(only==="demo")list=list.filter(o=>o.status==="loaner"||/^LNR-/i.test(String(o.poNo||"")));
+  if(only==="not_shipped")list=list.filter(o=>waiting.has(o.id));
+  list.sort((a,b)=>String(b.poDate||"").localeCompare(String(a.poDate||"")));
+  const rows=list.slice(0,15).map(o=>{const L=shipLead(o)||o,shipped=lnShipped(o),rep=orderRep(o);
+    return botOrderRow(Object.assign({},o,{shipDate:L.shipDate||o.shipDate,shippedAt:L.shippedAt||o.shippedAt,shipCarrier:L.shipCarrier||o.shipCarrier,shipTracking:L.shipTracking||o.shipTracking}),
+      {shipped:shipped,assumed:!shipped&&String(o.poDate||"")<SHIP_FROM,waiting:waiting.has(o.id),money:all||(!!rep&&rep===USER),
+       track:trackUrl(L.shipCarrier||o.shipCarrier,L.shipTracking||o.shipTracking),credit:rep?shortName(rep):""});});
+  return {count:list.length,orders:rows,not_shown:Math.max(0,list.length-15),
+    note:all?"":"Dollar amounts and invoices show only on orders credited to this rep."};}
 /* a distributor account's part numbers (theirs beside ours), the price on file and its recent POs */
 function botPartNos(c){const out=[];
   (DB.skus||[]).forEach(s=>{const v=(c.partNos||{})[s.id];if(v)out.push({our_part:s.mpn||"",name:s.name||"",their_part:v});});
@@ -14738,6 +14756,19 @@ function botEmailWhy(o){o=o||{};const e=String(o.email||"").trim();
 /* the Text button (Max, 2026-12-01): the reps text from their own phones (Twilio can't text from a verified cell), so Text opens
    Messages with the number and the message filled in; "?&body=" works on iPhone, Mac Messages and Android */
 function smsHref(digits,msg){return "sms:+1"+digits+(msg?"?&body="+encodeURIComponent(msg):"");}
+/* one order as TQbot reports it (Max, 2026-12-01: "tell reps whether a demo has been shipped or not"; "Status for all, $ own"):
+   shipping for everyone; dollars, invoice and billing state only when s.money (admins, Laresa, or the order is credited to the rep) */
+function botOrderRow(o,s){o=o||{};s=s||{};const day=x=>String(x||"").slice(0,10);
+  const demo=o.status==="loaner"||/^LNR-/i.test(String(o.poNo||""));
+  const on=day(o.shipDate)||day(o.shippedAt),car=o.shipCarrier||"";
+  const shipping=s.shipped?"shipped"+(on?" "+on:"")+(car?" via "+car:""):
+    s.assumed?"shipped (before tracking started, no tracking on file)":
+    s.waiting?"not shipped yet — on the to-ship list since "+(day(o.poDate)||"?"):"not shipped";
+  const row={id:o.id||"",kind:demo?"demo unit":"order",po:o.poNo||"",date:day(o.poDate),account:o.account||"",contact:o.contactName||"",
+    shipping:shipping,tracking:o.shipTracking||"",tracking_link:s.track||"",serials:(o.serials||[]).length,
+    customer_told:o.notifiedAt?day(o.notifiedAt)+(o.notifiedTo?" to "+o.notifiedTo:""):"",credited_to:s.credit||""};
+  if(s.money)Object.assign(row,{amount:+o.amount||0,invoice:o.qbInv||"",invoiced_on:day(o.invoicedAt),billing:o.status||""});
+  return row;}
 /*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
@@ -14851,7 +14882,7 @@ async function botMergeAct(c,act){if(c.busy)return;c.busy=true;botPaintCard(c);
    the cards they saved or turned down, what TQbot looked up and answered. Loaded once a minute at most per person, painted into #tqchats. */
 const BOT_CHAT_READERS=["max","hannah","jamie"];
 const BOT_TOOL_WORDS={search_crm:"looked up",get_record:"opened a record",my_numbers:"checked numbers",who_covers:"checked who covers a state",build_list:"built a list",
-  find_people:"found people",find_literature:"found literature",make_literature:"made literature",email_batches:"checked email batches",
+  find_people:"found people",order_status:"checked orders",find_literature:"found literature",make_literature:"made literature",email_batches:"checked email batches",
   propose_contact:"card: contact",propose_account:"card: account",propose_activity:"card: activity",propose_opportunity:"card: deal",propose_email_batch:"card: email batch",propose_email:"card: email"};
 function botChatsHTML(id){
   if(!BOT_CHAT_READERS.includes(USER))return "";
