@@ -1213,6 +1213,7 @@ body.invpagedrag .content{outline:3px dashed var(--coral,#e8543f);outline-offset
 .dlgrid{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start}
 .dlqh{display:flex;gap:8px;margin-bottom:6px}.dlqh select{flex:1;min-width:0}
 .dlsrctabs{margin-bottom:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.dlsrctabs button:first-child{grid-column:1/-1}.dlsrctabs button{padding:0 6px;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:normal;line-height:1.15;min-height:38px}
+.dlsrctabs button.dllt{grid-column:1/-1}.dllnote{white-space:normal;color:var(--muted)}
 .dlcnt{font-size:11px;font-weight:650;color:var(--muted);background:var(--surface);border-radius:99px;padding:1px 6px}.dlsrctabs button.on .dlcnt{background:var(--coral-btn);color:#fff}
 .f.dlother{color:var(--muted)}
 .dlmline{display:flex;align-items:center;gap:6px}.dlmline svg{width:13px;height:13px;flex:none}.f.dlmto{max-width:280px;min-height:30px;padding:4px 8px;font-size:13px}
@@ -2245,7 +2246,7 @@ function render(){
     camp:((DB.campaigns||[]).length?((DB.campaigns||[]).filter(c=>c.status==="active").length+" active · "+(DB.campaigns||[]).length+" total"):"Email sequences, sent from your own inbox"),
     leads:((DB.leads||[]).length?(DB.leads||[]).length+" working leads · "+(DB.leads||[]).filter(l=>l.touches&&l.touches.length).length+" touched":"Push the good ones here from the conference lists"),
     confleads:"Conference call list — tap a lead to log the call",
-    export:(function(){const ls=(DB.lists||[]).filter(l=>!l.removed);if(curList){const l=ls.find(x=>x.id===curList);return l?esc(l.name):"";}return ls.length?ls.length+" saved list"+(ls.length>1?"s":""):"";})(),
+    export:(function(){const ls=(DB.lists||[]).filter(l=>!l.removed&&!l.dialTab);if(curList){const l=ls.find(x=>x.id===curList);return l?esc(l.name):"";}return ls.length?ls.length+" saved list"+(ls.length>1?"s":""):"";})(),
     person:pn?[pn.role,pn.branch].filter(Boolean).join(" · "):"",
     roster:cc?(typeLabel(cc.type)+(cc.territory?" · "+cc.territory:"")):"",
     search:(searchQ?('Results for “'+esc(searchQ)+'”'):""),
@@ -6891,7 +6892,7 @@ function dialOutLabel(o){return (DIAL_OUTS.find(x=>x[0]===o)||["","Call"])[1];}
 function dialS(){
   /* the demo tab leads; the tab you last used is remembered (a new key, so everyone lands on the demo tab once) */
   if(!logState.dial){let auto=true,src="demo";try{auto=localStorage.getItem("autotq_dial_auto")!=="0";
-      const t=localStorage.getItem("autotq_dial_tab2");if(t&&(t==="demo"||DIAL_TABS.some(x=>"t:"+x[0]===t)))src=t;}catch(e){}
+      const t=localStorage.getItem("autotq_dial_tab2");if(t&&(t==="demo"||DIAL_TABS.some(x=>"t:"+x[0]===t)||t.indexOf("list:")===0))src=t;}catch(e){}
     logState.dial={src:src,cur:"",out:"",note:"",cb:"",secs:0,auto:auto,skipped:[],city:""};}
   return logState.dial;}
 function dialEntry(k,r){
@@ -6908,7 +6909,7 @@ function dialSeattle(e){if(!e.d)return false;const ac=SEA_AREA.has(e.d.slice(0,3
 function dialPool(src){
   const S=dialS();src=src||S.src;ensureLeads();
   if(src.indexOf("list:")===0){const L=(DB.lists||[]).find(x=>x.id===src.slice(5));
-    return L?(L.items||[]).map(it=>it.pid&&person(it.pid)?dialEntry("p",person(it.pid)):null).filter(Boolean):[];}
+    return L?(L.items||[]).map(it=>it.key?dialRecByKey(it.key):(it.pid&&person(it.pid)?dialEntry("p",person(it.pid)):null)).filter(Boolean):[];}
   if(src.indexOf("imp:")===0){const conf=src.slice(4);return DB.leads.filter(l=>!l.removed&&l.conf===conf).map(l=>dialEntry("lead",l));}
   if(src==="demo")return dialDemoWC();
   if(src.indexOf("t:")===0){const t=src.slice(2),cust=dialCustomerCids(),sold=dialSold();
@@ -7045,7 +7046,7 @@ function dialQueue0(){
   pool.forEach(e=>{if(!e.d||seen.has(e.d))return;seen.add(e.d);
     if(td.nums.has(e.d)||e.rec.dnc||e.rec.badPhone===e.d)return;
     const nx=dialNextTry(e.key);if(nx&&nx.date>T)return;
-    e.last=last[e.key]||"";e.next=nx;e.due=due.has(e.key)||!!(nx&&nx.why==="call back");
+    e.last=dialTwinKeys(e).reduce((v,k)=>last[k]&&last[k]>v?last[k]:v,"");e.next=nx;e.due=due.has(e.key)||!!(nx&&nx.why==="call back");
     e.rank=e.due?0:(nx?1:(e.last?3:2));q.push(e);});
   if(dialByOrg(S.src))q.sort((a,b)=>(a.due?0:1)-(b.due?0:1)||dialOrgKey(a).localeCompare(dialOrgKey(b))||a.name.localeCompare(b.name));
   else q.sort((a,b)=>a.rank-b.rank||String(a.last).localeCompare(String(b.last))||a.name.localeCompare(b.name));
@@ -7061,11 +7062,15 @@ function dialCur(q){const S=dialS();q=q||dialQueueView();
   const hit=S.cur&&q.find(e=>e.key===S.cur);if(hit)return hit;
   if(S.cur&&(DIAL.callKey===S.cur||S.out||S.note||S.hold===S.cur)){const e=dialRecByKey(S.cur);if(e)return e;}
   return q[0]||null;}
+/* the same person's other records: a Leads copy's conference lead (refId) and contact (refPid), a conference lead's contact — so a call
+   logged on the twin shows on the card and in "last called" (2026-12-02: TQbot's leads read "never called" after a call on the twin) */
+function dialTwinKeys(e){const r=(e&&e.rec)||{},ks=[e.key];if(e.k==="lead"&&r.refId)ks.push("cl:"+r.refId);if(e.k!=="p"&&r.refPid)ks.push("p:"+r.refPid);return ks;}
 function dialHist(e,n){ /* every kind of logged touch (trainings, demos and quotes too, 2026-11-20), newest first */
-  const acts=(DB.activities||[]).filter(a=>a&&!a.removed&&dialCallKeys(a).includes(e.key))
+  const ks=dialTwinKeys(e),acts=(DB.activities||[]).filter(a=>a&&!a.removed&&dialCallKeys(a).some(k=>ks.includes(k)))
     .map(a=>({at:a.date,by:a.by,type:a.type,t:a.out?(DIAL_OUTS.some(x=>x[0]===a.out)?dialOutLabel(a.out):callOutLabel(a.out)):actLabel(a.type,a),note:a.note||""}));
-  if(e.k==="cl")(e.rec.calls||[]).forEach(c=>{if(c&&!acts.some(a=>a.at===c.at))acts.push({at:c.at,by:c.by,t:callOutLabel(c.out),note:c.note||""});});
-  dialCallsFor(e.key).forEach(c=>{if(!c.actId)acts.push({at:c.at,by:c.by,type:"call",t:dialOutLabel(c.out)+(c.pushed?"":" · in the Dialer"),note:c.note||""});});
+  const cl=e.k==="cl"?e.rec:(e.k==="lead"&&e.rec.refId?leadById(e.rec.refId):null);
+  if(cl)(cl.calls||[]).forEach(c=>{if(c&&!acts.some(a=>a.at===c.at))acts.push({at:c.at,by:c.by,t:callOutLabel(c.out),note:c.note||""});});
+  ks.forEach(k=>dialCallsFor(k).forEach(c=>{if(!c.actId)acts.push({at:c.at,by:c.by,type:"call",t:dialOutLabel(c.out)+(c.pushed?"":" · in the Dialer"),note:c.note||""});}));
   return acts.sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,n||4);}
 function dialStats(){const T=todayStr(),mine=dialCalls().filter(c=>c&&!c.removed&&c.by===USER&&localDay(c.at)===T);
   return {n:mine.length,talk:mine.filter(c=>DIAL_CONNECT.includes(c.out)).length,hot:mine.filter(c=>c.out==="interested"||c.out==="meeting").length,
@@ -7082,9 +7087,17 @@ function dialLocalTime(e){const c=e.k==="p"&&e.rec.cid?company(e.rec.cid):null,s
   const h=+d.toLocaleString("en-US",{timeZone:z[1],hour:"numeric",hour12:false})%24;return {t:t,z:z[0],late:h<8||h>=18};}
 function dialDemoSince(ymd){const m=/^(\d{4})-(\d{2})/.exec(String(ymd||""));
   return m?"Demo unit since "+new Date(+m[1],+m[2]-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}):"Has a demo unit";}
+/* a saved List marked dialTab is a Dialer tab of its own (Max, 2026-12-02: TQbot's "waiting on us" people — "route each contact to
+   the dialer in a new tab"). Its items carry a Dialer key (p: / lead: / cl:), so leads and conference leads can be on it, and TQbot's
+   reason (why), which the card shows. The CRM's Lists leave these out (myLists). */
+function dialTabLists(){return (DB.lists||[]).filter(l=>l&&!l.removed&&l.dialTab&&(!l.assignee||l.assignee===USER));}
+function dialListCount(src){const seen=new Set();dialPool(src).forEach(e=>{if(e.d&&!e.rec.dnc&&e.rec.badPhone!==e.d)seen.add(e.d);});return seen.size;}
+function dialListNoteHTML(e){const S=dialS();if(!e||S.src.indexOf("list:")!==0)return "";
+  const L=(DB.lists||[]).find(x=>x.id===S.src.slice(5)),it=L&&(L.items||[]).find(x=>x&&x.key===e.key);
+  return it&&it.why?'<p class="t2 dllnote">'+esc(it.why)+'</p>':"";}
 function dialSources(){ensureLeads();
   const imps=[...new Set(DB.leads.filter(l=>!l.removed&&/^Dialer: /.test(l.conf||"")).map(l=>l.conf))];
-  const lists=(DB.lists||[]).filter(l=>!l.removed),wc=dialWaCounts();
+  const lists=(DB.lists||[]).filter(l=>!l.removed&&!l.dialTab),wc=dialWaCounts();
   return [["seattle","Seattle area"],["wa","Washington & Oregon · everyone ("+wc.all+")"],["confwest","Conference leads · West ("+dialConfWestCount()+")"]].concat(
     imps.map(c=>["imp:"+c,c.slice(8)+" (imported)"]),lists.map(l=>["list:"+l.id,l.name+" (list)"]));}
 /* ---- view ---- */
@@ -7188,19 +7201,20 @@ function viewDialDial(st){
   const S=dialS(),qAll=dialQueue(),tabQ=S.src.indexOf("t:")===0;
   const q=dialQueueView(qAll),e=dialCur(q);
   if(e&&S.cur!==e.key)S.cur=e.key;
-  const srcs=dialSources(),demoOn=S.src==="demo";let tabOn=S.src.indexOf("t:")===0;
-  if(tabOn?!DIAL_TABS.some(x=>"t:"+x[0]===S.src):!demoOn&&!srcs.some(x=>x[0]===S.src)){S.src="t:dist";tabOn=true;}
+  const srcs=dialSources(),demoOn=S.src==="demo",lts=dialTabLists(),lt=lts.find(l=>"list:"+l.id===S.src);let tabOn=S.src.indexOf("t:")===0;
+  if(tabOn?!DIAL_TABS.some(x=>"t:"+x[0]===S.src):!demoOn&&!lt&&!srcs.some(x=>x[0]===S.src)){S.src="t:dist";tabOn=true;}
   const tc=dialTabCounts(),tabLbl=tabOn?(DIAL_TABS.find(x=>"t:"+x[0]===S.src)||["",""])[1]:"";
   let h='<div class="dlbar">'+(DIALER_HUB?'':'<span id="dlphone">'+dialPhoneHTML()+'</span>')+'<span class="grow"></span>'+
     '<label class="dlauto"><input type="checkbox" id="dialAuto"'+(S.auto?" checked":"")+'> Dial the next one automatically</label></div>';
-  h+='<div class="dlgrid"><aside class="dlq"><div class="seg dlsrctabs">'+[["demo","Demo units",tc.demo]].concat(DIAL_TABS.map(t=>["t:"+t[0],t[1],tc[t[0]]])).map(t=>
-      '<button class="'+(S.src===t[0]?"on":"")+'" data-act="dialsrc" data-v="'+t[0]+'">'+esc(t[1])+'<span class="dlcnt">'+t[2]+'</span></button>').join("")+'</div>'+
-    '<div class="dlqh"><select class="f'+(tabOn||demoOn?' dlother':'')+'" id="dialOther" aria-label="Other lists"><option value="">Other lists…</option>'+
+  h+='<div class="dlgrid"><aside class="dlq"><div class="seg dlsrctabs">'+[["demo","Demo units",tc.demo]].concat(DIAL_TABS.map(t=>["t:"+t[0],t[1],tc[t[0]]]),
+      lts.map(l=>["list:"+l.id,l.name,dialListCount("list:"+l.id),1])).map(t=>
+      '<button class="'+[S.src===t[0]?"on":"",t[3]?"dllt":""].filter(Boolean).join(" ")+'" data-act="dialsrc" data-v="'+esc(t[0])+'">'+esc(t[1])+'<span class="dlcnt">'+t[2]+'</span></button>').join("")+'</div>'+
+    '<div class="dlqh"><select class="f'+(tabOn||demoOn||lt?' dlother':'')+'" id="dialOther" aria-label="Other lists"><option value="">Other lists…</option>'+
     srcs.map(x=>'<option value="'+esc(x[0])+'"'+(S.src===x[0]?" selected":"")+'>'+esc(x[1])+'</option>').join("")+'</select>'+
     '<button class="btn sm" data-act="dialimp" title="Import an Apollo export or any CSV / Excel list with phone numbers">'+svg("dl")+' Import</button>'+
     '<input type="file" id="dialFile" accept=".csv,.xlsx" hidden></div>'+(tabOn?dialMapHTML(qAll,e):'')+
     dialPrevCallsHTML(st)+
-    '<p class="dlqn">'+q.length+' to call'+(demoOn?' · demo units on the West Coast':tabOn?' · '+esc(tabLbl)+' in '+(S.st?dialStateName(S.st):'Washington & Oregon'):S.src==="seattle"?' in the Seattle area':S.src==="wa"?' in Washington & Oregon':'')+'</p><div class="list dlrows">'+
+    '<p class="dlqn">'+q.length+' to call'+(demoOn?' · demo units on the West Coast':lt?' · '+esc(lt.name):tabOn?' · '+esc(tabLbl)+' in '+(S.st?dialStateName(S.st):'Washington & Oregon'):S.src==="seattle"?' in the Seattle area':S.src==="wa"?' in Washington & Oregon':'')+'</p><div class="list dlrows">'+
     (q.length&&dialByOrg(S.src)?dialOrgRowsHTML(q,e,S):q.length?q.slice(0,80).map(x=>'<button class="dlrow'+(e&&x.key===e.key?" on":"")+'" data-act="dialpick" data-id="'+esc(x.key)+'">'+
       '<span class="dlrn">'+esc(x.name)+(x.due?' <span class="pill coral">Call back</span>':(x.next&&x.next.why.indexOf("try")===0?' <span class="pill gray">'+esc(x.next.why)+'</span>':''))+'</span>'+
       '<span class="dlrs">'+esc([dialSrcTag(x),x.co,(S.src==="wa"||S.src==="t:enduser")&&x.grp?dialGroupLabel(x.grp):"",x.last?"last "+mdStamp(x.last):"never called"].filter(Boolean).join(" · "))+'</span></button>').join("")+
@@ -7399,7 +7413,7 @@ function dialCardHTML(e){
   const kind=dialKind(e),title=/^(contact|other|n\/?a|-|—)$/i.test(String(e.title||"").trim())||dialNn(e.title)===dialNn(kind)?"":e.title;
   return '<div class="card dlcard"><div class="dlwho"><div class="grow"><button class="dlname" data-act="dialopen" data-id="'+esc(e.key)+'">'+esc(e.name)+'</button>'+
     '<p class="t2"><span class="pill gray dlkind">'+esc(kind)+'</span>'+dialSrcPill(e)+' '+esc([title,e.co].filter(Boolean).join(" · ")||"No company on file")+'</p>'+
-    dialMailLineHTML(e)+
+    dialMailLineHTML(e)+dialListNoteHTML(e)+
     '<p class="t2">'+esc([[e.city,e.state].filter(Boolean).join(", "),e.tab==="cold"?(DIAL_TABS.find(x=>x[0]===e.tab)||["",""])[1]:(e.grp==="conference"||e.grp==="inbound"||(e.grp==="customers"&&dm==null)?dialGroupLabel(e.grp):""),dm!=null?dialDemoSince(dm||dialDemoDay(e)):""].filter(Boolean).join(" · "))+'</p></div>'+
     '<div class="dlnum"><b>'+esc(dialFmt(e.d))+'</b>'+(e.ext?' <span class="t2">ext '+esc(e.ext)+'</span>':'')+
     (dialPersonal(e)?'<span class="pill gray" title="Found on USPhoneBook — a personal cell. Check it against the Do Not Call list before you dial.">Personal cell · check DNC</span>':'')+
@@ -8243,7 +8257,7 @@ function dialBusy(){const S=dialS();return !!(DIAL.call||S.out||String(S.note||"
 function dialSetSrc(src){dialStopCd();const S=dialS();
   if(dialBusy())Object.assign(S,{src:src,city:"",st:"",hold:S.cur});
   else Object.assign(S,{src:src,cur:"",out:"",note:"",cb:"",secs:0,hold:"",city:"",st:"",meet:null,mail:null,text:null});
-  if(src==="demo"||src.indexOf("t:")===0){try{localStorage.setItem("autotq_dial_tab2",src);}catch(e){}}
+  if(src==="demo"||src.indexOf("t:")===0||dialTabLists().some(l=>"list:"+l.id===src)){try{localStorage.setItem("autotq_dial_tab2",src);}catch(e){}}
   render();}
 function dialAct(a,t){
   const S=dialS();
@@ -10250,7 +10264,7 @@ function personSheetHTML(pid){pendingSheetCtx="p:"+pid;
    '<p class="t2" style="white-space:normal">'+esc(a.note||"")+'</p></div></div></div>').join("");}
   return h;
 }
-function myLists(){ensureLists();return DB.lists.filter(l=>!l.removed);}
+function myLists(){ensureLists();return DB.lists.filter(l=>!l.removed&&!l.dialTab);} /* dialTab lists live in the Dialer only */
 const LIST_FIELDS=[["company","Company"],["role","Role"],["phone","Phone"],["email","Email"],["city","City"],["state","State"]];
 /* what outreach pushed to a rep: call lists assigned to them + leads for them (Max, 2026-10-16) */
 function listsPushedTo(id){return myLists().filter(l=>l.assignee===id);}
