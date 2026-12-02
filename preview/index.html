@@ -14946,6 +14946,39 @@ function botUpsBrief(p){p=p||{};const r=Array.isArray(p.route)?p.route:[],stops=
 function botLinks(s,mail){const a=(u,t)=>'<a href="'+u+'"'+(mail?' style="color:#0563C1;text-decoration:underline"':' target="_blank" rel="noopener"')+'>'+t+'</a>';
   return String(s).replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)<]+)\)/g,(m,t,u)=>a(u,t))
     .replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,pre,u)=>{const t=/[.,;:!?)]+$/.exec(u),tail=t?t[0]:"";if(tail)u=u.slice(0,-tail.length);return pre+a(u,u)+tail;});}
+/* the driving call list (Max, 2026-12-02): what the rep says after a call, and their answer to "Ready for the next one?" */
+const DQ_DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+function dqAddDays(day,n){const t=new Date(day+"T12:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);}
+function dqWhen(s,today){s=String(s||"").toLowerCase();
+  if(/\btomorrow\b/.test(s))return dqAddDays(today,1);
+  const m=/\bin (\d+|a|an|one|two|three|four|five|six) (days?|weeks?)\b/.exec(s);
+  if(m){const w={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6},n=+m[1]||w[m[1]]||1;return dqAddDays(today,n*(/week/.test(m[2])?7:1));}
+  if(/\bnext week\b/.test(s))return dqAddDays(today,7);
+  const wd=DQ_DAYS.findIndex(d=>new RegExp("\\b"+d+"\\b").test(s));
+  if(wd>=0){const cur=new Date(today+"T12:00:00Z").getUTCDay();let n=(wd-cur+7)%7;if(n===0)n=7;return dqAddDays(today,n);}
+  return "";}
+/* outcome = one of TQC_OUTS' values; cb = the call-back day for call back / interested (the sheet's defaults: tomorrow / 2 days) */
+function dqParse(text,today){const raw=String(text||"").trim(),s=raw.toLowerCase(),has=re=>re.test(s);let out="";
+  if(has(/wrong number|not (?:their|his|her|the right) number|disconnected|no longer (?:there|works|with)/))out="wrong";
+  else if(has(/not interested|no interest|(?:don'?t|do not) (?:want|need)|not a fit|take (?:me|us|them|him|her) off|stop calling/))out="notint";
+  else if(has(/voice ?mail|left (?:a |him a |her a |them a )?(?:message|vm)|\bvm\b/))out="vm";
+  else if(has(/no answer|(?:didn'?t|did not|never) (?:answer|pick up)|(?:nobody|no one) (?:answered|picked up)|rang out|\bbusy\b/))out="noanswer";
+  else if(has(/interested|\bdemo\b|\bquote\b|pricing|price list|meeting|send (?:him |her |them )?(?:info|information|literature|a one.?pager|the brochure)/))out="interested";
+  else if(has(/call (?:him |her |them |me )?back|callback|try (?:again|back)|follow up|reach out again|call again/))out="callback";
+  else if(has(/talked|spoke|spoken|conversation|chatted|connected|good call|great call|nice call/))out="talked";
+  let cb=dqWhen(s,today);
+  if(!out&&cb)out="callback";
+  if(out!=="callback"&&out!=="interested")cb="";
+  else if(!cb)cb=dqAddDays(today,out==="callback"?1:2);
+  return {out:out,note:raw?raw.charAt(0).toUpperCase()+raw.slice(1):"",cb:cb};}
+function dqAnswer(text){const s=" "+String(text||"").toLowerCase().replace(/[^a-z' ]+/g," ")+" ";let best="",at=1e9;
+  [["skip",/\b(skip|pass)\b/],["no",/\b(no|nope|nah|stop|pause|wait|hold on|done|later|not now|not yet|quit|that's it)\b/],
+   ["yes",/\b(yes|yeah|yep|yup|sure|ok|okay|go|go ahead|next|call|ready|let's go|do it|dial)\b/]]
+    .forEach(([k,re])=>{const m=re.exec(s);if(m&&m.index<at){at=m.index;best=k;}});return best;}
+function dqSayDay(day,today){if(!day)return "";const n=Math.round((new Date(day+"T12:00:00Z")-new Date(today+"T12:00:00Z"))/864e5);
+  if(n===0)return "today";if(n===1)return "tomorrow";const t=new Date(day+"T12:00:00Z");
+  if(n>1&&n<7)return t.toLocaleDateString("en-US",{weekday:"long",timeZone:"UTC"});
+  return t.toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});}
 /*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
@@ -15294,6 +15327,7 @@ function botListCardHTML(c){const v=c.v,rs=botListRows(v),ps=rs;
   if(c.state==="open"&&ps.length)h+='<label class="tqf wide"><span>List name</span><input class="f" data-bf="name" data-bc="'+c.id+'" value="'+esc(v.name||"")+'"></label>'+
     '<div class="tqca"><button class="btn coral" data-bact="listsave" data-id="'+c.id+'">'+svg("check")+' Save list</button></div>';
   if(c.state==="saved"&&c.result&&c.result.id)h+='<div class="tqca"><button class="btn sm" data-act="listgo" data-id="'+esc(c.result.id)+'">Open the list</button></div>';
+  if(ps.length&&callAccess())h+='<div class="tqca"><button class="btn coral" data-bact="drivestart" data-id="'+c.id+'">'+svg("phone")+' Start calling</button></div>';
   return h+'</div>';}
 function botLitsCardHTML(c){const ls=(c.v.ids||[]).map(id=>DIAL_LIT.find(l=>l.id===id)).filter(Boolean),dp=c.v.dist?distPiecesFor(c.v.dist):null;
   return '<div class="tqc"><div class="tqch">'+svg("file")+'<b>Approved literature</b></div><div class="tql">'+
@@ -15423,6 +15457,7 @@ document.addEventListener("click",e=>{
   if(a==="cardno"&&c&&c.state==="open"){botCardDone(c,{ok:false,cancelled:true,note:"The rep chose not to save this card."});return;}
   if(a==="cardopen"&&c&&c.result&&c.result.open){const o=c.result.open;if(o[0]==="opp"){formOpp(o[1]);return;}pushNav();if(o[0]==="person")curPerson=o[1];else curCompany=o[1];view=o[0];render();window.scrollTo(0,0);return;}
   if(a==="listsave"&&c&&c.state==="open"){botListSave(c);return;}
+  if(a==="drivestart"&&c){drvStart(c.id);return;}
   if(a==="litopen"){botLitOpen(t.dataset.id);return;}
   if(a==="litpage"&&c){botLitPage(c);return;}
   if(a==="litmail"&&c){const v=c.v;location.href="mailto:?subject="+encodeURIComponent(v.subject||v.headline||"AutoTQ")+"&body="+encodeURIComponent(botLitText(v));return;}
@@ -15533,15 +15568,15 @@ async function tqcInit(){
 function tqcEntFor(d){
   if(view==="person"&&curPerson){const p=person(curPerson);if(p&&[p.phone,p.mobile].some(x=>dialDigits(x)===d))return dialEntry("p",p);}
   return dialFindByDigits(d);}
-async function tqcStart(raw){
+async function tqcStart(raw,entIn){
   if(TQC.call){toast("You're already on a call");return;}
   if(TQC.pend){tqcSheet();return;}
   const d=dialDigits(raw);if(!d){toast("That number can't be dialed from the CRM");return;}
-  const ent=tqcEntFor(d);
+  const ent=entIn||tqcEntFor(d);
   if(TQC.state!=="ready"){toast("Starting the phone…");await tqcInit();}
   if(TQC.state!=="ready"){ /* no caller ID yet: the phone app, and the call is still written up when they come back */
     TQC.pend={ent:ent,d:d,secs:0,at:new Date().toISOString(),via:"phone"};location.href="tel:+1"+d;
-    setTimeout(()=>{if(TQC.pend&&!TQC.call)tqcSheet();},1500);return;}
+    setTimeout(()=>{if(TQC.pend&&!TQC.call){if(drvTakes())drvAfterCall();else tqcSheet();}},1500);return;}
   try{const call=await TQC.dev.connect({params:{To:"+1"+d}});
     Object.assign(TQC,{call:call,ent:ent,d:d,accepted:false,acceptedAt:0,startedAt:Date.now(),muted:false,via:"crm"});
     call.on("accept",()=>{TQC.accepted=true;TQC.acceptedAt=Date.now();tqcBar();});
@@ -15553,7 +15588,7 @@ async function tqcStart(raw){
 function tqcEnded(call){if(TQC.call!==call)return;
   const secs=TQC.accepted?Math.round((Date.now()-TQC.acceptedAt)/1000):0;
   TQC.pend={ent:TQC.ent,d:TQC.d,secs:secs,at:new Date(TQC.startedAt||Date.now()).toISOString(),via:TQC.via,answered:TQC.accepted};
-  clearInterval(TQC.tick);Object.assign(TQC,{call:null,accepted:false,muted:false,ent:null});tqcBar();tqcSheet();}
+  clearInterval(TQC.tick);Object.assign(TQC,{call:null,accepted:false,muted:false,ent:null});tqcBar();if(drvTakes()){drvAfterCall();return;}tqcSheet();}
 function tqcBar(){let el=document.getElementById("tqcbar");
   if(!TQC.call&&!TQC.inc){if(el)el.remove();return;}
   if(!el){el=document.createElement("div");el.id="tqcbar";el.className="dialbar";document.body.appendChild(el);}
@@ -15608,6 +15643,146 @@ function tqcAct(a,t){
     const w=document.getElementById("tqcCbW");if(w)w.style.display=P.out==="callback"||P.out==="interested"?"block":"none";return true;}
   if(a==="tqcsave"){tqcSave();return true;}
   return false;}
+/* Driving call list (Max, 2026-12-02: "a driving feature where they can ask via dictation for a calling list within a state… the rep
+   can queue a call then it asks them what happened and then it'll prompt them to queue the next person via audio — 'ready for the
+   next one?'"). TQbot builds the list (find_people / build_list card) → Start calling → this full-screen, talk-first card: it reads
+   the next name out and waits for "yes" (or a tap), calls from the CRM (the rep's own cell), asks "How did it go?" when they hang up,
+   reads the answer (dqParse), logs it like the call sheet (tqcLog) and asks "Ready for the next one?". People without a number are
+   looked up with Apollo by the phone-lookup function (Max: spend the credits automatically) and join the list when found. */
+const DRV={on:false,q:[],i:-1,phase:"",title:"",log:[],skip:new Set(),done:new Set(),look:{},rec:null,heard:"",msg:"",tk:0,cid:"",poll:0,lookMsg:"",lookAt:0};
+function drvTakes(){return DRV.on&&DRV.phase==="calling";}
+function drvLeft(){return DRV.q.filter(e=>e.d&&!DRV.done.has(e.key)&&!DRV.skip.has(e.key));}
+function drvSay(t){return new Promise(res=>{let fin=false;const end=()=>{if(!fin){fin=true;res();}};
+  try{if(!window.speechSynthesis){end();return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t||"")),v=botVoicePick();if(v)u.voice=v;u.rate=1.03;
+    u.onend=end;u.onerror=end;speechSynthesis.speak(u);}catch(e){end();}setTimeout(end,1800+String(t||"").length*75);});}
+/* one answer: the words, "" when nothing was said, null when the microphone can't be used (then the buttons do it) */
+function drvListen(ms){return new Promise(res=>{const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){res(null);return;}
+  let txt="",fin=false,to=0;const rec=new R();rec.lang="en-US";rec.continuous=false;rec.interimResults=true;
+  const end=v=>{if(fin)return;fin=true;clearTimeout(to);try{rec.stop();}catch(e){}if(DRV.rec===rec)DRV.rec=null;drvPaint();res(v);};
+  rec.onresult=e=>{let x="";for(let i=0;i<e.results.length;i++)x+=e.results[i][0].transcript;txt=x;DRV.heard=x;drvHeard();
+    if(e.results[e.results.length-1].isFinal)end(txt.trim());};
+  rec.onerror=e=>end(e.error==="no-speech"||e.error==="aborted"?txt.trim():null);rec.onend=()=>end(txt.trim());
+  DRV.rec=rec;DRV.heard="";drvPaint();to=setTimeout(()=>end(txt.trim()),ms);try{rec.start();}catch(e){end(null);}});}
+function drvHush(){DRV.tk++;const r=DRV.rec;DRV.rec=null;try{if(r)r.abort();}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function drvStart(cid){const c=BOT.cards[cid];if(!c)return;
+  if(TQC.call){toast("Finish the call you're on first");return;}if(TQC.pend){tqcSheet();toast("Save the last call first");return;}
+  const seen=new Set(),q=[];botListRows(c.v).forEach(r=>{const e=dialEntry(r.k,r.o);if(seen.has(e.key)||(e.rec&&e.rec.dnc))return;seen.add(e.key);q.push(e);});
+  q.sort((a,b)=>(b.d?1:0)-(a.d?1:0));
+  Object.assign(DRV,{on:true,q:q,i:-1,phase:"",title:c.v.name||"Call list",log:[],skip:new Set(),done:new Set(),look:{},msg:"",heard:"",cid:cid,lookMsg:"",lookAt:Date.now()});
+  drvSay(" "); /* inside the tap, so phones let it talk later */
+  if(TQC.state!=="ready")tqcInit();
+  drvLookup();drvNext(true);}
+function drvNext(first){drvHush();const left=drvLeft();
+  if(!left.length){const wait=Object.values(DRV.look).filter(x=>x.status==="waiting"||x.status==="asking").length;
+    if(wait){DRV.phase="waiting";DRV.msg="Waiting on "+wait+" number"+(wait===1?"":"s")+" from Apollo.";drvPaint();drvSay(DRV.msg+" I'll pick up when they come in.");return;}
+    DRV.phase="done";const n=DRV.log.length;DRV.msg="That's the list. "+n+" call"+(n===1?"":"s")+" logged.";drvPaint();drvSay(DRV.msg);return;}
+  const e=left[0];DRV.i=DRV.q.indexOf(e);DRV.phase="next";DRV.msg="Ready?";DRV.heard="";drvPaint();
+  drvAsk((first?"First up: ":"Next up: ")+e.name+(e.co?" at "+e.co:"")+". Ready?",7000,"next");}
+async function drvAsk(say,ms,phase){const tk=++DRV.tk;await drvSay(say);if(tk!==DRV.tk||DRV.phase!==phase)return;
+  const a=await drvListen(ms);if(tk!==DRV.tk||DRV.phase!==phase)return;
+  if(a===null){DRV.msg="Tap a button. The microphone isn't on.";drvPaint();return;}
+  const ans=dqAnswer(a);
+  if(phase==="next"){if(ans==="yes")drvCall();else if(ans==="skip")drvSkip();else if(ans==="no")drvPause();else{DRV.msg='Say "yes" to call, or tap Call.';drvPaint();}}
+  else if(phase==="confirm"){if(ans==="yes"||ans==="skip")drvNext();else if(ans==="no")drvPause();else{DRV.msg='Say "yes" for the next one, or tap Next.';drvPaint();}}}
+async function drvCall(){const e=DRV.q[DRV.i];if(!e||!e.d)return;drvHush();DRV.phase="calling";DRV.msg="Calling…";DRV.heard="";drvPaint();
+  await tqcStart(e.raw||e.d,e);
+  if(DRV.phase==="calling"&&!TQC.call&&!TQC.pend){DRV.phase="next";DRV.msg="The call didn't start. Tap Call to try again.";drvPaint();}}
+function drvSkip(){const e=DRV.q[DRV.i];if(e)DRV.skip.add(e.key);drvNext();}
+function drvPause(){drvHush();DRV.phase="paused";DRV.msg="Paused. Tap Resume when you're ready.";drvPaint();drvSay("Paused.");}
+async function drvAfterCall(){
+  if(document.hidden){const f=()=>{if(!document.hidden){document.removeEventListener("visibilitychange",f);drvAfterCall();}};document.addEventListener("visibilitychange",f);return;}
+  const P=TQC.pend;if(!P)return;const tk=++DRV.tk;DRV.phase="asking";DRV.heard="";
+  if(P.via!=="phone"&&!P.answered){drvLog("noanswer","","");return;}
+  DRV.msg="How did it go?";drvPaint();await drvSay("How did it go?");if(tk!==DRV.tk)return;
+  const t=await drvListen(14000);if(tk!==DRV.tk)return;
+  if(t===null){DRV.msg="Tap how it went.";drvPaint();return;}
+  let p=dqParse(t,todayStr());
+  if(!p.out&&t){await drvSay("Was that a voicemail, a conversation, or no answer?");if(tk!==DRV.tk)return;
+    const t2=await drvListen(8000);if(tk!==DRV.tk)return;const p2=dqParse(t2||"",todayStr());
+    if(p2.out)p={out:p2.out,note:[t,t2].filter(Boolean).join(". "),cb:p2.cb};}
+  if(!p.out){DRV.msg="Tap how it went.";drvPaint();drvSay("Tap how it went.");return;}
+  drvLog(p.out,p.note,p.cb);}
+async function drvTell(){drvHush();const tk=++DRV.tk;DRV.heard="";DRV.msg="Listening…";drvPaint();const t=await drvListen(14000);if(tk!==DRV.tk)return;
+  if(t===null){DRV.msg="The microphone isn't on. Tap how it went.";drvPaint();return;}
+  const p=dqParse(t,todayStr());if(p.out)drvLog(p.out,p.note,p.cb);else{DRV.msg="Didn't catch how it went. Tap it.";drvPaint();}}
+function drvLog(out,note,cb){const P=TQC.pend;if(!P)return;drvHush();
+  if(!cb&&(out==="callback"||out==="interested"))cb=dAdd(todayStr(),out==="callback"?1:2);
+  const c=tqcLog(P,out,note,cb);TQC.pend=null;const e=DRV.q[DRV.i];if(e)DRV.done.add(e.key);
+  DRV.log.push({name:c.name,out:out,cb:c.cb||""});render();
+  const left=drvLeft().length,lab=dialOutLabel(out),when=c.cb?dqSayDay(c.cb,todayStr()):"";
+  DRV.phase="confirm";DRV.heard="";DRV.msg="Logged: "+lab+(when?" · call back "+when:"");drvPaint();
+  const said="Logged: "+lab.toLowerCase()+(when?". Call back "+when:"");
+  if(left)drvAsk(said+". Ready for the next one?",7000,"confirm");
+  else drvSay(said+".").then(()=>{if(DRV.phase==="confirm")drvNext();});}
+function drvStop(){if(TQC.call){toast("Hang up first");return;}drvHush();clearTimeout(DRV.poll);
+  if(TQC.pend){try{tqcLog(TQC.pend,"",DRV.heard||"","");}catch(e){}TQC.pend=null;}
+  const n=DRV.log.length;DRV.on=false;DRV.phase="";drvPaint();render();toast("Call list ended · "+n+" call"+(n===1?"":"s")+" logged");}
+/* Apollo: the people with no number, 25 at a time; numbers come back to the phone-lookup function and onto the record here */
+async function drvLookup(){const need=DRV.q.filter(e=>!e.d&&!DRV.look[e.key]).slice(0,25);if(!need.length)return;
+  const free=/@(gmail|yahoo|hotmail|outlook|aol|icloud|me|live|msn|comcast|att|verizon)\./i;
+  const people=need.map(e=>{const r=e.rec,nm=String(e.name||"").replace(/\(.*?\)/g," ").trim().split(/\s+/),em=String(r.email||"").trim();
+    const c=e.k==="p"&&r.cid?company(r.cid):null,web=String((c&&c.website)||"").replace(/^https?:\/\//i,"").replace(/^www\./i,"").split("/")[0];
+    return {key:e.key,name:e.name,first:nm[0]||"",last:nm.length>1?nm[nm.length-1]:"",org:e.co||"",domain:web||(em.includes("@")&&!free.test(em)?em.split("@")[1]:""),email:em,linkedin:r.linkedin||""};});
+  need.forEach(e=>{DRV.look[e.key]={status:"asking"};});drvLookMsg();
+  try{const r=await supa("/functions/v1/phone-lookup",{method:"POST",body:JSON.stringify({action:"lookup",people:people})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||(r.status===404?"the number lookup isn't switched on yet":"HTTP "+r.status));(j.rows||[]).forEach(drvLookRow);}
+  catch(err){need.forEach(e=>{DRV.look[e.key]={status:"error"};});DRV.lookMsg="Couldn't look up numbers: "+String((err&&err.message)||err);drvPaint();return;}
+  drvLookMsg();drvPoll();}
+function drvLookRow(x){if(!x||!x.key)return;DRV.look[x.key]={id:x.id,status:x.status,phone:x.phone||""};
+  if(x.status!=="found"||!x.phone)return;const e=DRV.q.find(q=>q.key===x.key);if(!e||e.d)return;
+  const dg=String(x.phone).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,""),ph=dg.length===10?dialFmt(dg):"+"+dg,r=e.rec;
+  if(e.k==="p"){if(!dialDigits(r.phone))r.phone=ph;else r.mobile=ph;}else r.phone=ph;r.phoneSrc="Apollo "+todayStr();save();
+  e.raw=ph;e.d=dialDigits(ph);toast("Apollo found "+e.name+"'s number. They're on the list.");
+  if(DRV.phase==="waiting")drvNext();}
+function drvLookMsg(){const v=Object.values(DRV.look),w=v.filter(x=>x.status==="waiting"||x.status==="asking").length,f=v.filter(x=>x.status==="found").length,n=v.filter(x=>x.status==="none").length;
+  DRV.lookMsg=v.length?["Apollo:",w?"looking up "+w:"",f?f+" found":"",n?n+" not found":""].filter(Boolean).join(" ").replace(/(\d) (\d)/,"$1 · $2"):"";drvPaint();}
+function drvPoll(){clearTimeout(DRV.poll);const ids=Object.values(DRV.look).filter(x=>x.status==="waiting"&&x.id).map(x=>x.id);
+  if(!ids.length||!DRV.on||Date.now()-DRV.lookAt>45*60000)return;
+  DRV.poll=setTimeout(async()=>{try{const r=await supa("/functions/v1/phone-lookup",{method:"POST",body:JSON.stringify({action:"status",ids:ids})});const j=await r.json().catch(()=>({}));
+    (j.rows||[]).forEach(drvLookRow);}catch(e){}drvLookMsg();drvPoll();},20000);}
+function drvCss(){if(document.getElementById("tqdrivecss"))return;const st=document.createElement("style");st.id="tqdrivecss";st.textContent=
+  "#tqdrive{position:fixed;inset:0;z-index:2147480000;background:var(--bg,#F6F5F1);color:var(--ink,#1A1916);display:flex;flex-direction:column;"+
+  "padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}"+
+  "@media (min-width:700px){#tqdrive{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:480px;height:min(760px,92vh);border-radius:20px;border:1px solid var(--line);box-shadow:0 24px 80px rgba(0,0,0,.28)}}"+
+  "#tqdrive .dvhead{display:flex;align-items:center;justify-content:space-between;gap:12px}#tqdrive .dvhead b{display:block;font-size:17px}"+
+  "#tqdrive .dvhead span{font-size:14px;color:var(--muted)}#tqdrive .dvx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--ink)}"+
+  "#tqdrive .dvbody{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:16px 2px}"+
+  "#tqdrive .dvn{font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.02em}#tqdrive .dvc{font-size:18px;color:var(--muted);margin-top:6px;line-height:1.35}"+
+  "#tqdrive .dvp{font-size:22px;font-weight:600;margin-top:10px;font-variant-numeric:tabular-nums}"+
+  "#tqdrive .dvmsg{font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}#tqdrive .dvdot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--coral-btn,#C4502A);animation:dvpulse 1s ease-in-out infinite}"+
+  "@keyframes dvpulse{50%{transform:scale(1.5);opacity:.5}}#tqdrive .dvheard{font-size:17px;color:var(--muted);min-height:1.4em}#tqdrive .dvlast{font-size:15px;color:var(--muted)}"+
+  "#tqdrive .dvbtns{display:flex;flex-wrap:wrap;gap:10px}#tqdrive .dvb{flex:1 1 140px;min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:19px;font-weight:700;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}"+
+  "#tqdrive .dvb.go{background:var(--coral-btn,#C4502A);border-color:var(--coral-btn,#C4502A);color:#fff}#tqdrive .dvb.stop{background:#B42318;border-color:#B42318;color:#fff}"+
+  "#tqdrive .dvouts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}#tqdrive .dvouts .dvb{min-height:54px;font-size:16px}"+
+  "#tqdrive .dvb svg,#tqdrive .dvx svg{width:22px;height:22px}#tqdrive .dvb:focus-visible,#tqdrive .dvx:focus-visible{outline:3px solid var(--coral-btn,#C4502A);outline-offset:2px}"+
+  "#tqdrive .dvfoot{font-size:14px;color:var(--muted);margin-top:10px;text-align:center}@media (prefers-reduced-motion:reduce){#tqdrive .dvdot{animation:none}}";
+  document.head.appendChild(st);}
+function drvPaint(){let el=document.getElementById("tqdrive");
+  if(!DRV.on){if(el)el.remove();return;}
+  if(!el){drvCss();el=document.createElement("div");el.id="tqdrive";el.setAttribute("role","dialog");el.setAttribute("aria-label","Call list");document.body.appendChild(el);el.addEventListener("click",drvClick);}
+  const e=DRV.q[DRV.i],P=DRV.phase,listen=!!DRV.rec,last=DRV.log[DRV.log.length-1];
+  const who=e&&/^(next|calling|asking|confirm)$/.test(P)?'<div class="dvwho"><div class="dvn">'+esc(e.name)+'</div><div class="dvc">'+esc([e.title,e.co].filter(Boolean).join(" · "))+
+    (e.city||e.state?'<br>'+esc([e.city,e.state].filter(Boolean).join(", ")):'')+'</div><div class="dvp">'+esc(dialFmt(e.d))+'</div></div>':'';
+  const B=(act,label,cls)=>'<button type="button" class="dvb'+(cls?" "+cls:"")+'" data-drv="'+act+'">'+label+'</button>';
+  const btns=P==="next"?B("call",svg("phone")+" Call","go")+B("skip","Skip"):P==="calling"?B("hang","Hang up","stop"):
+    P==="asking"?'<div class="dvouts">'+TQC_OUTS.map(o=>B("out:"+o[0],esc(o[1]))).join("")+'</div>'+B("talk",svg("mic")+" Tell me"):
+    P==="confirm"?B("next","Next","go")+B("pause","Pause"):P==="paused"?B("resume","Resume","go")+B("stop","End the list"):
+    P==="waiting"?B("stop","End the list"):P==="done"?B("stop","Close","go"):"";
+  el.innerHTML='<div class="dvhead"><div><b>'+esc(DRV.title)+'</b><span>'+DRV.log.length+' called · '+drvLeft().length+' to go</span></div>'+
+    '<button type="button" class="dvx" data-drv="stop" aria-label="End the list">'+svg("x")+'</button></div>'+
+    '<div class="dvbody">'+who+'<div class="dvmsg">'+(listen?'<span class="dvdot" aria-hidden="true"></span>':'')+esc(DRV.msg)+'</div>'+
+    '<div class="dvheard" id="dvHeard" aria-live="polite">'+esc(DRV.heard?"“"+DRV.heard+"”":"")+'</div>'+
+    (last?'<div class="dvlast">Last: '+esc(last.name)+' · '+esc(dialOutLabel(last.out))+'</div>':'')+'</div>'+
+    '<div class="dvbtns">'+btns+'</div>'+(DRV.lookMsg?'<div class="dvfoot">'+esc(DRV.lookMsg)+'</div>':'');}
+function drvHeard(){const h=document.getElementById("dvHeard");if(h)h.textContent=DRV.heard?"“"+DRV.heard+"”":"";}
+function drvClick(ev){const b=ev.target.closest("[data-drv]");if(!b)return;const a=b.dataset.drv;
+  if(a==="call")drvCall();else if(a==="skip")drvSkip();
+  else if(a==="hang"){if(TQC.call)try{TQC.call.disconnect();}catch(e){}}
+  else if(a.indexOf("out:")===0)drvLog(a.slice(4),DRV.heard||"","");
+  else if(a==="talk")drvTell();
+  else if(a==="next"||a==="resume")drvNext();
+  else if(a==="pause")drvPause();
+  else if(a==="stop")drvStop();}
 document.addEventListener("click",e=>{
   if(fltOpen&&!(e.target.closest&&e.target.closest(".fwrap"))){fltOpen=null;fltSync();}
   if(sidePop&&!(e.target.closest&&e.target.closest('[data-act="sidews"],[data-act="sideuser"],[data-act="hubmenu"]')))sidePopSet(null);
