@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261202150857";
+const HX_BUILD="20261202153214";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7419,7 +7419,7 @@ function hxEmit(){clearTimeout(HXS.t);HXS.t=setTimeout(()=>{HXS.subs=HXS.subs.fi
 function hxClassic(on){HXS.classic=!!on;hxMount();if(!on)hxEmit();}
 function hxMount(){if(APP!=="marketing")return;const want=authed()&&!!USER&&!HXS.classic&&!/[?&]classic\b/.test(location.search);let f=document.getElementById("hxFrame");
   if(f&&!(authed()&&USER)){f.remove();f=null;HXS.classic=false;} /* signed out: the next person gets a fresh app */
-  if(want&&!f){f=document.createElement("iframe");f.id="hxFrame";f.title="AutoTQ Marketing";f.src="app.html?b="+HX_BUILD;f.setAttribute("allow","clipboard-write");
+  if(want&&!f){f=document.createElement("iframe");f.id="hxFrame";f.title="AutoTQ Marketing";f.src="app.html?b="+HX_BUILD+(/^#[\w%/-]{1,80}$/.test(location.hash)?location.hash:"");f.setAttribute("allow","clipboard-write");
     f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#111113;color-scheme:dark";document.body.appendChild(f);}
   if(f)f.style.display=want?"block":"none";document.documentElement.style.overflow=want?"hidden":"";
   let b=document.getElementById("hxBack");const show=HXS.classic&&authed();
