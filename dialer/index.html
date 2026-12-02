@@ -7041,14 +7041,18 @@ function dialQueue(){const S=dialS(),k=[S.src,dialCalls().length,(S.skipped||[])
   const q=dialQueue0();DIAL.qMemo={k:k,q:q};queueMicrotask(()=>{if(DIAL.qMemo&&DIAL.qMemo.q===q)DIAL.qMemo=null;});return q.slice();}
 function dialQueue0(){
   const S=dialS(),T=todayStr(),pool=dialPool(),td=dialToday(),last=dialLastIdx(),due=new Set(dialDueTasks().map(dialTaskKey));
+  const L=dialSrcList(S.src),ord=L&&L.ordered?new Map((L.items||[]).map((it,i)=>[it&&it.key,i])):null,oth=ord?dialOthersCalled(L):null;
   pool.forEach(e=>{if(e.d&&td.keys.has(e.key))td.nums.add(e.d);});
   const seen=new Set(),q=[];
   pool.forEach(e=>{if(!e.d||seen.has(e.d))return;seen.add(e.d);
     if(td.nums.has(e.d)||e.rec.dnc||e.rec.badPhone===e.d)return;
+    if(oth&&dialOtherBy(e,oth))return;
     const nx=dialNextTry(e.key);if(nx&&nx.date>T)return;
     e.last=dialTwinKeys(e).reduce((v,k)=>last[k]&&last[k]>v?last[k]:v,"");e.next=nx;e.due=due.has(e.key)||!!(nx&&nx.why==="call back");
     e.rank=e.due?0:(nx?1:(e.last?3:2));q.push(e);});
-  if(dialByOrg(S.src))q.sort((a,b)=>(a.due?0:1)-(b.due?0:1)||dialOrgKey(a).localeCompare(dialOrgKey(b))||a.name.localeCompare(b.name));
+  const at=k=>ord.has(k)?ord.get(k):1e9;
+  if(ord)q.sort((a,b)=>(a.due?0:1)-(b.due?0:1)||at(a.key)-at(b.key));
+  else if(dialByOrg(S.src))q.sort((a,b)=>(a.due?0:1)-(b.due?0:1)||dialOrgKey(a).localeCompare(dialOrgKey(b))||a.name.localeCompare(b.name));
   else q.sort((a,b)=>a.rank-b.rank||String(a.last).localeCompare(String(b.last))||a.name.localeCompare(b.name));
   const sk=S.skipped||[];
   return q.filter(e=>!sk.includes(e.key)).concat(sk.map(k=>q.find(e=>e.key===k)).filter(Boolean));}
@@ -7091,6 +7095,83 @@ function dialDemoSince(ymd){const m=/^(\d{4})-(\d{2})/.exec(String(ymd||""));
    the dialer in a new tab"). Its items carry a Dialer key (p: / lead: / cl:), so leads and conference leads can be on it, and TQbot's
    reason (why), which the card shows. The CRM's Lists leave these out (myLists). */
 function dialTabLists(){return (DB.lists||[]).filter(l=>l&&!l.removed&&l.dialTab&&(!l.assignee||l.assignee===USER));}
+/* JOHN C (Max, 2026-12-02: "Add a tab in dialer starting from bottom of sheet that's just labeled JOHN c, no email just straight
+   pounds route it from bottom of list to top. Name number result simple"; the sheet is "TQbot calls - John C. territory (John from
+   top, Max from bottom)"). A dialTab list can be `simple` (calls only: name, number, how it went and an optional note; no email, no
+   text, no context boxes) and `ordered` (called in the list's own order; the items are stored bottom of the sheet first, each with
+   its sheet `row`). John calls the same sheet from the top, so anyone someone else has called since the list's day (`since`) is off
+   the tab. */
+function dialSrcList(src){src=src||dialS().src;return src.indexOf("list:")===0?(DB.lists||[]).find(x=>x&&x.id===src.slice(5))||null:null;}
+function dialSimple(){const L=dialSrcList();return !!(L&&L.simple);}
+function dialOthersCalled(L){const since=String(L.since||localDay(L.createdAt)||todayStr()),keys=new Map(),nums=new Map(),
+    ok=(by,at)=>by&&by!==USER&&at&&localDay(at)>=since;
+  (DB.activities||[]).forEach(a=>{if(!a||a.type!=="call"||!ok(a.by,a.date))return;dialCallKeys(a).forEach(k=>keys.set(k,a.by));const d=dialDigits(a.phone);if(d)nums.set(d,a.by);});
+  (DB.confLeads||[]).forEach(l=>{(l.calls||[]).forEach(c=>{if(c&&ok(c.by,c.at))keys.set("cl:"+l.id,c.by);});});
+  return {keys:keys,nums:nums};}
+function dialOtherBy(e,o){if(e.d&&o.nums.has(e.d))return o.nums.get(e.d);const k=dialTwinKeys(e).find(x=>o.keys.has(x));return k?o.keys.get(k):"";}
+function dialOthersLine(L){const o=dialOthersCalled(L),by={};
+  dialPool("list:"+L.id).forEach(e=>{const b=dialOtherBy(e,o);if(b)by[b]=(by[b]||0)+1;});
+  const ks=Object.keys(by);return ks.length?ks.map(b=>by[b]+" called by "+shortName(b)).join(" · "):"";}
+/* how we met them (Max, 2026-12-02, JOHN C tab: "Add how we met them too please"; the sheet has no such column): a conference lead's
+   booth scan or attendee list (also for a Leads row or contact that came from one), the lead's campaign / Apollo / website / account
+   research / dialer list, a business card, an in-person visit, training or demo, the contact's own source. An attendee list or an
+   unknown gives way to a logged in-person meeting. Nothing on record → "Unknown", never a guess. */
+let dialMetMemo={sig:"",m:new Map()};
+function dialMetVia(e){const sig=[LEAD_META_GEN,(DB.activities||[]).length,(DB.confLeads||[]).length,(DB.leads||[]).length,DB.people.length].join("|");
+  if(dialMetMemo.sig!==sig)dialMetMemo={sig:sig,m:new Map()};
+  if(!dialMetMemo.m.has(e.key))dialMetMemo.m.set(e.key,dialMetVia0(e));return dialMetMemo.m.get(e.key);}
+function dialMetVia0(e){const r=e.rec||{},pid=e.k==="p"?r.id:r.refPid;
+  const conf=cl=>{const k=confListKind(cl),n=String(cl.conf||"").trim()||"a show";return k.kind==="Booth scan"?"Booth scan · "+n:"Attendee list · "+n+" (never met)";};
+  const fromLead=l=>{const x=leadSource(l,false);
+    if(x.kind==="Booth scan"||x.kind==="Attendee list")return l.refId&&leadById(l.refId)?conf(leadById(l.refId)):conf({conf:x.label,notes:""});
+    if(x.kind==="Campaign list")return x.label==="Apollo"?"Apollo list (never met)":"Campaign · "+x.label;
+    if(x.kind==="Inbound")return "Website inquiry";
+    if(x.kind==="Researched list")return "Account research list (never met)";
+    if(x.kind==="Dialer list")return "Dialer list · "+x.label;
+    if(x.kind==="Referral")return "Referral";
+    if(x.kind==="Other")return x.label;
+    return "";};
+  let met="";
+  if(e.k==="cl")met=conf(r);
+  else if(e.k==="lead")met=fromLead(r);
+  const p=pid&&person(pid);
+  if(!met&&p){
+    if(p.cardPath||/^business card/i.test(String(p.source||"")))met="Business card";
+    else{const cl=(DB.confLeads||[]).find(l=>l&&!l.removed&&l.refPid===p.id&&l.conf);
+      if(cl)met=conf(cl);
+      else{const ld=(DB.leads||[]).find(l=>l&&!l.removed&&l.refPid===p.id&&l.conf&&!/^crm$/i.test(l.conf));if(ld)met=fromLead(ld);}}
+  }
+  /* the same person on a conference list or Leads row that was never linked to this record: matched by email */
+  const em=String(r.email||(p&&p.email)||"").trim().toLowerCase();
+  if(!met&&em){const cl=(DB.confLeads||[]).find(l=>l&&!l.removed&&l.conf&&String(l.email||"").trim().toLowerCase()===em);
+    if(cl)met=conf(cl);
+    else{const ld=(DB.leads||[]).find(l=>l&&!l.removed&&l!==r&&l.conf&&!/^crm$/i.test(l.conf)&&String(l.email||"").trim().toLowerCase()===em);if(ld)met=fromLead(ld);}}
+  if(!met&&p&&String(p.source||"").trim()){const ps=String(p.source).trim();
+    met=/apollo|^campaign: schools cold/i.test(ps)?"Apollo list (never met)":/hot accounts|eric craft|account research/i.test(ps)?"Account research list (never met)":
+      ps.replace(/\s*\(.*$/,"").replace(/\s+\d{4}-\d{2}-\d{2}.*$/,"");}
+  if((!met||/never met/.test(met))&&pid){
+    const a=(DB.activities||[]).filter(a=>a&&!a.removed&&a.pid===pid&&["visit","meeting","training","demo"].includes(a.type)&&a.date)
+      .sort((x,y)=>String(x.date).localeCompare(String(y.date)))[0];
+    if(a)met="Met in person · "+new Date(localDay(a.date)+"T12:00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"});}
+  return met||"Unknown";}
+function dialSimpleRowsHTML(q,e,L){const rows=new Map((L.items||[]).map(it=>[it&&it.key,it&&it.row]));
+  return q.map(x=>{const n=rows.get(x.key);return '<button class="dlrow'+(e&&x.key===e.key?" on":"")+'" data-act="dialpick" data-id="'+esc(x.key)+'">'+
+    '<span class="dlrn">'+(n?'<span class="t2">#'+esc(String(n))+'</span> ':'')+esc(x.name)+(x.due?' <span class="pill coral">Call back</span>':(x.next&&x.next.why.indexOf("try")===0?' <span class="pill gray">'+esc(x.next.why)+'</span>':''))+'</span>'+
+    '<span class="dlrs">'+esc(dialFmt(x.d)+(x.ext?" ext "+x.ext:"")+" · "+dialMetVia(x))+'</span></button>';}).join("");}
+function dialCardSimpleHTML(e){const S=dialS(),tm=dialLocalTime(e),L=dialSrcList(),it=L&&(L.items||[]).find(x=>x&&x.key===e.key);
+  return '<div class="card dlcard dlsimple"><div class="dlwho"><div class="grow">'+(it&&it.row?'<span class="t2">#'+esc(String(it.row))+'</span> ':'')+
+    '<button class="dlname" data-act="dialopen" data-id="'+esc(e.key)+'">'+esc(e.name)+'</button>'+
+    '<p class="t2">'+esc([e.co,e.state].filter(Boolean).join(" · "))+'</p>'+
+    '<p class="t2 dlmet">How we met: <b>'+esc(dialMetVia(e))+'</b></p></div>'+
+    '<div class="dlnum"><b>'+esc(dialFmt(e.d))+'</b>'+(e.ext?' <span class="t2">ext '+esc(e.ext)+'</span>':'')+
+    '<span class="t2'+(tm.late?' dllate':'')+'">'+esc(tm.t)+' '+tm.z+(tm.late?' · after hours':'')+'</span></div></div>'+
+    '<div id="dlctl">'+dialCtlHTML(e)+'</div>'+
+    '<div id="dlcd">'+dialCdHTML()+'</div>'+
+    '<p class="fl">Result</p><div class="qa-types" id="dlouts">'+dialOutsHTML()+'</div>'+
+    '<div id="dlcb">'+dialCbHTML()+'</div>'+
+    '<textarea class="f" id="dialNote" rows="2" placeholder="Note (optional) — Enter saves">'+esc(S.note||"")+'</textarea>'+
+    '<div class="dlfoot"><button class="btn sm" data-act="dialskip">Skip for now</button><span class="grow"></span>'+
+    '<button class="btn coral" data-act="dialsave">Save &amp; next</button></div></div>';}
 function dialListCount(src){const seen=new Set();dialPool(src).forEach(e=>{if(e.d&&!e.rec.dnc&&e.rec.badPhone!==e.d)seen.add(e.d);});return seen.size;}
 function dialListNoteHTML(e){const S=dialS();if(!e||S.src.indexOf("list:")!==0)return "";
   const L=(DB.lists||[]).find(x=>x.id===S.src.slice(5)),it=L&&(L.items||[]).find(x=>x&&x.key===e.key);
@@ -7214,8 +7295,8 @@ function viewDialDial(st){
     '<button class="btn sm" data-act="dialimp" title="Import an Apollo export or any CSV / Excel list with phone numbers">'+svg("dl")+' Import</button>'+
     '<input type="file" id="dialFile" accept=".csv,.xlsx" hidden></div>'+(tabOn?dialMapHTML(qAll,e):'')+
     dialPrevCallsHTML(st)+
-    '<p class="dlqn">'+q.length+' to call'+(demoOn?' · demo units on the West Coast':lt?' · '+esc(lt.name):tabOn?' · '+esc(tabLbl)+' in '+(S.st?dialStateName(S.st):'Washington & Oregon'):S.src==="seattle"?' in the Seattle area':S.src==="wa"?' in Washington & Oregon':'')+'</p><div class="list dlrows">'+
-    (q.length&&dialByOrg(S.src)?dialOrgRowsHTML(q,e,S):q.length?q.slice(0,80).map(x=>'<button class="dlrow'+(e&&x.key===e.key?" on":"")+'" data-act="dialpick" data-id="'+esc(x.key)+'">'+
+    '<p class="dlqn">'+q.length+' to call'+(demoOn?' · demo units on the West Coast':lt?' · '+esc(lt.name)+(lt.ordered?' · bottom of the sheet first':'')+(lt.ordered&&dialOthersLine(lt)?' · '+esc(dialOthersLine(lt)):''):tabOn?' · '+esc(tabLbl)+' in '+(S.st?dialStateName(S.st):'Washington & Oregon'):S.src==="seattle"?' in the Seattle area':S.src==="wa"?' in Washington & Oregon':'')+'</p><div class="list dlrows">'+
+    (q.length&&lt&&lt.simple?dialSimpleRowsHTML(q,e,lt):q.length&&dialByOrg(S.src)?dialOrgRowsHTML(q,e,S):q.length?q.slice(0,80).map(x=>'<button class="dlrow'+(e&&x.key===e.key?" on":"")+'" data-act="dialpick" data-id="'+esc(x.key)+'">'+
       '<span class="dlrn">'+esc(x.name)+(x.due?' <span class="pill coral">Call back</span>':(x.next&&x.next.why.indexOf("try")===0?' <span class="pill gray">'+esc(x.next.why)+'</span>':''))+'</span>'+
       '<span class="dlrs">'+esc([dialSrcTag(x),x.co,(S.src==="wa"||S.src==="t:enduser")&&x.grp?dialGroupLabel(x.grp):"",x.last?"last "+mdStamp(x.last):"never called"].filter(Boolean).join(" · "))+'</span></button>').join("")+
       (q.length>80?'<p class="dlqn">+ '+(q.length-80)+' more</p>':'')
@@ -7408,7 +7489,7 @@ function dialHistBoxHTML(e){const all=dialHistAll(e),rm=DIAL.rm&&DIAL.rm[String(
     all.slice(0,5).map(x=>'<p><b>'+esc(x.t)+'</b> '+esc(dialDateTxt(x.at))+(x.by&&x.by!==USER&&dialWho(x.by)?' · '+esc(dialWho(x.by)):'')+(x.note?' — '+esc(String(x.note).slice(0,140)):'')+'</p>').join("")+
     (all.length>5?'<button class="lnk" data-act="dialopen" data-id="'+esc(e.key)+'">'+(all.length-5)+' earlier on their page</button>':'');}
 function dialHistPaint(){const el=document.getElementById("dlhistbox"),e=dialCur();if(!el||!e||el.dataset.key!==e.key)return;el.innerHTML=dialHistBoxHTML(e);}
-function dialCardHTML(e){
+function dialCardHTML(e){if(dialSimple())return dialCardSimpleHTML(e);
   const S=dialS(),tm=dialLocalTime(e),dm=e.k==="p"?dialDemoMap().get(e.id):undefined,pf=dialProofHit(e);
   const kind=dialKind(e),title=/^(contact|other|n\/?a|-|—)$/i.test(String(e.title||"").trim())||dialNn(e.title)===dialNn(kind)?"":e.title;
   return '<div class="card dlcard"><div class="dlwho"><div class="grow"><button class="dlname" data-act="dialopen" data-id="'+esc(e.key)+'">'+esc(e.name)+'</button>'+
@@ -7786,6 +7867,7 @@ function dialStopCd(){if(DIAL.cd){clearInterval(DIAL.cd);DIAL.cd=null;}DIAL.cdLe
    its notes and moves on — no email is sent, no draft waits on the Email tab, and none is written for it afterwards */
 function dialSave(noMail){
   const S=dialS(),e=dialCur();if(!e)return;
+  const simple=dialSimple();if(simple)noMail=true;
   if(DIAL.call&&DIAL.callKey===e.key){toast("Hang up first");return;}
   if(!S.out){toast("Pick how the call went");const o=document.getElementById("dlouts");if(o){o.classList.remove("dlflash");void o.offsetWidth;o.classList.add("dlflash");}return;}
   const tx=S.text&&S.text.key===e.key?S.text:null;
@@ -7803,7 +7885,7 @@ function dialSave(noMail){
   /* the card's email: a typed address goes on the record; ticked = send now, unticked = a draft on the Email tab */
   /* "I emailed them directly": no draft and no send here; the email Max sent from Outlook is found in his synced sent mail and logged */
   const direct=!noMail&&box&&box.direct&&DIAL_MAIL_OUTS.includes(S.out);
-  let mailNote=noMail&&DIAL_MAIL_OUTS.includes(S.out)?" · no email":"",sendId="";const mm=!noMail&&!direct&&S.mail&&S.mail.key===e.key&&DIAL_MAIL_OUTS.includes(S.out)?S.mail:null;
+  let mailNote=noMail&&!simple&&DIAL_MAIL_OUTS.includes(S.out)?" · no email":"",sendId="";const mm=!noMail&&!direct&&S.mail&&S.mail.key===e.key&&DIAL_MAIL_OUTS.includes(S.out)?S.mail:null;
   if(direct){const to=String(box.to||r.email||"").trim();if(dialEmailOk(to))c.email=to;
     c.directMail={to:c.email||to,since:new Date(Date.now()-2*86400000).toISOString()};
     if(box.dfound){dialDirectAttach(c,box.dfound);mailNote=" · your email is on their record";}else mailNote=dialEmailOk(to)?" · your email attaches once it syncs":" · no address to match your email";}
