@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261202164502";
+const HX_BUILD="20261202165024";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7353,7 +7353,7 @@ function hxAuto(){const td=todayStr(),first=hxSafe(()=>shSendPlan()[0][1],"2026-
   /* cold sends can't start while the sending mailboxes aren't bought (an open campaign step says so) */
   const wait=hxSafe(()=>engTix().find(t=>t.st!=="done"&&/SmartSenders|sending mailboxes|Smartlead Pro/i.test(t.title)),null);
   return SH_AUTO.map(a=>{const cold=a[3]==="cold",o={t:a[0],d:a[1],when:a[2],st:a[3]==="run"?"on":cold?(td>=first?"on":"soon"):"off",from:cold?first:"",why:""};
-    if(cold&&wait){o.st="blocked";o.why="Waiting on the 12 sending mailboxes";}return o;});}
+    if(cold&&wait){o.st="blocked";o.why="Waiting on the sending mailboxes";}return o;});}
 function hxSeo(){const g=id=>(DB.seo||[]).find(x=>x&&x.id===id)||null,st=(DB.settings||[]).find(x=>x&&x.id==="seoDesk")||{};
   return {latest:g("latest"),weeks:(g("weeks")||{}).weeks||[],targets:(g("targets")||{}).list||[],
     moves:(DB.seoMoves||[]).filter(m=>m&&m.id&&!m.removed).map(m=>{const c=Object.assign({},m);delete c.research;if(c.draft){c.draft=Object.assign({},c.draft);delete c.draft.raw;}return c;}),
@@ -7440,7 +7440,7 @@ function hxPosting(){const st=liState();return {poster:LI_POSTER.first,running:s
 function hxCamps(){const per=id=>{const m=TEAM.find(t=>t.id===id),nm=m?m.name:String(id||"");return {id,name:nm,ini:(HX_PEOPLE[id]||[])[2]||initials(nm)};};
   return mk2Camps().map(c=>({id:c.id,name:c.name||"",st:c.st||"",goal:c.goal||"",people:(c.people||[]).map(per),proof:c.proof||"",
     /* key, owner, due and status feed the Home calendar (2026-12-02); removed steps keep their place so indexes still match */
-    next:(c.next||[]).map((x,i)=>{const t=x&&!x.removed?engT(c,x,i):null;return {t:(x&&x.t)||"",done:!!(x&&x.done),key:c.id+"|"+i,owner:t?(t.owner||""):"",due:t?(t.due||""):"",st:t?t.st:"",removed:!t};}),
+    next:(c.next||[]).map((x,i)=>{const t=x&&!x.removed?engT(c,x,i):null;return {t:(x&&x.t)||"",done:!!(x&&x.done),key:c.id+"|"+i,owner:t?(t.owner||""):"",due:t?(t.due||""):"",st:t?t.st:"",appr:t?(t.appr||""):"",removed:!t};}),
     lit:mk2LitOf(c.id).filter(l=>["customer","distributor","push"].includes(l.aud)).map(l=>({id:l.id,title:l.title||"",aud:l.aud,st:(MK2_LIT_ST[l.st]||[""])[0],date:l.date||"",n:l.n||1,thumb:l.thumb||"",pdf:l.pdf||"",first:c.first===l.id})),
     posts:hxSafe(()=>mk2CampPosts(c).map(p=>({id:p.id,slotAt:p.slotAt||"",title:liTitle(p),status:p.status||"draft"})),[]),
     notes:hxSafe(()=>mk2CampNotes(c).slice(0,60).map(u=>({at:u.at||"",text:u.text||""})),[])}));}
@@ -7449,6 +7449,8 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   toggle(id){shToggle(String(id));render();},
   appr(k,i,m,note){if(!coldCan())return false;coldCopySave(r=>{const key=k+"|"+i,x=r.appr[key]=r.appr[key]||{};if(m==="ok"){x.ok=!x.ok;x.chg=false;delete x.reset;x.by=USER;x.at=new Date().toISOString();}else{x.chg=!x.chg;if(x.chg)x.ok=false;if(note!=null)x.note=String(note);}});render();return true;},
   tick(key){const x=engFind(String(key));if(x){engSet(x,{st:"done"});render();}},
+  /* tick / untick a campaign step from the Home calendar: untick puts it back to open (not into review) */
+  stepDone(key,on){const x=engFind(String(key));if(!x)return false;engSet(x,{st:on?"done":"none"});render();return true;},
   /* a campaign step's due date from the Home calendar ("" clears it) */
   stepDue(key,iso){const d=String(iso||"");if(d&&!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const x=engFind(String(key));if(!x)return false;engSet(x,{due:d});render();return true;},
   untick(key){const x=engFind(String(key));if(x&&x.st==="done"){engSet(x,{st:"review"});render();}},
