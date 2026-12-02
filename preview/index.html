@@ -2246,7 +2246,7 @@ function render(){
     leads:((DB.leads||[]).length?(DB.leads||[]).length+" working leads · "+(DB.leads||[]).filter(l=>l.touches&&l.touches.length).length+" touched":"Push the good ones here from the conference lists"),
     confleads:"Conference call list — tap a lead to log the call",
     export:(function(){const ls=(DB.lists||[]).filter(l=>!l.removed);if(curList){const l=ls.find(x=>x.id===curList);return l?esc(l.name):"";}return ls.length?ls.length+" saved list"+(ls.length>1?"s":""):"";})(),
-    person:pn?(pn.role+" · "+pn.branch):"",
+    person:pn?[pn.role,pn.branch].filter(Boolean).join(" · "):"",
     roster:cc?(typeLabel(cc.type)+(cc.territory?" · "+cc.territory:"")):"",
     search:(searchQ?('Results for “'+esc(searchQ)+'”'):""),
     quotes:(function(){const qs=quotesAll().filter(q=>!ownOnly()||q.by===USER),op=qs.filter(q=>{const st=quoteState(q);return st==="draft"||st==="sent";});return qs.length?op.length+" open · "+money(op.reduce((s,q)=>s+quoteTotal(q),0))+" quoted":"Price it, preview it, send it";})(),
@@ -14671,6 +14671,10 @@ function botLitPool(market){const hay=String(market||"");const isDist=/distribut
 function botRx(words){const w=(words||[]).map(x=>String(x||"").trim().toLowerCase()).filter(Boolean);if(!w.length)return null;
   return new RegExp("(^|[^a-z0-9])("+w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?=$|[^a-z0-9])","i");}
 function botRowObj(r){const k=r[0],id=r[1];
+  if(k==="ord"){const od=(DB.orders||[]).find(x=>x&&x.id===id);if(!od)return null;
+    const em=String(od.notifyEmail||od.contactEmail||"").trim(),lo=em.toLowerCase(),pp=lo?DB.people.find(x=>String(x.email||"").trim().toLowerCase()===lo):null;
+    if(pp)return {k:"p",o:pp};const st=od.shipTo||{};
+    return {k:"ord",o:{id:od.id,name:od.contactName||st.attn||st.name||"",email:em,company:od.account||"",title:"",city:st.city||"",state:st.state||""}};}
   const o=k==="p"?person(id):k==="cl"?(DB.confLeads||[]).find(l=>l.id===id):(DB.leads||[]).find(l=>l.id===id);
   return o?{k:k,o:o}:null;}
 function botFindPeople(x){
@@ -14758,7 +14762,11 @@ function distPiecesFor(text){const t=" "+String(text||"").toLowerCase().replace(
   return {name:hit,brochure:dir+"AutoTQ_"+stem+"_Brochure.pdf",catalog:dir+"AutoTQ_"+stem+"_Fleet_Safety_Catalog.pdf"};}
 /* order_status: find orders by account, contact / demo holder, ship-to, PO, serial or Devin id; newest first, 15 at most.
    Everyone sees shipping; dollars only for admins, Laresa and orders credited to the rep (botOrderRow) */
-function botOrderStatus(x){x=x||{};const q=String(x.query||"").trim().toLowerCase(),only=x.only||"any";
+const UPS_TRACK_CACHE={};
+function upsTrackGet(tn){tn=String(tn||"").replace(/\s+/g,"");const c=UPS_TRACK_CACHE[tn];if(c&&Date.now()-c.at<600000)return c.p;
+  const p=Promise.race([upsBridge({action:"track",tracking:tn}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("UPS took too long")),12000))]);
+  UPS_TRACK_CACHE[tn]={at:Date.now(),p:p};p.catch(()=>{delete UPS_TRACK_CACHE[tn];});return p;}
+async function botOrderStatus(x){x=x||{};const q=String(x.query||"").trim().toLowerCase(),only=x.only||"any";
   const all=profile()==="admin"||USER==="laresa",waiting=new Set(toShipList().map(o=>o.id));
   const hay=o=>[o.account,o.poNo,o.contactName,o.contactEmail,o.tqId,o.shipTracking,o.shipTo&&o.shipTo.name,o.shipTo&&o.shipTo.attn,o.shipTo&&o.shipTo.city,
     (o.serials||[]).map(z=>z&&z.code).join(" "),(orderCompany(o)||{}).name].join(" ").toLowerCase();
@@ -14771,8 +14779,12 @@ function botOrderStatus(x){x=x||{};const q=String(x.query||"").trim().toLowerCas
     return botOrderRow(Object.assign({},o,{shipDate:L.shipDate||o.shipDate,shippedAt:L.shippedAt||o.shippedAt,shipCarrier:L.shipCarrier||o.shipCarrier,shipTracking:L.shipTracking||o.shipTracking}),
       {shipped:shipped,assumed:!shipped&&String(o.poDate||"")<SHIP_FROM,waiting:waiting.has(o.id),money:all||(!!rep&&rep===USER),
        track:trackUrl(L.shipCarrier||o.shipCarrier,L.shipTracking||o.shipTracking),credit:rep?shortName(rep):""});});
+  const look=rows.filter(r=>r.tracking&&(/^1Z/i.test(r.tracking)||/ups\.com/.test(r.tracking_link))).slice(0,5);
+  await Promise.all(look.map(async r=>{const tn=String(r.tracking).split(/[\s,;]+/)[0];
+    try{const j=await upsTrackGet(tn),pk=(j.packages||[])[0];r.ups=pk?botUpsBrief(pk):{error:"UPS has no scans for this tracking number yet"};}
+    catch(e){r.ups={error:"couldn't reach UPS ("+String((e&&e.message)||e)+")"};}}));
   return {count:list.length,orders:rows,not_shown:Math.max(0,list.length-15),
-    note:all?"":"Dollar amounts and invoices show only on orders credited to this rep."};}
+    note:(all?"":"Dollar amounts and invoices show only on orders credited to this rep. ")+(look.length?"ups = live UPS tracking.":"")};}
 /* a distributor account's part numbers (theirs beside ours), the price on file and its recent POs */
 function botPartNos(c){const out=[];
   (DB.skus||[]).forEach(s=>{const v=(c.partNos||{})[s.id];if(v)out.push({our_part:s.mpn||"",name:s.name||"",their_part:v});});
@@ -14861,7 +14873,7 @@ function botEmailHtml(body,u){
 /* the email card's people: TQbot's picks (kind + id) then the list find_people last showed, as [k,id] rows (botRowObj's kinds),
    each once; 1000 rows at most (botEmailSplit then sends 200 at a time, mail-merge's batch limit) */
 function botEmailRowsFrom(people,lastRows){
-  const K={contact:"p",lead:"lead",conference_lead:"cl"},seen=new Set(),out=[];
+  const K={contact:"p",lead:"lead",conference_lead:"cl",order:"ord"},seen=new Set(),out=[];
   const add=(k,id)=>{id=String(id||"");if(!k||!id||seen.has(k+":"+id)||out.length>=1000)return;seen.add(k+":"+id);out.push([k,id]);};
   (people||[]).forEach(p=>p&&add(K[p.kind],p.id));(lastRows||[]).forEach(r=>r&&add(r[0],r[1]));
   return out;}
@@ -14882,6 +14894,7 @@ function botOrderRow(o,s){o=o||{};s=s||{};const day=x=>String(x||"").slice(0,10)
     s.assumed?"shipped (before tracking started, no tracking on file)":
     s.waiting?"not shipped yet — on the to-ship list since "+(day(o.poDate)||"?"):"not shipped";
   const row={id:o.id||"",kind:demo?"demo unit":"order",po:o.poNo||"",date:day(o.poDate),account:o.account||"",contact:o.contactName||"",
+    customer_email:String(o.notifyEmail||o.contactEmail||"").trim(),
     shipping:shipping,tracking:o.shipTracking||"",tracking_link:s.track||"",serials:(o.serials||[]).length,
     customer_told:o.notifiedAt?day(o.notifiedAt)+(o.notifiedTo?" to "+o.notifiedTo:""):"",credited_to:s.credit||""};
   if(s.money)Object.assign(row,{amount:+o.amount||0,invoice:o.qbInv||"",invoiced_on:day(o.invoicedAt),billing:o.status||""});
@@ -14921,6 +14934,13 @@ function botSpeakText(md){let s=String(md==null?"":md).replace(/\[([^\]]+)\]\([^
 /* dictation adds to what's already in the box: one space between, a capital at the start of a sentence */
 function botDictJoin(prev,add){const a=String(add==null?"":add).trim(),base=String(prev==null?"":prev).replace(/\s+$/,"");if(!a)return String(prev==null?"":prev);
   const t=!base||/[.!?]$/.test(base)?a.charAt(0).toUpperCase()+a.slice(1):a;return base?base+" "+t:t;}
+/* one UPS package as TQbot reads it (Max, 2026-12-02: "the UPS route and estimated shipping time"): where it is now, the stops it
+   has passed through (oldest first), the day UPS expects it or the day and time it was delivered, and the last 8 scans */
+function botUpsBrief(p){p=p||{};const r=Array.isArray(p.route)?p.route:[],stops=[];
+  r.slice().reverse().forEach(x=>{if(x&&x.where&&stops[stops.length-1]!==x.where)stops.push(x.where);});
+  return {ups_status:p.status||"",delivered:!!p.delivered,delivered_on:p.deliveredOn?p.deliveredOn+(p.deliveredAt?" "+p.deliveredAt:""):"",
+    expected_delivery:!p.delivered&&p.estimated?p.estimated+(p.window?" "+p.window:""):"",where_now:p.where||"",service:p.service||"",
+    route:stops.join(" \u2192 "),scans:r.filter(x=>x&&(x.what||x.where)).slice(0,8).map(x=>[x.when,x.where,x.what].filter(Boolean).join(" \u00b7 "))};}
 /*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
