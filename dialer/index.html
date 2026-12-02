@@ -15118,8 +15118,7 @@ function botViewPaint(){const el=document.getElementById("tqbView");if(!el)retur
   let h="";
   if(V.kind==="mail"){const list=ok.length?ok:rs,at=Math.max(0,Math.min(V.at||0,list.length-1)),r=list[at]||{};
     const me=Object.keys(TEAM_EMAILS||{}).find(e=>TEAM_EMAILS[e]===USER)||"",meName=(TEAM.find(t=>t.id===USER)||{}).name||"";
-    const body=botEmailHtml(botFill(v.body,r),USER).replace(/^<html><body[^>]*>/,"").replace(/<\/body><\/html>$/,"")
-      .replace('<div id="Signature"','<p class="tqopt">If you&#39;d rather not get emails like this from me, just reply and let me know.</p><div id="Signature"');
+    const body=botEmailHtml(botFill(v.body,r),USER).replace(/^<html><body[^>]*>/,"").replace(/<\/body><\/html>$/,""); /* no opt-out line (2026-12-02) */
     h='<div class="tqvh">'+back+'<b>The email</b></div><div class="tqvs">'+
       (list.length>1?'<div class="tqflip"><span>As <b>'+esc(r.name||"")+'</b> gets it · '+(at+1)+' of '+list.length+'</span><span class="tqar"><button class="ibtn" data-bact="viewflip" data-d="-1" aria-label="Previous person">'+svg("chevL")+'</button><button class="ibtn" data-bact="viewflip" data-d="1" aria-label="Next person">'+svg("chevR")+'</button></span></div>':'')+
       (V.edit?'<div class="tqvedit"><label class="fl">Subject</label><input class="f" data-bf="subject" data-bc="'+c.id+'" value="'+esc(v.subject)+'"><label class="fl">Email</label><textarea class="f" rows="12" data-bf="body" data-bc="'+c.id+'">'+esc(v.body)+'</textarea>'+
