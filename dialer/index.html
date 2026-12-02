@@ -2779,8 +2779,7 @@ function oppActivityPool(o){
   if(o.distRepPid)pids.add(o.distRepPid);
   if(o.manrepPid)pids.add(o.manrepPid);
   const since=o.createdAt?new Date(o.createdAt).getTime()-86400000:0;
-  /* one activity counts once, whether it matches by the deal (logged on the deal page), its person or its account */
-  return (DB.activities||[]).filter(a=>a&&(a.oppId===o.id||(((o.accountId&&a.cid===o.accountId)||(a.pid&&pids.has(a.pid)))&&new Date(a.date).getTime()>=since)));
+  return (DB.activities||[]).filter(a=>((o.accountId&&a.cid===o.accountId)||(a.pid&&pids.has(a.pid)))&&new Date(a.date).getTime()>=since);
 }
 function oppTouches(o){return oppActivityPool(o).length+(parseInt(o.touchesExtra,10)||0);}
 function oppLastTouch(o){
@@ -6518,7 +6517,7 @@ function isMrTravel(a){return a.type==="mrtravel"||(a.type==="visit"&&a.with==="
 function isVisit(a){return a.type==="visit"||a.type==="meeting"||a.type==="cotravel"||a.type==="mrtravel";}
 function actFuTask(a){return a.fuTask?(DB.tasks||[]).find(t=>t.id===a.fuTask):null;}
 /* a later touch with the same contact — or, for a lead's call with no contact yet, the same lead — counts as the follow-up */
-function actLaterTouch(a){const d=new Date(a.date).getTime(),k=a.pid?"pid":a.refId?"refId":a.leadId?"leadId":a.oppId?"oppId":"";if(!k)return false;
+function actLaterTouch(a){const d=new Date(a.date).getTime(),k=a.pid?"pid":a.refId?"refId":a.leadId?"leadId":"";if(!k)return false;
   return (DB.activities||[]).some(b=>b.id!==a.id&&b[k]&&b[k]===a[k]&&new Date(b.date).getTime()>d);}
 function actState(a){
   if(a.closed)return "done";
@@ -6546,7 +6545,6 @@ function actRow(a){
     !p&&a.name?(lead?'<button class="lnk" data-act="'+lead[0]+'" data-id="'+esc(lead[1])+'">'+esc(a.name)+'</button>':esc(a.name)):(c?esc(c.name):'<span class="muted">—</span>');
   const where=(c?esc(c.name):p&&p.branch?esc(p.branch):!p&&a.company?esc(a.company):"")+(p&&p.role?' · '+esc(p.role):!p&&a.conf?' · '+esc(a.conf):'');
   const stamp=fmtDay(a.date)+' · '+ago(a.date)+(a.by?' · '+esc(shortName(a.by)):'');
-  const deal=a.oppId?oppById(a.oppId):null; /* logged on a deal page: the deal it was about */
   let acts='';
   if(st==="sched"&&t)acts='<span class="pill info">'+svg("clock")+' follow-up '+esc(t.due)+'</span><button class="btn sm" data-act="actdone" data-id="'+a.id+'">Done</button>';
   else if(st==="todo"&&t&&!t.done&&!t.removed)acts='<span class="pill '+(t.due<todayStr()?'dang':'warn')+'">'+svg("clock")+' follow-up '+(t.due<todayStr()?'was due '+esc(histMd(t.due)):'due today')+'</span><button class="btn sm" data-act="editact" data-id="'+a.id+'">Move</button><button class="btn sm" data-act="actdone" data-id="'+a.id+'">Done</button>';
@@ -6557,7 +6555,7 @@ function actRow(a){
   /* the whole row opens the edit sheet too; its buttons keep their own actions */
   return '<div class="act'+(st==="old"?' old':'')+'" data-act="editact" data-id="'+a.id+'" style="cursor:pointer"><span class="ic '+toneFor(a.type)+'">'+svg(iconFor(a.type))+'</span>'+
    '<div class="grow"><p class="t1">'+esc(actLabel(a.type,a))+' · '+who+(where?'<span class="t2" style="display:inline;margin-left:6px">'+where+'</span>':'')+'</p>'+
-   '<p class="t2" style="white-space:normal">'+(a.note?esc(a.note)+' · ':'')+stamp+(deal?' · deal: <button class="lnk" data-act="editopp" data-id="'+esc(deal.id)+'" style="display:inline;text-align:left;white-space:normal">'+esc(deal.name||"opportunity")+'</button>':'')+'</p></div><div class="actbtns">'+acts+'</div></div>';
+   '<p class="t2" style="white-space:normal">'+(a.note?esc(a.note)+' · ':'')+stamp+'</p></div><div class="actbtns">'+acts+'</div></div>';
 }
 function viewActivity(){
   const q=actQueue();
@@ -7473,7 +7471,9 @@ function dialDraftBody(e,o){const lits=dialLitFor(e||{rec:{},co:o.co});
   const hist=e?dialHist(e).filter(h=>h.at!==o.at).slice(0,3).map(h=>h.t+" "+mdStamp(h.at)+(h.note?" — "+String(h.note).slice(0,80):"")):[];
   /* how we met and the campus line reach the writer through the fields it already reads: the first "earlier touch" and the proof */
   const met=e?dialHowMet(e):null;if(met)hist.unshift("How we met: "+met.talked);
-  return {name:o.name,title:(e&&e.title)||"",company:o.co,outcome:o.out,note:o.note||"",proof:e?(dialIsCampus(e)?DIAL_CAMPUS_LINE:dialProof(e)):"",
+  /* "Write from my notes" for a distributor rep: tell the writer who they are through the touches it reads, and give it no buyer proof */
+  const dr=e&&dialIsDistRep(e);if(dr)hist.unshift("Who they are: a rep at a distributor that sells AutoTQ. Don't pitch them as a buyer. Say we're happy to help their team with anything, and offer a broader training with their sales staff.");
+  return {name:o.name,title:(e&&e.title)||"",company:o.co,outcome:o.out,note:o.note||"",proof:e&&!dr?(dialIsCampus(e)?DIAL_CAMPUS_LINE:dialProof(e)):"",
     distributor:(o.meet&&o.meet.distName)||"",meetingWhen:o.meet&&o.meet.when?dialDayTxt(o.meet.when.slice(0,10),todayStr())+" "+fmtTimeShort(o.meet.when):"",
     callbackDay:o.cb?dialDayTxt(o.cb,todayStr()):"",history:hist,literature:lits.map(l=>({id:l.id,title:l.title})),sender:(teamById(USER)||{}).name||"Max Herbst"};}
 async function dialCardWrite(){const S=dialS(),e=dialCur();if(!e||!DIAL_MAIL_OUTS.includes(dialMailOut(e)))return;const m=dialCardMail(e);if(m.writing)return;
@@ -7997,12 +7997,34 @@ function dialTemplate(m,c,e,lits){
     (todayStr()<="2026-11-29"?" Enjoy your thanksgiving.":"")+(DIAL_SIGS[USER]?"\n\nBest,":"\n\nBest,\n"+me)};
   /* how we met them, and a campus gets FAU + the schools page instead of the general proof (Max, 2026-11-24) */
   const met=e?dialHowMet(e):null,campus=e&&dialIsCampus(e),pf=campus?"\n\n"+DIAL_CAMPUS_LINE:(proof?" "+proof:"");
+  if(e&&dialIsDistRep(e))return dialDistTemplate(m,c,e,lits,first,met,sig);
   if(m.out==="vm")return {subject:"just tried you",lit:"",body:"Hi "+first+",\n\nJust left you a voicemail."+(met?" "+met.vm:"")+" Quick version: if someone at "+co+" got badly hurt and started bleeding, would the person next to them know what to do?\n\n"+what+pf+"\n\nWorth a quick look?"+sig};
   const lit=(dialLitBest(e,lits)||{}).id||""; /* a campus gets the campus one-pager, everyone else their industry's */
   if(m.out==="meeting"){const w=c.meet&&c.meet.when?dialDayTxt(c.meet.when.slice(0,10),todayStr())+" at "+fmtTimeShort(c.meet.when):"our time";
     return {subject:"see you "+(c.meet&&c.meet.when?dialDayTxt(c.meet.when.slice(0,10),todayStr()):"soon"),lit:lit,body:"Hi "+first+",\n\nThanks for the time today, looking forward to "+w+". I'll show you how it works and where it'd go at "+co+(c.meet&&c.meet.distName?" — "+c.meet.distName+" can get it to you locally":"")+".\n\nSent over a quick overview in case it's handy before then."+sig};}
   if(m.out==="callback")return {subject:"talk "+(c.cb?dialDayTxt(c.cb,todayStr()):"soon"),lit:lit,body:"Hi "+first+",\n\nThanks for picking up. I'll give you a call back "+(c.cb?dialDayTxt(c.cb,todayStr()):"soon")+". Sent over a one-pager in the meantime.\n\n"+what+(campus?pf:"")+sig};
   return {subject:"good talking today",lit:lit,body:"Hi "+first+",\n\nGood talking with you today."+(met?" "+met.talked:"")+"\n\n"+what+pf+"\n\nSent over a quick overview. Want me to sketch out where they'd go at "+co+"?"+sig};}
+/* a distributor's rep gets a different email (Max, 2026-12-02: "email should recognize i'm talking to a distributor rep. With them just
+   notify them that you would be more than willing to do anything to help out the team and would be interested in doing a broader team
+   training with the sales staff"). Who counts: a contact whose account is a distributor (set up, stocking or potential — any `dstatus`),
+   a Leads row whose kind is distributor, or a conference lead scanned as Distributor/Rep. Man-reps and end users keep the usual email.
+   No pitch to them as a buyer; the attachment is the distributor piece (`dialLitBest` over the distributor pool: the sell sheet, or a
+   distributor's own one-pager). A demo holder's voicemail still uses Max's demo wording. */
+function dialIsDistRep(e){const r=(e&&e.rec)||{};
+  if(e&&e.k==="p"){const c=r.cid?company(r.cid):null;return !!(c&&c.type==="distributor");}
+  if(e&&e.k==="lead")return r.kind==="distributor"||/distributor/i.test(r.segment||"");
+  if(e&&e.k==="cl")return confLeadSeg(r)==="Distributor/Rep";
+  return false;}
+const DIAL_DIST_HELP="Happy to help your team with anything you need.",
+  DIAL_DIST_TRAIN="I'd also like to set up a broader training with your sales staff, so everyone has what they need when a customer asks about AutoTQ.";
+function dialDistTemplate(m,c,e,lits,first,met,sig){const lit=(dialLitBest(e,lits)||{}).id||"",sent=!lit?"":lit==="sell"?"\n\nSent over our sell sheet for the team.":"\n\nSent over a one-pager for the team.",
+    day=c.cb?dialDayTxt(c.cb,todayStr()):"soon",hi="Hi "+first+",\n\n";
+  if(m.out==="vm")return {subject:"just tried you",lit:"",body:hi+"Just left you a voicemail."+(met?" "+met.vm:"")+" "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+" Is there a good time to set that up?"+sig};
+  if(m.out==="meeting"){const w=c.meet&&c.meet.when?dialDayTxt(c.meet.when.slice(0,10),todayStr())+" at "+fmtTimeShort(c.meet.when):"our time";
+    return {subject:"see you "+(c.meet&&c.meet.when?dialDayTxt(c.meet.when.slice(0,10),todayStr()):"soon"),lit:lit,
+      body:hi+"Thanks for the time today, looking forward to "+w+". "+DIAL_DIST_HELP+"\n\nI'd like to use part of it to plan a broader training with your sales staff, so everyone has what they need when a customer asks about AutoTQ."+sent+sig};}
+  if(m.out==="callback")return {subject:"talk "+day,lit:lit,body:hi+"Thanks for picking up. I'll give you a call back "+day+". "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+" We can find a time when we talk."+sent+sig};
+  return {subject:"good talking today",lit:lit,body:hi+"Good talking with you today."+(met?" "+met.talked:"")+" "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+" What works for you?"+sent+sig};}
 /* how we met them, only from what the CRM can show (Max, 2026-11-24: "draft email in a way that applies how we met them if possible"):
    a website inquiry; a badge scan at our booth (the shows where we scanned badges — attendee lists like IACLEA, NASN or the Texas EM
    pre-show list never count); an in-person visit, meeting, training or demo logged with them in the last year. Nothing → no line. */
@@ -8041,7 +8063,7 @@ function dialIsCampus(e){const r=e.rec||{},c=r.cid?company(r.cid):null;if(c&&(c.
   return /\buniversit|\bcollege\b|\bcampus\b|\biaclea\b/i.test([e.co,e.title,c&&c.name,c&&c.industry,r.conf].filter(Boolean).join(" "));}
 async function dialWrite(m,e){
   e=e||dialRecByKey(m.key);const c=dialCalls().find(x=>x.id===m.callId)||{},lits=dialLitFor(e||{rec:{},co:m.co});
-  if(m.out==="vm"&&dialHasDemo(e)){const t=dialTemplate(m,c,e,lits);Object.assign(m,{subject:t.subject,body:t.body,lit:t.lit,ai:false,status:"draft"});delete m.err;save();dialMailPaint();return;}
+  if((m.out==="vm"&&dialHasDemo(e))||(e&&dialIsDistRep(e))){const t=dialTemplate(m,c,e,lits);Object.assign(m,{subject:t.subject,body:t.body,lit:t.lit,ai:false,status:"draft"});delete m.err;save();dialMailPaint();return;} /* demo voicemails and distributor reps keep Max's wording, no written draft */
   const body=dialDraftBody(e,{name:m.toName,co:m.co,out:m.out,note:c.note,meet:c.meet,cb:c.cb,at:c.at});
   m.status="drafting";dialMailPaint();
   try{const r=await supa("/functions/v1/dialer?action=draft",{method:"POST",body:JSON.stringify(body)});const b=await r.json().catch(()=>({}));
@@ -9014,12 +9036,12 @@ function oppNotesIntoDirty(k,data){
 function noteDay(at){if(!at)return "";const d=new Date(at);if(isNaN(d))return "";
   return d.toLocaleDateString(undefined,d.getFullYear()===new Date().getFullYear()?{month:"short",day:"numeric"}:{month:"short",day:"numeric",year:"numeric"});}
 function noteWho(n){return isTeamId(n.by)?shortName(n.by):"";}
-function noteHead(n){return [noteDay(n.at),noteWho(n),noteKind(n)].filter(Boolean).join(" · ");}
+function noteHead(n){return [noteDay(n.at),noteWho(n)].filter(Boolean).join(" · ");}
 function oppNoteListHTML(o,all){
   const ns=oppNotes(o);
   if(!ns.length)return '<p class="t2" style="margin:6px 0 2px">No notes yet.</p>';
   const show=all?ns:ns.slice(0,NOTE_SHOW);
-  return '<ol class="nlog">'+show.map(n=>'<li><div class="nmeta"><b>'+esc(noteDay(n.at)||"Earlier")+'</b>'+(noteWho(n)?' · '+esc(noteWho(n)):'')+(noteKind(n)?' · '+esc(noteKind(n)):'')+'</div><div class="ntext">'+esc(n.text)+'</div></li>').join("")+'</ol>'+
+  return '<ol class="nlog">'+show.map(n=>'<li><div class="nmeta"><b>'+esc(noteDay(n.at)||"Earlier")+'</b>'+(noteWho(n)?' · '+esc(noteWho(n)):'')+'</div><div class="ntext">'+esc(n.text)+'</div></li>').join("")+'</ol>'+
    (ns.length>show.length?'<button type="button" class="btn sm ghost" data-act="oppNoteAll" data-id="'+esc(o.id)+'">Show all '+ns.length+' notes</button>':'');
 }
 function oppNoteRedraw(){ /* the open deal form's list, after a sync brought someone else's note in */
@@ -9030,10 +9052,9 @@ function oppNoteLastHTML(o){ /* the newest note on a pipeline row, board card or
   return '<div class="nlast clamp2" title="'+esc((ns.length>1?ns.length+" notes · newest: ":"")+n.text)+'">'+(noteHead(n)?'<b>'+esc(noteHead(n))+'</b> ':'')+esc(n.text)+(ns.length>1?' <span class="muted">· '+ns.length+' notes</span>':'')+'</div>';
 }
 function oppNotesText(o,max){ /* for Excel: one line per note, newest first */
-  return oppNotes(o).slice(0,max||1e9).map(n=>{const h=[noteIso(n.at).slice(0,10),noteWho(n),noteKind(n)?"("+noteKind(n)+")":""].filter(Boolean).join(" ");return (h?h+": ":"")+n.text;}).join("\n");
+  return oppNotes(o).slice(0,max||1e9).map(n=>{const h=[noteIso(n.at).slice(0,10),noteWho(n)].filter(Boolean).join(" ");return (h?h+": ":"")+n.text;}).join("\n");
 }
 function oppConChips(){
-  setTimeout(oppLogRedraw,0); /* the deal page's "With" chips follow the people on the deal */
   return (logState.oppContacts||[]).map((c,i)=>{
     const p=person(c.pid);if(!p)return "";
     return '<span class="rolechip">'+esc(p.name)+' <small>'+esc(c.role)+'</small><button data-act="oppDetach" data-i="'+i+'" title="Remove" aria-label="Remove">'+svg("x")+'</button></span>';
@@ -9065,57 +9086,19 @@ function formOppReadOnly(o){ /* someone else's deal: the same page, view only (M
    '</div></div><aside class="dpg-side"><div class="dpg-card"><p class="dpg-st">Notes</p>'+oppNoteListHTML(o,true)+'</div></aside></div>'+
    '<div class="dpg-foot"><button class="btn" data-act="dpgback">'+svg("back")+' Back</button></div>');
 }
-/* ---------- Logging on the deal page counts (2026-12-02: "when a rep works a deal and logs a call from inside it, does it count toward
-   their KPIs?" — it didn't: the deal page could only add a deal note, which no KPI, Activity count or touch count reads).
-   The Notes box is now a log: pick what it was (the six log types) and, optionally, who on the deal it was with. Each entry is ONE
-   activity — by whoever logged it, pid = the person (else cid = the deal's customer), oppId = the deal — so My KPIs, the Team tile,
-   the scorecard, Home and the Activity tab count it exactly like one logged anywhere else, and once. The deal's note history keeps
-   the text (n.actId / n.kind / n.pid / n.vm label it); no KPI reads note history, so nothing counts twice. ---------- */
-function oppLogKind(){return logState.oppLogType||"note";}
-function oppLogBtnLbl(){const t=oppLogKind();return t==="note"?"Add note":"Log "+(t==="training"?"training":(LOG_TYPES.find(x=>x[0]===t)||["","",""])[2].toLowerCase());}
-function oppLogBoxHTML(){
-  const t=oppLogKind(),ppl=(logState.oppContacts||[]).map(c=>person(c.pid)).filter(Boolean).filter((p,i,a)=>a.findIndex(x=>x.id===p.id)===i);
-  if(logState.oppLogWith&&!ppl.some(p=>p.id===logState.oppLogWith))logState.oppLogWith="";
-  const w=logState.oppLogWith||"";
-  return '<div class="qa-types" style="margin:0 0 6px">'+LOG_TYPES.map(x=>'<span class="qchip'+(x[0]===t?" on":"")+'" data-act="oppLogType" data-v="'+x[0]+'">'+x[2]+'</span>').join("")+
-     (t==="call"?'<span class="qchip'+(logState.oppLogVm?" on":"")+'" data-act="oppLogVm" style="margin-left:6px">Left voicemail</span>':'')+'</div>'+
-   (ppl.length?'<div class="qa-types" style="margin:0 0 6px"><span class="t2" style="margin-right:2px">With</span>'+
-     [["","No one in particular"]].concat(ppl.map(p=>[p.id,p.name])).map(x=>'<span class="qchip'+(x[0]===w?" on":"")+'" data-act="oppLogWith" data-v="'+esc(x[0])+'">'+esc(x[1])+'</span>').join("")+'</div>':'');
-}
-function oppLogRedraw(){const b=document.getElementById("oLogBox");if(b)b.innerHTML=oppLogBoxHTML();const k=document.getElementById("oLogBtn");if(k)k.innerHTML=svg("plus")+" "+esc(oppLogBtnLbl());}
-function oppNotesFormHTML(o){ /* the deal page: what happened, above every earlier entry */
-  return '<label class="fl" style="margin-top:0"><span style="font-weight:400;color:var(--hint)">Log what happened — it counts as your activity; earlier entries stay, newest first</span></label>'+
-   '<div id="oLogBox">'+oppLogBoxHTML()+'</div>'+
+function oppNotesFormHTML(o){ /* the edit form: a box for the next note above every earlier one */
+  return '<label class="fl">Notes <span style="font-weight:400;color:var(--hint)">— add an update; earlier notes stay, newest first</span></label>'+
    '<textarea class="f" id="oNotes" rows="2" placeholder="What happened? e.g. Spoke with purchasing, PO expected next week"></textarea>'+
-   '<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" id="oLogBtn" data-act="oppNoteAdd">'+svg("plus")+' '+esc(oppLogBtnLbl())+'</button></div>'+
+   '<div class="row" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn sm" data-act="oppNoteAdd">'+svg("plus")+' Add note</button></div>'+
    '<div id="oNoteLog" data-id="'+esc(o.id)+'">'+oppNoteListHTML(o,false)+'</div>';
 }
-/* one entry from the deal page: the activity (counts for USER) + the deal's note (its history) */
-function oppLogEntry(o,text){
-  text=String(text||"").trim();if(!o||!text)return null;
-  const type=oppLogKind(),p=logState.oppLogWith?person(logState.oppLogWith):null,now=new Date().toISOString();
-  const rec={id:uid(),type:type,pid:p?p.id:null,oppId:o.id,note:text,date:now,by:USER,norm:2};
-  if(!p){const c=o.accountId?company(o.accountId):null;if(c)rec.cid=c.id;else rec.name=oppAcctLabel(o);}
-  if(type==="call"&&logState.oppLogVm)rec.vm=true;
-  DB.activities=DB.activities||[];DB.activities.unshift(rec);
-  if(p&&(!p.last||new Date(now)>new Date(p.last)))p.last=now;
-  const n=oppAddNote(o,text);
-  if(n){n.actId=rec.id;n.kind=type;if(p)n.pid=p.id;if(rec.vm)n.vm=true;rec.noteId=n.id;}
-  logState.oppLogType="note";logState.oppLogWith="";logState.oppLogVm=false; /* each entry starts from a plain note */
-  return rec;
-}
-/* "Call · Scott Smith" on a note logged as an activity (plain notes with no one picked show nothing extra) */
-function noteKind(n){if(!n||!n.kind)return "";const p=n.pid?person(n.pid):null;
-  if(n.kind==="note"&&!p)return "";
-  const k=n.vm?"Left voicemail":n.kind==="training"?"Training":(LOG_TYPES.find(x=>x[0]===n.kind)||["","",titlecase(n.kind)])[2];
-  return k+(p?" · "+p.name:"");}
 function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, name, amount, units, acct} */
   pre=pre||{};
   ensureOpps();
   const o=id?DB.opps.find(x=>x.id===id):null;
   if(o&&!canEditOpp(o)){formOppReadOnly(o);return;}
   logState.oppId=id||null; logState.oppStage=o?o.stage:(pre.quoteId?"Proposal/Price Quote":null); logState.oppGhRepHand=false;
-  logState.oppUnitP=null;logState.oppDistTbd=false;logState.oppLogType="note";logState.oppLogWith="";logState.oppLogVm=false;
+  logState.oppUnitP=null;logState.oppDistTbd=false;
   logState.oppContacts=(o?oppFoldPeople(o):(pre.pid?[{pid:pre.pid,role:pre.role||"Buyer"}]:[])).filter(c=>person(c.pid));
   logState.oppQuoteIds=o?oppQuotes(o).map(q=>q.id):(pre.quoteId?[pre.quoteId]:[]);
   const selCid=o?(o.accountId||""):(prefillCid||"");
@@ -9170,7 +9153,7 @@ function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, 
      '<div class="row" style="gap:8px;align-items:flex-start"><div style="flex:2;min-width:0">'+comboField("oConQ","Type a person…","")+'</div>'+
      '<select class="f" id="oConRole" style="flex:1;min-width:0">'+OPP_ROLES.map(r=>'<option>'+r+'</option>').join("")+'</select>'+
      '<button class="btn sm coral" data-act="oppAttach" style="flex:none">Attach</button></div>'+oppQuotesFormHTML())+
-   '</div><aside class="dpg-side">'+card("Notes",oppNotesFormHTML(o))+'</aside></div>'+
+   '</div><aside class="dpg-side">'+card("Notes",oppNotesFormHTML(o).replace(/^<label class="fl">Notes <span style="font-weight:400;color:var\(--hint\)">— /,'<label class="fl" style="margin-top:0"><span style="font-weight:400;color:var(--hint)">'))+'</aside></div>'+
    '<details id="oMore" open hidden></details>'+
    '<div class="dpg-foot"><button class="btn coral" data-act="dpgok">'+svg("check")+' Confirm changes</button><button class="btn" data-act="dpgback">Cancel</button>'+
     '<button class="btn ghost" data-act="delopp" data-id="'+o.id+'" style="color:var(--dang-t);margin-left:18px">Delete deal</button></div>');
@@ -9548,8 +9531,7 @@ function saveOpp(after){ /* after = "newquote" | "extquote": go on to a quote fo
   if(existing){if(existing.stage===data.stage&&typeof existing.probability==="number")data.probability=existing.probability;Object.assign(existing,data);}
   else{const no=Object.assign({id:uid(),owner:USER,source:"app",createdAt:new Date().toISOString(),note:""},data);DB.opps.unshift(no);saved=no;
     if(logState.oppFromLead){const l=myLeadById(logState.oppFromLead);if(l){l.oppId=no.id;if(leadCat(l)!=="handed")l.cat="qualified";}logState.oppFromLead=null;}}
-  oppNoteMaterialize(saved); /* a typed note joins the history (nothing typed → nothing added); on the deal page it is logged like Add */
-  if(existing&&document.getElementById("oLogBox"))oppLogEntry(saved,val("oNotes"));else oppAddNote(saved,val("oNotes"));
+  oppNoteMaterialize(saved);oppAddNote(saved,val("oNotes")); /* a typed note joins the history (nothing typed → nothing added) */
   oppSyncQuotes(saved);
   save();
   if(after==="newquote"){render();formQuote(null,{cid:saved.accountId||null,acct:saved.accountName||"",oppId:saved.id});toast("Deal saved — the new quote goes on it");return;}
@@ -16191,11 +16173,7 @@ document.addEventListener("click",e=>{
   if(a==="oppNoteAdd"){const o=oppById(logState.oppId),i=document.getElementById("oNotes"),txt=val("oNotes");
     if(!txt){toast("Type the note first");if(i)i.focus();return;}
     if(!o||!canEditOpp(o)){toast("View only — "+oppOwnerName(o)+" owns this deal");return;}
-    const rec=oppLogEntry(o,txt);save();if(i)i.value="";oppNoteRedraw();oppLogRedraw();render();
-    {const p=rec&&rec.pid?person(rec.pid):null;toast((rec&&rec.type!=="note"?actLabel(rec.type,rec):"Note")+(p?" with "+p.name.split(" ")[0]:"")+" logged — counts as your activity");}return;}
-  if(a==="oppLogType"){logState.oppLogType=t.dataset.v||"note";if(logState.oppLogType!=="call")logState.oppLogVm=false;oppLogRedraw();return;}
-  if(a==="oppLogWith"){logState.oppLogWith=t.dataset.v||"";oppLogRedraw();return;}
-  if(a==="oppLogVm"){logState.oppLogVm=!logState.oppLogVm;oppLogRedraw();return;}
+    oppAddNote(o,txt);save();if(i)i.value="";oppNoteRedraw();render();toast("Note added");return;}
   if(a==="oppNoteAll"){const w=document.getElementById("oNoteLog");if(w){w.dataset.all="1";oppNoteRedraw();}return;}
   if(a==="menu"){menu();return;}
   if(a==="viewaspick"){openSheet('<h2>See a teammate\'s tabs</h2><p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">Shows their left rail exactly as they see it — you stay signed in as you.</p>'+
