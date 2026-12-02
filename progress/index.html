@@ -7375,10 +7375,12 @@ function hxTq(){if(!hxSafe(pjInner,false)||(USER!=="max"&&USER!=="hannah"))retur
   const waiting=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&p.kind==="followup"&&(p.status==="proposed"||((p.status==="approved"||p.status==="rejected")&&String(p.approvedAt||p.rejectedAt||"")>=cut)))
     .slice(0,400).map(fol);
   /* answers to follow-ups sent from TQbot (tq-mail keeps p.reply), newest first */
-  const replies=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&p.kind==="followup"&&p.reply&&String(p.reply.at||"")>=rcut).sort((a,b)=>String(b.reply.at).localeCompare(String(a.reply.at))).slice(0,60).map(fol);
-  /* the inbox desk (tq-inbox): open CRM cards (and ones decided in the last 3 days), and the newest daily read */
-  const crm=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&p.kind==="crm"&&(p.status==="proposed"||((p.status==="approved"||p.status==="rejected")&&String(p.approvedAt||p.rejectedAt||"")>=cut)))
-    .slice(0,300).map(p=>({id:p.id,status:p.status||"proposed",at:p.at||"",payload:p.payload&&typeof p.payload==="object"?p.payload:{},approvedAt:p.approvedAt||"",rejectedAt:p.rejectedAt||""}));
+  const replies=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&(p.kind==="followup"||p.kind==="crm")&&p.reply&&String(p.reply.at||"")>=rcut).sort((a,b)=>String(b.reply.at).localeCompare(String(a.reply.at))).slice(0,60).map(fol);
+  /* the inbox desk (tq-inbox): every card still waiting on a reply or a CRM decision (and ones settled in the last 3 days), and the
+     newest daily read. A card is answered when tq-mail sent its reply, tq-inbox saw a teammate write back, or someone marked it handled. */
+  const ans=p=>p.answered||(p.sent?{at:p.sent.at,by:p.sent.by,via:"tqbot"}:null);
+  const crm=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&p.kind==="crm"&&(p.status==="proposed"||(p.status==="approved"&&!ans(p))||String(p.approvedAt||p.rejectedAt||"")>=cut||String((ans(p)||{}).at||"")>=cut))
+    .slice(0,400).map(p=>({...fol(p),answered:ans(p)}));
   const brief=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&p.kind==="brief").sort(newest)[0]||null;
   return {runs,props,waiting,replies,crm,brief:brief?{id:brief.id,at:brief.at||"",payload:brief.payload||{}}:null};}
 function hxSnap(){const live=c=>(DB[c]||[]).filter(m=>m&&m.id&&!m.removed),tq=hxSafe(hxTq,null);
@@ -7464,6 +7466,14 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   proposalEdit(id,subject,text){if(!pjInner()||(USER!=="max"&&USER!=="hannah"))return false;const p=(DB.tqProposals||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!p||p.kind!=="followup"||p.sent)return false;
     const n=JSON.parse(JSON.stringify(p)),y=n.payload=n.payload&&typeof n.payload==="object"?n.payload:{};if(!y.orig)y.orig={subject:y.subject||"",text:y.text||""};
     y.subject=String(subject||"").slice(0,300);y.text=String(text||"").slice(0,20000);n.editedBy=USER;n.editedAt=new Date().toISOString();put("tqProposals",n);render();return true;},
+  /* New in the inbox: edit a drafted reply (first wording kept in payload.draft.orig), or mark someone answered another way (a call,
+     a reply from another mailbox); note null clears that mark */
+  inboxDraftEdit(id,subject,text){if(!pjInner()||(USER!=="max"&&USER!=="hannah"))return false;const p=(DB.tqProposals||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!p||p.kind!=="crm"||p.sent)return false;
+    const n=JSON.parse(JSON.stringify(p)),y=n.payload=n.payload&&typeof n.payload==="object"?n.payload:{},d=y.draft=y.draft&&typeof y.draft==="object"?y.draft:{to:{name:"",email:String(y.email||"")}};
+    if(!d.orig)d.orig={subject:d.subject||"",text:d.text||""};d.subject=String(subject||"").slice(0,300);d.text=String(text||"").slice(0,20000);n.editedBy=USER;n.editedAt=new Date().toISOString();put("tqProposals",n);render();return true;},
+  inboxHandled(id,note){if(!pjInner()||(USER!=="max"&&USER!=="hannah"))return false;const p=(DB.tqProposals||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!p||p.kind!=="crm"||p.sent)return false;
+    const n=JSON.parse(JSON.stringify(p));if(note===null){if(!n.answered||n.answered.via!=="marked")return false;delete n.answered;}else n.answered={at:new Date().toISOString(),by:USER,via:"marked",note:String(note||"").slice(0,300)};
+    put("tqProposals",n);render();return true;},
   replySeen(id){if(!pjInner()||(USER!=="max"&&USER!=="hannah"))return false;const p=(DB.tqProposals||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!p||!p.reply)return false;
     const n=JSON.parse(JSON.stringify(p));n.reply.seen=true;n.reply.seenBy=USER;put("tqProposals",n);render();return true;},
   proposal(id,status){if(!pjInner()||(USER!=="max"&&USER!=="hannah")||!["approved","rejected"].includes(status))return false;const p=(DB.tqProposals||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!p)return false;
