@@ -15325,7 +15325,7 @@ function botListCardHTML(c){const v=c.v,rs=botListRows(v),ps=rs;
         (r.k==="p"?"":" · "+esc(r.k==="cl"?(p.conf||"conference lead"):"lead"))+(p.phone||p.mobile?"":" · no number")+'</span></button>';}).join("")+
     (ps.length>8?'<p class="t2">+ '+(ps.length-8)+' more</p>':'')+(ps.length?'':'<p class="t2">Nobody matches that.</p>')+'</div>';
   if(c.state==="open"&&ps.length)h+='<label class="tqf wide"><span>List name</span><input class="f" data-bf="name" data-bc="'+c.id+'" value="'+esc(v.name||"")+'"></label>'+
-    '<div class="tqca"><button class="btn coral" data-bact="listsave" data-id="'+c.id+'">'+svg("check")+' Save list</button></div>';
+    '<div class="tqca"><button class="btn'+(callAccess()?"":" coral")+'" data-bact="listsave" data-id="'+c.id+'">'+svg("check")+' Save list</button></div>';
   if(c.state==="saved"&&c.result&&c.result.id)h+='<div class="tqca"><button class="btn sm" data-act="listgo" data-id="'+esc(c.result.id)+'">Open the list</button></div>';
   if(ps.length&&callAccess())h+='<div class="tqca"><button class="btn coral" data-bact="drivestart" data-id="'+c.id+'">'+svg("phone")+' Start calling</button></div>';
   return h+'</div>';}
