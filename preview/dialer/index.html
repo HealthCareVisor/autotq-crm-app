@@ -14894,7 +14894,7 @@ function botOrderRow(o,s){o=o||{};s=s||{};const day=x=>String(x||"").slice(0,10)
     s.assumed?"shipped (before tracking started, no tracking on file)":
     s.waiting?"not shipped yet — on the to-ship list since "+(day(o.poDate)||"?"):"not shipped";
   const row={id:o.id||"",kind:demo?"demo unit":"order",po:o.poNo||"",date:day(o.poDate),account:o.account||"",contact:o.contactName||"",
-    customer_email:String(o.notifyEmail||o.contactEmail||"").trim(),
+    customer_email:String(o.notifyEmail||o.contactEmail||"").trim(),ship_to:[(o.shipTo||{}).name,(o.shipTo||{}).city,(o.shipTo||{}).state].map(x=>String(x||"").trim()).filter(Boolean).join(", "),
     shipping:shipping,tracking:o.shipTracking||"",tracking_link:s.track||"",serials:(o.serials||[]).length,
     customer_told:o.notifiedAt?day(o.notifiedAt)+(o.notifiedTo?" to "+o.notifiedTo:""):"",credited_to:s.credit||""};
   if(s.money)Object.assign(row,{amount:+o.amount||0,invoice:o.qbInv||"",invoiced_on:day(o.invoicedAt),billing:o.status||""});
