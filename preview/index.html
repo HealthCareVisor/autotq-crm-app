@@ -14391,7 +14391,7 @@ function botAfterRender(){
     document.body.appendChild(el);botPaint();}
 }
 /* ---- the thread ---- */
-function botInline(s){return s.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>");}
+function botInline(s){return botLinks(s.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>"));}
 function botMd(s){const lines=esc(String(s||"").replace(/^#{1,6}\s+(.*)$/gm,"**$1**")).split(/\n/);let h="",ul=false;
   lines.forEach(l=>{const m=/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/.exec(l);
     if(m){if(!ul){h+="<ul>";ul=true;}h+="<li>"+botInline(m[1])+"</li>";return;}
@@ -14868,7 +14868,7 @@ function sendSigHtml(u){
    {{company}} stay for mail-merge to fill, the signature sits in <div id="Signature"> (mail-merge puts its opt-out line above it) */
 function botEmailHtml(body,u){
   const paras=String(body==null?"":body).replace(/\r\n?/g,"\n").trim().split(/\n[ \t]*\n+/).map(p=>p.trim()).filter(Boolean);
-  return '<html><body style="'+SEND_FONT+'">'+paras.map(p=>'<p style="margin:0 0 12px;'+SEND_FONT+'">'+esc(p).replace(/\n/g,"<br>")+'</p>').join("")+
+  return '<html><body style="'+SEND_FONT+'">'+paras.map(p=>'<p style="margin:0 0 12px;'+SEND_FONT+'">'+botLinks(esc(p),true).replace(/\n/g,"<br>")+'</p>').join("")+
     '<div id="Signature" style="margin-top:14px">'+sendSigHtml(u)+'</div></body></html>';}
 /* the email card's people: TQbot's picks (kind + id) then the list find_people last showed, as [k,id] rows (botRowObj's kinds),
    each once; 1000 rows at most (botEmailSplit then sends 200 at a time, mail-merge's batch limit) */
@@ -14941,6 +14941,11 @@ function botUpsBrief(p){p=p||{};const r=Array.isArray(p.route)?p.route:[],stops=
   return {ups_status:p.status||"",delivered:!!p.delivered,delivered_on:p.deliveredOn?p.deliveredOn+(p.deliveredAt?" "+p.deliveredAt:""):"",
     expected_delivery:!p.delivered&&p.estimated?p.estimated+(p.window?" "+p.window:""):"",where_now:p.where||"",service:p.service||"",
     route:stops.join(" \u2192 "),scans:r.filter(x=>x&&(x.what||x.where)).slice(0,8).map(x=>[x.when,x.where,x.what].filter(Boolean).join(" \u00b7 "))};}
+/* web links on escaped text (2026-12-02: TQbot's "[tracking link](https://…)" showed as raw text): a markdown link or a bare
+   http(s) address becomes a link (a trailing period or bracket stays outside); mail = the email's Outlook-blue link style */
+function botLinks(s,mail){const a=(u,t)=>'<a href="'+u+'"'+(mail?' style="color:#0563C1;text-decoration:underline"':' target="_blank" rel="noopener"')+'>'+t+'</a>';
+  return String(s).replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)<]+)\)/g,(m,t,u)=>a(u,t))
+    .replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,pre,u)=>{const t=/[.,;:!?)]+$/.exec(u),tail=t?t[0]:"";if(tail)u=u.slice(0,-tail.length);return pre+a(u,u)+tail;});}
 /*SEND-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
