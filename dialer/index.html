@@ -1843,7 +1843,7 @@ function openSheet(html){logState.sheetCtx=pendingSheetCtx;pendingSheetCtx="";do
 function openPageSheet(html){openSheet(html);const sh=document.getElementById("sheet"),sc=document.getElementById("scrim");sh.classList.add("pagesheet");sc.classList.add("pagemode");
   const sd=document.querySelector(".side");sc.style.left=window.innerWidth>640&&sd?Math.round(sd.getBoundingClientRect().right)+"px":"";sh.scrollTop=0;}
 function oppPageState(){const sh=document.getElementById("sheet");if(!sh)return "";
-  return JSON.stringify([[...sh.querySelectorAll("input,select,textarea")].filter(e=>e.id!=="oConQ"&&e.id!=="oQuoteQ").map(e=>e.type==="checkbox"?e.checked:e.value),
+  return JSON.stringify([[...sh.querySelectorAll("input,select,textarea")].filter(e=>e.id!=="oConQ"&&e.id!=="oQuoteQ"&&!/^oppNew/.test(e.id)).map(e=>e.type==="checkbox"?e.checked:e.value),
     logState.oppStage,logState.oppContacts,logState.oppQuoteIds,logState.oppGhRep,logState.oppDistCid,logState.oppDistTbd]);}
 function oppPageChanged(){return !!logState.oppPageSnap&&!!logState.oppId&&!!oppById(logState.oppId)&&oppPageState()!==logState.oppPageSnap;}
 function closeSheet(){logState.sheetCtx="";
@@ -9245,6 +9245,30 @@ function oppNoteLastHTML(o){ /* the newest note on a pipeline row, board card or
 function oppNotesText(o,max){ /* for Excel: one line per note, newest first */
   return oppNotes(o).slice(0,max||1e9).map(n=>{const h=[noteIso(n.at).slice(0,10),noteWho(n),noteKind(n)?"("+noteKind(n)+")":""].filter(Boolean).join(" ");return (h?h+": ":"")+n.text;}).join("\n");
 }
+/* Anyone can go on a deal (Max, 2026-12-04: "allow them to attach anyone to deals and opportunities moving forward with contacts"):
+   a name that isn't in Contacts opens a small block under the box; Attach then adds them as a contact (company, email, phone if
+   known; same dedupe as Log activity's quick-add) and puts them on the deal with the picked role. */
+function oppNewHTML(){
+  return '<div id="oppNewWrap" style="display:none;margin-top:10px;padding:12px 14px 14px;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.55)">'+
+   '<p class="t2" style="white-space:normal;margin:0 0 2px"><b id="oppNewName" style="color:var(--ink,#1c1c1c)"></b> isn\'t in Contacts yet. Attach adds them as a contact and puts them on this deal. Fill in what you know:</p>'+
+   '<label class="fl">Company</label>'+comboField("oppNewCoQ","Type the company — matches your accounts","")+
+   '<div id="oppNewKindWrap" style="display:none"><label class="fl">New company — add it as</label><div class="chips" id="oppNewKind">'+
+    [["enduser","End-user"],["distributor","Distributor"]].map(k=>'<span class="chip'+(k[0]===(logState.oppNewKind||"enduser")?" on":"")+'" data-act="oppNewKind" data-v="'+k[0]+'">'+k[1]+'</span>').join("")+'</div></div>'+
+   '<div style="display:flex;gap:10px"><div style="flex:1"><label class="fl">Email</label><input class="f" id="oppNewEmail" type="email" autocomplete="off" placeholder="optional"></div>'+
+    '<div style="flex:1"><label class="fl">Phone</label><input class="f" id="oppNewPhone" autocomplete="off" placeholder="optional"></div></div></div>';
+}
+function oppNewName(){return val("oConQ").replace(/\s+—\s+.*$/,"").trim();}
+function oppNewShow(on){logState.oppNew=!!on;const w=document.getElementById("oppNewWrap");if(!w)return;
+  w.style.display=on?"block":"none";const n=document.getElementById("oppNewName");if(n)n.textContent=oppNewName();
+  if(!on)return;sugRender("oConQ",[]);
+  /* start the company on the deal's distributor for a distributor rep, else on the deal's customer */
+  const ci=document.getElementById("oppNewCoQ");
+  if(ci&&!ci.value){const role=val("oConRole"),c=company(role==="Distributor rep"&&logState.oppDistCid?logState.oppDistCid:logState.oppCid);
+    if(c){ci.value=c.name;logState.oppNewCid=c.id;}}
+  oppNewSyncCo();}
+function oppNewSyncCo(){const w=document.getElementById("oppNewKindWrap");if(w)w.style.display=(!logState.oppNewCid&&val("oppNewCoQ")&&!bcMatchCompany(val("oppNewCoQ")))?"block":"none";}
+function oppNewClear(){["oppNewCoQ","oppNewEmail","oppNewPhone"].forEach(id=>{const i=document.getElementById(id);if(i)i.value="";});
+  logState.oppNewCid=null;sugRender("oppNewCoQ",[]);oppNewShow(false);}
 function oppConChips(){
   setTimeout(oppLogRedraw,0); /* the deal page's "With" chips follow the people on the deal */
   return (logState.oppContacts||[]).map((c,i)=>{
@@ -9330,6 +9354,7 @@ function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, 
   logState.oppId=id||null; logState.oppStage=o?o.stage:(pre.quoteId?"Proposal/Price Quote":null); logState.oppGhRepHand=false;
   logState.oppUnitP=null;logState.oppDistTbd=false;logState.oppLogType="note";logState.oppLogWith="";logState.oppLogVm=false;
   logState.oppContacts=(o?oppFoldPeople(o):(pre.pid?[{pid:pre.pid,role:pre.role||"Buyer"}]:[])).filter(c=>person(c.pid));
+  logState.oppNew=false;logState.oppNewCid=null;logState.oppNewKind="enduser";
   logState.oppQuoteIds=o?oppQuotes(o).map(q=>q.id):(pre.quoteId?[pre.quoteId]:[]);
   const selCid=o?(o.accountId||""):(prefillCid||"");
   logState.oppCid=selCid||null;logState.oppConPid=null;
@@ -9382,7 +9407,7 @@ function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, 
     card("People and quotes",lbl("People on this deal")+'<div id="oppCons" style="margin:2px 0 8px">'+oppConChips()+'</div>'+
      '<div class="row" style="gap:8px;align-items:flex-start"><div style="flex:2;min-width:0">'+comboField("oConQ","Type a person…","")+'</div>'+
      '<select class="f" id="oConRole" style="flex:1;min-width:0">'+OPP_ROLES.map(r=>'<option>'+r+'</option>').join("")+'</select>'+
-     '<button class="btn sm coral" data-act="oppAttach" style="flex:none">Attach</button></div>'+oppQuotesFormHTML())+
+     '<button class="btn sm coral" data-act="oppAttach" style="flex:none">Attach</button></div>'+oppNewHTML()+oppQuotesFormHTML())+
    '</div><aside class="dpg-side">'+card("Notes",oppNotesFormHTML(o))+'</aside></div>'+
    '<details id="oMore" open hidden></details>'+
    '<div class="dpg-foot"><button class="btn coral" data-act="dpgok">'+svg("check")+' Confirm changes</button><button class="btn" data-act="dpgback">Cancel</button>'+
@@ -9438,7 +9463,7 @@ function formOppSteps(pre,selCid,distLabel,amt0,units0,repChips,dtypes,lbl){
    q("people",'<div id="oppCons" style="margin:2px 0 10px">'+oppConChips()+'</div>'+pick("oConSug","")+
      '<div class="row" style="gap:8px;align-items:flex-start"><div style="flex:2;min-width:0">'+comboField("oConQ","Someone else…","")+'</div>'+
      '<select class="f" id="oConRole" style="flex:1;min-width:0">'+OPP_ROLES.map(r=>'<option>'+r+'</option>').join("")+'</select>'+
-     '<button class="btn sm coral" data-act="oppAttach" style="flex:none">Attach</button></div>')+
+     '<button class="btn sm coral" data-act="oppAttach" style="flex:none">Attach</button></div>'+oppNewHTML())+
    q("quote",'<div id="oppQts" style="margin:2px 0 10px">'+oppQuoteChips()+'</div>'+pick("oQtSug","")+comboField("oQuoteQ","Find a quote — number or customer",""))+
    q("rep",'<div class="chips" id="oGhRep">'+repChips+'</div>')+
    q("name",'<input class="f" id="oName" value="'+esc(pre.name||"")+'" autocomplete="off">')+
@@ -9682,7 +9707,7 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();
   const first=document.querySelector("#"+t.id+"_sug button");
   if(first&&t.value.trim()){first.click();return;}
-  if(t.id==="oConQ"){const at=document.querySelector('[data-act="oppAttach"]');if(at&&logState.oppConPid){at.click();return;}}
+  if(t.id==="oConQ"||/^oppNew/.test(t.id)){const at=document.querySelector('[data-act="oppAttach"]');if(at&&(logState.oppConPid||logState.oppNew)){at.click();return;}}
   oppStepNext();
 });
 /* ----- the quick-add helpers (Max, 2026-11-10: "simplify how the reps add opportunity, apparently it's too hard") ----- */
@@ -10232,10 +10257,14 @@ function logNewShow(on){logState.logNew=!!on;const w=document.getElementById("lo
   if(on)sugRender("logWho2",[]);}
 function logNewSyncCo(){const w=document.getElementById("logNewKindWrap");if(w)w.style.display=(!logState.logNewCid&&val("logNewCoQ")&&!bcMatchCompany(val("logNewCoQ")))?"block":"none";}
 function logNewCreate(){
-  const name=val("logWho2").replace(/\s+—\s+.*$/,"").trim();if(!name)return null;
-  const coTxt=val("logNewCoQ"),email=val("logNewEmail").toLowerCase(),phone=val("logNewPhone");
-  let c=logState.logNewCid?company(logState.logNewCid):bcMatchCompany(coTxt);
-  if(!c&&coTxt){c={id:uid(),name:coTxt,type:logState.logNewKind||"enduser",city:"",state:"",owner:USER,sourcedBy:""};
+  return quickContact(val("logWho2").replace(/\s+—\s+.*$/,"").trim(),logState.logNewCid,val("logNewCoQ"),logState.logNewKind,val("logNewEmail"),val("logNewPhone"));
+}
+/* a contact from a name + what's known (Log activity's quick-add, a deal's People): an existing one by email, or by name at that
+   company, gets the blanks filled; a company typed that isn't in the CRM is added as the kind picked */
+function quickContact(name,cid,coTxt,kind,email,phone){
+  name=String(name||"").trim();if(!name)return null;coTxt=String(coTxt||"").trim();email=String(email||"").trim().toLowerCase();phone=String(phone||"").trim();
+  let c=cid?company(cid):bcMatchCompany(coTxt);
+  if(!c&&coTxt){c={id:uid(),name:coTxt,type:kind||"enduser",city:"",state:"",owner:USER,sourcedBy:""};
     if(c.type==="distributor")c.dstatus="potential";DB.companies.unshift(c);}
   let p=(email&&DB.people.find(x=>(x.email||"").toLowerCase()===email))||DB.people.find(x=>(x.name||"").toLowerCase()===name.toLowerCase()&&(c?x.cid===c.id:!x.cid));
   if(p){if(email&&!p.email)p.email=email;if(phone&&!p.phone)p.phone=phone;return p;}
@@ -11597,7 +11626,7 @@ function shipToFor(o){
   if(c&&c.shipTo)return Object.assign({},c.shipTo);
   return {name:o.account||"",attn:o.contactName||"",street:"",city:(c&&c.city)||"",state:(c&&c.state)||"",zip:"",phone:""};
 }
-function shipToLines(t){if(!t)return [];return [t.name,t.attn?"Attn: "+t.attn:"",t.street,[t.city,t.state].filter(Boolean).join(", ")+(t.zip?" "+t.zip:""),t.phone].map(x=>String(x||"").trim()).filter(Boolean);}
+function shipToLines(t){if(!t)return [];return [t.name,t.attn?"Attn: "+t.attn:"",t.street,t.street2,[t.city,t.state].filter(Boolean).join(", ")+(t.zip?" "+t.zip:""),t.phone].map(x=>String(x||"").trim()).filter(Boolean);}
 function lastShipmentFor(o){return shipmentsFor(o.id).slice().sort((a,b)=>String(b.shipDate||"").localeCompare(String(a.shipDate||"")))[0]||null;}
 function daysSince(d){if(!d)return 0;const a=new Date(String(d).slice(0,10)+"T12:00:00");return isNaN(a)?0:Math.max(0,Math.round((Date.now()-a)/864e5));}
 /* freight feeds the order: billable shipment cost → Freight line (non-loaner) or o.upsCost (loaner) */
@@ -13572,6 +13601,9 @@ function upsRatesPaint(){
 function upsBillGuess(o){const a=String(o.shipAcct||"").trim().toUpperCase(),how=(String(o.shipVia||"")+" "+String(o.freightTerms||"")).toLowerCase();
   if(/^[A-Z0-9]{6}$/.test(a)&&!/fedex/.test(how))return {type:/third/.test(how)?"thirdparty":"receiver",account:a,zip:""};
   return {type:"shipper",account:"",zip:""};}
+/* UPS takes 10 digits and the bridge keeps the LAST 10, so "301-740-3390 x36" went out as 1740339036 (Rescue One, 2026-12-04).
+   The extension comes off before the number goes on a label. */
+function upsPhoneMain(v){return String(v||"").replace(/\s*[,;]?\s*(?:x|ext\.?|extension|#)\s*\d{1,6}\s*$/i,"").trim();}
 function upsUnits(o){return (o.items||[]).filter(x=>+x.qty>0&&!/freight/i.test(String(x.sku||""))).reduce((n,x)=>n+(+x.qty||0),0)||(o.status==="loaner"?1:0);}
 function upsBoxMem(){try{return JSON.parse(localStorage.getItem("autotq_ups_box")||"null")||{};}catch(e){return {};}}
 function upsBoxRemember(b){try{localStorage.setItem("autotq_ups_box",JSON.stringify(b));}catch(e){}}
@@ -13580,6 +13612,7 @@ function formUpsShip(oid){
   const t=Object.assign({name:"",attn:"",street:"",street2:"",city:"",state:"",zip:"",phone:""},(o.shipTo&&o.shipTo.street)?o.shipTo:shipToFor(o));
   if(!t.attn&&o.contactName&&o.contactName!==t.name)t.attn=o.contactName;
   if(!t.phone&&o.contactPhone)t.phone=o.contactPhone;
+  t.phone=upsPhoneMain(t.phone);
   const mem=upsBoxMem(),units=grp?upsUnits(gItems):upsUnits(o);
   const bill=upsBillGuess(o);if(bill.type!=="shipper")bill.zip=String(t.zip||"").replace(/\D/g,"").slice(0,5);
   logState.ups={oid:o.id,svc:upsSvcGuess(o),bill:bill};
@@ -13663,7 +13696,7 @@ function upsGather(oid){
   const S=logState.ups,o=orderById(oid);if(!S||!o)return null;
   const bill=S.bill.type==="shipper"?{type:"shipper"}:{type:S.bill.type,account:val("upAcct").toUpperCase().replace(/\s+/g,""),zip:val("upAcctZip")};
   return {orderId:o.id,test:!!(document.getElementById("upTest")||{}).checked,
-    shipTo:{name:val("upName"),attn:val("upAttn"),street:val("upStreet"),street2:val("upStreet2"),city:val("upCity"),state:val("upState").toUpperCase(),zip:val("upZip"),phone:val("upPhone")},
+    shipTo:{name:val("upName"),attn:val("upAttn"),street:val("upStreet"),street2:val("upStreet2"),city:val("upCity"),state:val("upState").toUpperCase(),zip:val("upZip"),phone:upsPhoneMain(val("upPhone"))},
     residential:!!(document.getElementById("upRes")||{}).checked,service:S.svc,boxes:S.boxes.slice(0,20).map(x=>({weight:x.weight,l:x.l,w:x.w,h:x.h})),bill:bill,
     refs:[val("upRef1"),val("upRef2")].filter(Boolean),description:"AutoTQ"};
 }
@@ -16391,12 +16424,21 @@ document.addEventListener("click",e=>{
   if(a==="help"){helpSheet();return;}
   if(a==="closehelp"){localStorage.setItem(HKEY,"1");closeSheet();if(view==="today")render();return;}
   if(a==="dismissonboard"){localStorage.setItem(HKEY,"1");render();return;}
-  if(a==="oppAttach"){const pid=logState.oppConPid,role=document.getElementById("oConRole").value;
-    if(!pid){toast("Type a name and tap a match first");return;}
+  if(a==="oppAttach"){let pid=logState.oppConPid,added=null;const role=document.getElementById("oConRole").value;
+    if(!pid){const nm=oppNewName();
+      if(nm.length<2){toast("Type a name");return;}
+      if(!logState.oppNew){oppNewShow(true);toast("Not in Contacts yet. Add what you know, then Attach");return;}
+      added=quickContact(nm,logState.oppNewCid,val("oppNewCoQ"),logState.oppNewKind,val("oppNewEmail"),val("oppNewPhone"));
+      if(!added)return;pid=added.id;save();}
     logState.oppConPid=null;const cq=document.getElementById("oConQ");if(cq)cq.value="";
+    if(added)oppNewClear();
     logState.oppContacts=logState.oppContacts||[];
     if(!logState.oppContacts.some(x=>x.pid===pid))logState.oppContacts.push({pid:pid,role:role});
-    document.getElementById("oppCons").innerHTML=oppConChips();return;}
+    document.getElementById("oppCons").innerHTML=oppConChips();
+    if(added)toast(added.name+" added to Contacts and attached");return;}
+  if(a==="oppNewWho"){oppNewShow(true);const i=document.getElementById("oppNewCoQ");if(i)i.focus();return;}
+  if(a==="pickOppNewCo"){const c=company(t.dataset.id);if(c){logState.oppNewCid=c.id;const i=document.getElementById("oppNewCoQ");if(i)i.value=c.name;sugRender("oppNewCoQ",[]);oppNewSyncCo();}return;}
+  if(a==="oppNewKind"){logState.oppNewKind=t.dataset.v;document.querySelectorAll("#oppNewKind .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===t.dataset.v));return;}
   if(a==="oppDetach"){logState.oppContacts.splice(parseInt(t.dataset.i,10),1);
     document.getElementById("oppCons").innerHTML=oppConChips();return;}
   /* deal notes: Add note saves just the note (the rest of the form waits for Save changes); earlier notes are never touched */
@@ -16474,7 +16516,7 @@ document.addEventListener("click",e=>{
   if(a==="pickIvAcct"){const c=company(t.dataset.id);if(c){const i=document.getElementById("ivAcct");if(i)i.value=c.name;sugRender("ivAcct",[]);}return;}
   if(a==="pickBf"){const c=company(t.dataset.id);if(c){const i=document.getElementById("bfSearch");if(i)i.value=c.name;sugRender("bfSearch",[]);}return;}
   if(a==="pickOppAcct"){const c=company(t.dataset.id);if(c){logState.oppCid=c.id;const i=document.getElementById("oCidQ");if(i)i.value=c.name;sugRender("oCidQ",[]);const d=document.getElementById("oDistQ");if(c.type==="distributor"&&d&&!d.value.trim()){d.value=c.name;logState.oppDistCid=c.id;} /* a distributor customer closes it itself */if(document.getElementById("oSteps")){oppCustPicked();oppAutoNext("cust");}oppAmtHint();}return;}
-  if(a==="pickOppCon"){const p=person(t.dataset.id);if(p){logState.oppConPid=p.id;const i=document.getElementById("oConQ");if(i)i.value=personLabel(p);sugRender("oConQ",[]);}return;}
+  if(a==="pickOppCon"){const p=person(t.dataset.id);if(p){logState.oppConPid=p.id;const i=document.getElementById("oConQ");if(i)i.value=personLabel(p);sugRender("oConQ",[]);oppNewShow(false);}return;}
   if(a==="leadsfilter"){leadsF=t.dataset.v;listQ="";render();return;}
   if(a==="confseg"){confSegF=t.dataset.v;render();return;}
   if(a==="leadsrcf"||a==="leadheatf"||a==="leadtchf"){const f=leadMF[t.dataset.k==="conf"?"conf":"leads"];f[{leadsrcf:"src",leadheatf:"heat",leadtchf:"tch"}[a]]=t.dataset.v;render();return;}
@@ -16741,7 +16783,12 @@ document.addEventListener("input",e=>{
       clearTimeout(window.__lnT);window.__lnT=setTimeout(save,800);}return;}
   if(e.target.id==="oQuoteQ"){sugRender("oQuoteQ",quoteSugItems(e.target.value,"pickOppQuote",logState.oppQuoteIds));return;}
   if(e.target.id==="qoQ"){sugRender("qoQ",oppSugItems(e.target.value,"pickQoOpp"));return;}
-  if(e.target.id==="oConQ"){logState.oppConPid=null;sugRender("oConQ",peopleSugItems(e.target.value,"pickOppCon"));return;}
+  if(e.target.id==="oConQ"){logState.oppConPid=null;const q=e.target.value.trim(),hits=peopleSugItems(q,"pickOppCon");
+    if(q.length>=3&&!hits.length){oppNewShow(true);return;} // nobody by that name — open the quick-add
+    oppNewShow(false);
+    if(q.length>=2)hits.push('<button type="button" data-act="oppNewWho" style="color:var(--coral);font-weight:600">+ Add "'+esc(q)+'" as a new contact</button>');
+    sugRender("oConQ",hits);return;}
+  if(e.target.id==="oppNewCoQ"){logState.oppNewCid=null;sugRender("oppNewCoQ",acctSugItems(e.target.value,"pickOppNewCo"));oppNewSyncCo();return;}
   if(e.target.id==="campName"){const c=campaignById(curCampaign);if(c){c.name=e.target.value;save();}return;}
   if(e.target.dataset&&e.target.dataset.cfield){const c=campaignById(curCampaign);
     if(c&&c.steps[+e.target.dataset.ci]){const f=e.target.dataset.cfield;
