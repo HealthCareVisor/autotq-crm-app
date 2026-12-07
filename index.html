@@ -592,6 +592,18 @@ span.gtag{cursor:default}.gtag.on{border-color:var(--st-warn);color:#8a6800;font
 .sctag.out{background:#E8F0FB;color:#1D4F91}.sctag.in{background:#EEF3EA;color:#3B6D11}.sctag.crm{background:#FBEDE7;color:#9C3D1B}
 .scw,.scx{display:flex;flex-direction:column;gap:2px;min-width:0}.scw b,.scx b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis}.scw small,.scx small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .scprev{white-space:pre-wrap;background:var(--sunken);border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin:12px 0 8px;overflow-wrap:anywhere}
+.sctiles.fu7{grid-template-columns:repeat(7,minmax(0,1fr))}.scrow.pp.p4{grid-template-columns:230px minmax(0,1fr)}.sc4{display:grid;grid-template-columns:1fr 1.15fr 1.6fr;gap:10px;min-width:0}
+.scgoals{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 10px;font-size:12.5px;color:var(--muted)}.scgoals b{color:var(--ink);margin-right:2px}.scgoals span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink)}
+.scsug{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;min-width:0}.scsugl{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.scsugi{font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--coral);border-radius:8px;padding:7px 10px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}.scsugi:hover{background:var(--sunken)}
+.scsugi b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.scsugi small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.scqp{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px 4px;min-width:0}.scqph{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.scqpn{font-size:13px;color:var(--muted)}.scqpn b{color:var(--ink);font-size:15px}.scqpbtn{margin-left:auto}.scqpsvg{display:block;width:100%;height:auto;max-height:230px;margin-top:4px}.scqpt.b{font-weight:700;fill:var(--ink)}.scqpt{font:600 11px Inter,system-ui,sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.sc4b{font:inherit;text-align:left;color:var(--ink);cursor:pointer}.sc4b:hover{background:var(--sunken)}.sc4p .scv{font-size:40px;line-height:1}.sc4d .scv{font-size:30px;line-height:1}
+.sc4a{gap:7px}.sc4ap{font-size:15px;margin-left:6px}.sc4r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:12.5px}
+.sc4r>span{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc4r>b{font-size:14px;font-variant-numeric:tabular-nums}.sc4r>b small{color:var(--muted);font-weight:500}.sc4r .gtrk{grid-column:1/-1;height:5px}
+@media (max-width:1100px){.scrow.pp.p4{grid-template-columns:1fr}.sc4{grid-template-columns:repeat(2,minmax(0,1fr))}.sc4a{grid-column:1/-1}}@media (max-width:640px){.sc4{grid-template-columns:1fr}}.sct.scsm .scv{font-size:18px}
+.sct.fu{font:inherit;text-align:left;color:var(--ink);cursor:pointer}.sct.fu:hover{background:var(--sunken)}.sct.fu:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sctiles.fu7{grid-template-columns:repeat(7,minmax(0,1fr))}.sct.scsm .scv{font-size:18px}
 .sct.fu,.sct.scbtn{font:inherit;text-align:left;color:var(--ink);cursor:pointer}.sct.scbtn:hover{background:var(--sunken)}.sct.scbtn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.sct.scbtn .scl .i{width:12px;height:12px;vertical-align:-2px}.sct.fu:hover{background:var(--sunken)}.sct.fu:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .fuband{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 10px;cursor:pointer;box-shadow:var(--sh-1)}
@@ -3339,13 +3351,22 @@ function scState(u,mon){
     {k:"email",label:"Outbound emails",v:sent,tgt:"/ "+eDay*5,pct:pc(sent,eDue),
       sub:crmMail+" logged in the CRM · "+(mail?mail.sent+" from the mailbox":"mailbox loading…"),title:"Emails sent to someone outside the company: each day counts the larger of the emails logged in the CRM and the mailbox import (every evening) · 100 a week"},
     {k:"mr",label:"Man-rep contact",v:mr.ok,tgt:"/ "+mr.n,pct:mr.n?pc(mr.ok,mr.n):null,sub:mr.n?"Each one every 2 weeks":"None on file in the territory",title:"Man-reps in the territory called or visited on time"}];
-  const parts=tiles.map(x=>x.pct).filter(p=>p!=null);
+  /* the homepage metrics (Hannah, 2026-11-24): "X / 50 units added to pipeline this week" leads, the pipeline box stays as it was,
+     and one Activity card holds everything that used to be its own tile (meetings, meeting days, call days, distributor calls,
+     outbound emails, man-rep contact). 11-24 later: no empty West seat, no weekly-goals line, no follow-ups (band, row or suggestions) on Home. The units goal is paced on the weekdays that are over, like the other standards. */
+  const pp=scPipe(u,mon),units=pp.added.reduce((a,o)=>a+(+o.units||0),0),dollars=pp.added.reduce((a,o)=>a+(+o.amount||0),0);
+  const frac=Math.max(1,judge.length)/5,uPct=pc(units,SC_GOAL.units*frac),dPct=pc(dollars,SC_GOAL.dollars*frac);
+  const fuPct=null,actT=tiles;
+  const actP=actT.map(x=>x.pct).filter(p=>p!=null),actPct=actP.length?Math.round(actP.reduce((a,p)=>a+Math.min(100,p),0)/actP.length):null;
+  const four={units:units,dollars:dollars,deals:pp.added.length,uPct:uPct,dPct:dPct,act:actT,actPct:actPct,fuPct:fuPct,open:pp.open,late:pp.late};
+  const parts=[uPct,actPct].filter(p=>p!=null);
   if(vacant(u))return scInboxState(u,mon,days,mail);
   if(dialAccess(u))return scDialState(u,mon,days);
   const today=loggedToday(u),live=mon!==goalMonday()||today;
-  const status=!parts.length?null:!live?"idle":parts.some(p=>p<50)?"dang":parts.some(p=>p<85)?"warn":"ok";
+  /* Hannah, 2026-11-24: On track / Close / Behind is judged on book of business alone (units vs. the compounding target), not activity */
+  const bq=scQuota(u),bp=bq&&bq.pct,status=bp==null?null:bp<50?"dang":bp<85?"warn":"ok";
   const nT=typ.filter(t=>t==="zone"||t==="both").length,nO=typ.filter(t=>t==="office"||t==="both").length;
-  return {u:u,mon:mon,days:days,typ:typ,tally:tally,mail:mail,tiles:tiles,status:status,today:today,live:live,logged:acts.length,loggedT:calActs(u,T,T).length,mix:[nT&&"Travel "+nT,nO&&"Office "+nO].filter(Boolean).join(" · ")||"No weekdays yet"};
+  return {u:u,mon:mon,days:days,typ:typ,tally:tally,mail:mail,tiles:tiles,four:four,status:status,today:today,live:live,logged:acts.length,loggedT:calActs(u,T,T).length,mix:[nT&&"Travel "+nT,nO&&"Office "+nO].filter(Boolean).join(" · ")||"No weekdays yet"};
 }
 /* the open seat (Max, 2026-11-17: "just have his window show the activity that is happening within that inbox"): no KPIs to judge,
    just what the mailbox did that week — read from public.rep_mail like every other seat (calendar / auto replies left out) */
@@ -3529,14 +3550,117 @@ function scWeekNavHTML(mon){const cur=goalMonday(),d=goalDays(mon);
    '<span>'+(mon===cur?"This week · ":"")+goalMD(d[0])+' – '+goalMD(d[6])+'</span>'+
    '<button class="ibtn" data-act="scweek" data-v="1" title="Next week" aria-label="Next week"'+(mon>=cur?' disabled':'')+'>'+svg("chevR")+'</button>'+
    (mon!==cur?'<button class="btn sm" data-act="scweek" data-v="0">This week</button>':'')+'</div>';}
+const SC_GOAL={units:50,dollars:19000};
+/* Hannah, 2026-11-24: the weekly goals written out above the reps, and under each rep a few accounts to follow up on next */
+function scGoalsHTML(){const c=goalCfg(),m=c.week.mtg;
+  return '<div class="scgoals"><b>Weekly goals</b>'+["50 AutoTQ units added to pipeline",fmtK(SC_GOAL.dollars)+" new pipeline",c.week.call+" distributor calls",(c.day.office.email[0]*5)+" outbound emails",
+   (m[0]===m[1]?m[0]:m[0]+"–"+m[1])+" distributor meetings","Each man-rep every "+Math.round(c.every/7)+" weeks","Follow-ups on time"].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';}
+function scSuggest(u){const T=todayStr(),out=[],seen={},add=(k,x)=>{if(seen[k]||out.length>=5)return;seen[k]=1;out.push(x);};
+  const pn=id=>{const p=id&&person(id);return p?p.name+(p.cid&&company(p.cid)?" · "+company(p.cid).name:""):"";};
+  const openTask=pid=>(DB.tasks||[]).some(t=>t&&!t.done&&!t.removed&&t.pid===pid&&taskFor(t,u)&&String(t.due||"")>=T);
+  fuItems(u).filter(x=>x.late).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2).forEach(x=>add(x.k+x.id,{act:x.k==="task"?"edittask":"editopp",id:x.id,name:x.k==="task"?String(x.title).split(" — ")[0].replace(/^Follow up with /i,""):x.sub||x.title,why:"Follow-up was due "+goalMD(x.due)+(x.k==="task"?(x.sub?" · "+x.sub:""):" · "+x.title)}));
+  myOpps().filter(o=>o&&oppIsOpen(o)&&oppGhRep(o)===u&&!o.nextActionDate).sort((a,b)=>(+b.amount||0)-(+a.amount||0)).slice(0,1)
+   .forEach(o=>add("o"+o.id,{act:"editopp",id:o.id,name:o.name||oppAcctLabel(o),why:"Open deal, "+fmtK(+o.amount||0)+", no next step set"}));
+  const acts=calActs(u,ymd(new Date(Date.now()-14*86400000)),T).filter(a=>a.pid&&person(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),last={};
+  acts.forEach(a=>{if(!last[a.pid])last[a.pid]=a;});
+  const W={visit:"Visited",demo:"Demo on",training:"Trained",quote:"Quoted",call:"Talked",email:"Emailed"};
+  Object.values(last).filter(a=>!a.vm&&W[a.type]&&!openTask(a.pid)).sort((a,b)=>(["visit","demo","training","quote"].includes(b.type)?1:0)-(["visit","demo","training","quote"].includes(a.type)?1:0)).slice(0,2)
+   .forEach(a=>add("p"+a.pid,{act:"personpeek",id:a.pid,name:pn(a.pid),why:W[a.type]+" "+goalMD(localDay(a.date))+" · no follow-up set"}));
+  Object.values(last).filter(a=>a.vm&&localDay(a.date)<=ymd(new Date(Date.now()-3*86400000))&&!openTask(a.pid))
+   .forEach(a=>add("p"+a.pid,{act:"personpeek",id:a.pid,name:pn(a.pid),why:"Left a voicemail "+goalMD(localDay(a.date))+" · try again"}));
+  return out;}
+/* Hannah, 2026-11-24: book of business in AutoTQ units (deals they've added since starting) against where it should be
+   (scBobTarget: 1,800 units by month 8), with closed units on POs against scCloseTarget; the $750k-closed-in-the-first-year goal and closed POs ride along in the header. Under pace →
+   "Help me get to my goal" opens accounts to work: biggest open deals, people talked to lately with nothing set, never-contacted accounts. */
+const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_G=1.05,SC_BOB_FULL=243/7;
+/* Hannah, 2026-11-24: the quota is about 1,800 AutoTQ units ($750k) closed by a year from the start date, and about 60% of it closes
+   in the last 4 months. So the book of business (the primary measure) has to hold the whole 1,800 units by the end of month 8: it
+   starts slow and compounds (each week's adds 5% more than the week before), then holds at 1,800. Closing is the second line:
+   25% across months 1–8 on a steep curve (cubed), the other 75% over months 9–12 (SC_CLOSE_EARLY). */
+function scBobTarget(weeks){const g=SC_BOB_G,w=Math.min(weeks,SC_BOB_FULL),a=SC_QUOTA_UNITS*(g-1)/(g*(Math.pow(g,SC_BOB_FULL)-1));return Math.max(0,a*g*(Math.pow(g,w)-1)/(g-1));}
+function scCloseTarget(weeks){const w8=SC_BOB_FULL,w=Math.max(0,weeks);
+  return w<=w8?SC_CLOSE_EARLY*SC_QUOTA_UNITS*Math.pow(w/w8,3):SC_CLOSE_EARLY*SC_QUOTA_UNITS+(1-SC_CLOSE_EARLY)*SC_QUOTA_UNITS*Math.min(1,(w-w8)/(52.14-w8));}
+const SC_CLOSE_EARLY=.25; /* Hannah, 2026-11-24 ("closed expectation is too high"): only 25% by month 8, on a steep curve; 75% in the last 4 months */
+/* who closed a PO: the person on the matching Closed Won deal (same customer name, same kit count), else the order's own person /
+   territory. Hannah, 2026-11-24: John C.'s 55-kit National Safety (King Co) PO went to the West seat by the distributor's HQ state. */
+function scPoRep(o){const n=orderUnits(o),key=String(o.account||"").toLowerCase().replace(/\b(inc|llc|co|corp|company|the)\b\.?/g,"").replace(/[^a-z0-9 ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
+  if(n&&key){const w=(DB.opps||[]).find(x=>x&&x.stage==="Closed Won"&&(+x.units||0)===n&&(String(x.name||"")+" "+oppAcctLabel(x)).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").includes(key));
+   if(w&&oppGhRep(w))return oppGhRep(w);}
+  return orderRep(o);}
+function scQuota(u){const st=REP_START[u];if(!st)return null;const T=todayStr(),dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+  const days=Math.max(1,dd(st,T)),x=Math.min(1,days/365),end=ymd(new Date(new Date(st+"T12:00:00").getTime()+365*86400000));
+  /* book of business = AutoTQ units on every deal they've added since their start date (open or won; lost deals drop out);
+     it should follow the compounding target (scBobTarget) */
+  const target=f=>scBobTarget(f*365/7);
+  const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&localDay(o.createdAt)>=st&&localDay(o.createdAt)<=T).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+(+o.amount||0),0);
+  /* closed business = POs: every order with a dollar amount credited to them since the start date (received, invoiced or paid), not loaners, samples or duplicates */
+  const pos=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(+o.amount||0)>0&&!["loaner","supplier"].includes(o.status)&&scPoRep(o)===u&&String(o.poDate||"").slice(0,10)>=st&&String(o.poDate||"").slice(0,10)<=T).sort((a,b)=>String(a.poDate).localeCompare(String(b.poDate)));
+  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),closeT=f=>scCloseTarget(f*365/7);
+  return {st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null};}
+function scQuotaHTML(u){const q=scQuota(u);if(!q)return "";
+  const W=900,H=210,L=56,R=150,Tp=16,B=180,ymax=Math.max(q.yearEnd,q.units)*1.08,X=f=>L+(W-L-R)*f,Y=v=>B-(B-Tp)*Math.min(v,ymax)/ymax,fd=d=>Math.max(0,Math.min(1,q.dd(q.st,d)/365)),fu=n=>Math.round(n).toLocaleString();
+  let g="";for(let i=0;i<=73;i++){const f=i/73;g+=(i?" L":"M")+X(f).toFixed(1)+","+Y(q.target(f)).toFixed(1);}
+  let gc="";for(let i=0;i<=73;i++){const f=i/73;gc+=(i?" L":"M")+X(f).toFixed(1)+","+Y(q.closeT(f)).toFixed(1);}
+  let cc="M"+X(0)+","+Y(0),rc=0;q.pos.forEach(o=>{const f=fd(String(o.poDate).slice(0,10));cc+=" L"+X(f).toFixed(1)+","+Y(rc).toFixed(1);rc+=orderUnits(o);cc+=" L"+X(f).toFixed(1)+","+Y(rc).toFixed(1);});cc+=" L"+X(q.x).toFixed(1)+","+Y(rc).toFixed(1);
+  let c="M"+X(0)+","+Y(0),run=0;q.deals.forEach(o=>{const f=fd(localDay(o.createdAt));c+=" L"+X(f).toFixed(1)+","+Y(run).toFixed(1);run+=(+o.units||0);c+=" L"+X(f).toFixed(1)+","+Y(run).toFixed(1);});c+=" L"+X(q.x).toFixed(1)+","+Y(run).toFixed(1);
+  const band=q.should>0?GB[goalBand(q.pct)]||"r":"g",col={g:"var(--st-ok)",y:"var(--st-warn)",r:"var(--st-dang)"}[band]||"var(--st-dang)",xt=X(q.x),under=q.units<q.should;
+  const lbl=(x,y,t,cls,anchor)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||"start")+'" class="scqpt'+(cls?" "+cls:"")+'">'+esc(t)+'</text>';
+  const step=Math.max(250,Math.ceil(ymax/4/250)*250),yt=[0,1,2,3,4].map(i=>i*step).filter(v=>v<=ymax).map(v=>'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width=".6"/>'+lbl(L-8,Y(v)+4,fu(v),"",'end')).join("");
+  const near=Math.abs(Y(q.units)-Y(q.should))<14;
+  return '<div class="scqp"><div class="scqph"><span class="scl">Book of business · AutoTQ units on deals added since '+goalMD(q.st)+' · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+'</span>'+
+   '<span class="scqpn">Book of business <b style="color:'+col+'">'+fu(q.units)+' units</b> ('+fmtK(q.dollars)+') · BoB should be <b>'+fu(q.should)+'</b></span>'+
+   '<span class="scqpn">Closed on POs <b>'+fu(q.closedU)+' units</b> ('+fmtK(q.closed)+') · closed should be <b>'+fu(q.closeShould)+'</b></span>'+
+   (under?'<button class="btn sm scqpbtn" data-act="schelp" data-id="'+u+'">Help me get to my goal '+chev()+'</button>':'')+'</div>'+
+   '<svg class="scqpsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Book of business '+fu(q.units)+' units, BoB should be '+fu(q.should)+'; closed '+fu(q.closedU)+' units, closed should be '+fu(q.closeShould)+'">'+yt+
+   lbl(L,H-6,goalMD(q.st))+lbl(W-R,H-6,goalMD(q.end),"","end")+
+   '<path d="'+g+'" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="4 4"/>'+lbl(W-R+6,Y(q.yearEnd)+4,"Quota "+fu(q.yearEnd)+" units","b")+lbl(X(.78),Y(q.yearEnd)-8,"BoB should be","","middle")+
+   '<path d="'+gc+'" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.4" stroke-dasharray="1 4" stroke-linecap="round"/>'+lbl(X(.86)+8,Y(q.closeT(.86))+4,"Closed should be")+
+   '<path d="'+cc+'" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-opacity=".55"/>'+lbl(xt+9,Y(q.closedU)+(Math.abs(Y(q.closedU)-Y(q.units))<14?16:4),"Closed "+fu(q.closedU)+" units")+
+   '<line x1="'+xt+'" x2="'+xt+'" y1="'+Tp+'" y2="'+B+'" stroke="var(--line)"/>'+lbl(xt,H-6,"Today","",'middle')+
+   '<circle cx="'+xt+'" cy="'+Y(q.should)+'" r="4" fill="var(--muted)"/>'+(()=>{let a=Y(q.should)+(q.units>=q.should?15:-7),b=Y(q.closeShould)+4;if(Math.abs(a-b)<13){if(b>=a)b=a+13;else a=b+13;}
+     return lbl(xt-9,a,"BoB should be "+fu(q.should),"","end")+lbl(xt-9,b,"Closed should be "+fu(q.closeShould),"","end");})()+
+   '<circle cx="'+xt+'" cy="'+Y(q.closeShould)+'" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-opacity=".6" stroke-width="1.5"/>'+
+   '<path d="'+c+'" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linejoin="round"/><circle cx="'+xt+'" cy="'+Y(q.units)+'" r="5" fill="'+col+'"/>'+
+   '<text x="'+(xt+9)+'" y="'+(Y(q.units)+4)+'" class="scqpt b" style="fill:'+col+'">Book of business '+esc(fu(q.units))+' units</text>'+
+   '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+B+'" y2="'+B+'" stroke="var(--line)"/></svg></div>';}
+function scHelpSheet(u){if(!(scAccess()||u===USER))return;
+  const T=todayStr(),reg=userRegion(u),q=scQuota(u),ago=d=>{if(!d)return "never";const n=Math.round((new Date(T+"T12:00:00")-new Date(d+"T12:00:00"))/86400000);return n<=0?"today":n===1?"yesterday":n+" days ago";};
+  const row=(act,id,name,sub,tag)=>'<div class="tk" data-act="'+act+'" data-id="'+esc(id)+'" style="cursor:pointer"><span class="pill '+(tag[1]||"")+'">'+esc(tag[0])+'</span><div class="grow"><p class="t1" style="font-size:14px">'+esc(name)+'</p><p class="t2">'+esc(sub)+'</p></div>'+chev()+'</div>';
+  const deals=myOpps().filter(o=>o&&oppIsOpen(o)&&oppGhRep(o)===u).map(o=>({o:o,lt:oppLastTouch(o)})).sort((a,b)=>(+b.o.amount||0)-(+a.o.amount||0)).slice(0,8);
+  const touchedP={},touchedC={};(DB.activities||[]).forEach(a=>{if(!a)return;if(a.pid){touchedP[a.pid]=1;const p=person(a.pid);if(p&&p.cid)touchedC[p.cid]=1;}if(a.cid)touchedC[a.cid]=1;});
+  (DB.opps||[]).forEach(o=>{if(o&&o.accountId)touchedC[o.accountId]=1;});(DB.orders||[]).forEach(o=>{const c=o&&orderCompany(o);if(c)touchedC[c.id]=1;});
+  const recent=calActs(u,ymd(new Date(Date.now()-21*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!a.vm).sort((a,b)=>String(b.date).localeCompare(String(a.date))),seenP={},rec=[];
+  recent.forEach(a=>{if(seenP[a.pid])return;seenP[a.pid]=1;const open=(DB.tasks||[]).some(t=>t&&!t.done&&!t.removed&&t.pid===a.pid&&String(t.due||"")>=T);if(!open)rec.push(a);});
+  const ppl={};(DB.people||[]).forEach(p=>{if(p&&p.cid&&(p.email||p.phone))ppl[p.cid]=(ppl[p.cid]||0)+1;});
+  const fresh=(DB.companies||[]).filter(c=>c&&!c.deleted&&!touchedC[c.id]&&ppl[c.id]&&companyRegion(c)===reg).sort((a,b)=>(ppl[b.id]||0)-(ppl[a.id]||0)).slice(0,10);
+  const W2={visit:"Visited",demo:"Demo",training:"Trained",quote:"Quoted",call:"Talked",email:"Emailed"};
+  openSheet('<button class="btn sm" data-act="scopen" data-id="'+u+'" style="margin-bottom:8px">'+svg("chevL")+' The week</button>'+
+   '<h2>'+(u===USER?"Get to my goal":"Get "+esc(shortName(u))+" to goal")+'</h2>'+
+   (q?'<p class="t2" style="margin:0 0 14px">'+Math.round(q.units).toLocaleString()+' units in the book of business, '+Math.round(q.should).toLocaleString()+' by today. '+Math.round(Math.max(0,q.should-q.units)).toLocaleString()+' units to catch up.</p>':'')+
+   '<div class="sectlabel">Move your biggest deals</div><div class="list">'+(deals.length?deals.map(x=>row("editopp",x.o.id,x.o.name||oppAcctLabel(x.o),fmtK(+x.o.amount||0)+" · "+(OPP_SHORT[x.o.stage]||x.o.stage)+" · last touch "+ago(x.lt)+(x.o.nextAction?" · next: "+x.o.nextAction:" · no next step"),["Deal","warn"])).join(""):'<div class="empty">No open deals.</div>')+'</div>'+
+   '<div class="sectlabel" style="margin-top:16px">Talked to lately, nothing set yet</div><div class="list">'+(rec.length?rec.slice(0,8).map(a=>{const p=person(a.pid),c=p.cid&&company(p.cid);return row("personpeek",a.pid,p.name+(c?" · "+c.name:""),(W2[a.type]||"Logged")+" "+ago(localDay(a.date))+" · set a next step",["Follow up","info"]);}).join(""):'<div class="empty">Everyone you talked to has a next step.</div>')+'</div>'+
+   '<div class="sectlabel" style="margin-top:16px">Never contacted'+(reg?" · "+esc(reg):"")+'</div><div class="list">'+(fresh.length?fresh.map(c=>row("roster",c.id,c.name,[c.type,[c.city,c.state].filter(Boolean).join(", "),ppl[c.id]+" contact"+(ppl[c.id]===1?"":"s")+" on file"].filter(Boolean).join(" · "),["First call","ok"])).join(""):'<div class="empty">No untouched accounts in the territory.</div>')+'</div>');}
+function scSuggestHTML(u){const l=scSuggest(u);if(!l.length)return "";
+  return '<div class="scsug"><span class="scl">Follow up next</span><div class="scsugl">'+l.map(x=>'<button class="scsugi" data-act="'+x.act+'" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><small>'+esc(x.why)+'</small></button>').join("")+'</div></div>';}
+function sc4HTML(s){const f=s.four,u=s.u,band=p=>p==null||s.live===false?"":GB[goalBand(p)],w=p=>Math.min(100,p||0);
+  const big=(cls,lbl,val,tgt,p,sub,title)=>'<button class="sct sc4b '+cls+(band(p)?" s"+band(p):"")+'" data-act="pipef" data-k="rep" data-v="'+u+'" title="'+esc(title)+'">'+
+   '<span class="scl">'+lbl+'</span><b class="scv">'+val+'<small> / '+tgt+'</small></b><div class="gtrk '+band(p)+'"><i style="width:'+w(p)+'%"></i></div><small class="scs">'+esc(sub)+'</small></button>';
+  const wk=s.mon===goalMonday()?"this week":"that week";
+  const act='<div class="sct sc4a'+(band(f.actPct)?" s"+band(f.actPct):"")+'"><span class="scl">Activity <b class="sc4ap">'+(f.actPct==null?"—":f.actPct+"%")+'</b></span>'+
+   f.act.map(x=>'<div class="sc4r"'+(x.act?' data-act="'+x.act+'" data-id="'+u+'" style="cursor:pointer"':'')+' title="'+esc(x.title||"")+'"><span>'+esc(x.label.replace(" this week",""))+'</span><b>'+esc(String(x.v))+(x.tgt?'<small> '+esc(x.tgt)+'</small>':'')+'</b>'+
+    '<div class="gtrk '+band(x.pct)+'"><i style="width:'+w(x.pct)+'%"></i></div></div>').join("")+'</div>';
+  return '<div class="sc4">'+
+   big("sc4p","AutoTQ units added to pipeline "+wk,String(f.units),String(SC_GOAL.units),f.uPct,f.deals+" deal"+(f.deals===1?"":"s")+" added "+wk,"Units on deals added "+wk+" where this person is the Golden Hour sales person. Goal: 50 a week. Tap for the Pipeline.")+
+   scPipeHTML(u,s.mon)+act+scQuotaHTML(u)+'</div>';}
 function scHomeHTML(){
   const me=!scAccess();if(me&&!scSelf(USER))return "";
   const mon=logState.scWeek||goalMonday();
   return '<section class="schome"><div class="lvhead" style="margin:0 0 10px;flex-wrap:wrap;gap:8px"><div class="sectlabel" style="margin:0">'+(me?"My scorecard":"Rep scorecard")+'</div>'+scWeekNavHTML(mon)+
-   '<span class="scupd">'+esc(rmUpdLine())+'</span></div>'+(me?'':fuTeamHTML())+'<div class="scrows">'+(me?[USER]:scReps(mon)).map(u=>{const s=scState(u,mon),t=teamById(u);
-    return '<div class="scrow pp"><div class="scwhocol"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
+   '<span class="scupd">'+esc(rmUpdLine())+'</span></div>'+'<div class="scrows">'+(me?[USER]:scReps(mon).filter(u=>!vacant(u))).map(u=>{const s=scState(u,mon),t=teamById(u);
+    return '<div class="scrow pp'+(s.four&&!s.inbox&&!s.dial?' p4':'')+'"><div class="scwhocol"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
      '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+(s.dial?'':esc(userRegion(u)||"")+' · ')+esc(s.mix)+'</small><small class="sclogd">'+(s.line?esc(s.line):s.inbox?(s.mail?'Inbox · '+s.mail.recv+' in · '+s.mail.sent+' out '+(mon===goalMonday()?'this week':'that week'):'Inbox loading…'):s.logged+' logged '+(mon===goalMonday()?'this week · '+s.loggedT+' today':'that week'))+'</small>'+(s.status?'<span class="gst '+GB[s.status]+'">'+GOAL_STATUS[s.status]+'</span>':'')+'</span>'+
-     '<span class="scgo">'+(me?"My week":"The week")+' '+chev()+'</span></button>'+scBigBtn(u)+'</div><div class="sctiles'+(s.inbox||s.dial?(s.tiles.length===7?' fu7':''):' fu7')+'">'+s.tiles.map(x=>scTileHTML(x,s.live)).join("")+(s.inbox||s.dial?'':fuTileHTML(u,s.today))+'</div>'+scPipeHTML(u,mon)+'</div>';}).join("")+
+     '<span class="scgo">'+(me?"My week":"The week")+' '+chev()+'</span></button>'+scBigBtn(u)+'</div>'+(s.four&&!s.inbox&&!s.dial?sc4HTML(s):'<div class="sctiles'+(s.inbox||s.dial?(s.tiles.length===7?' fu7':''):' fu7')+'">'+s.tiles.map(x=>scTileHTML(x,s.live)).join("")+(s.inbox||s.dial?'':fuTileHTML(u,s.today))+'</div>'+scPipeHTML(u,mon))+'</div>';}).join("")+
    (me?[]:RA_REPS.filter(u=>!SC_REPS.includes(u))).map(u=>{const t=teamById(u);
     return '<div class="raentry">'+faceHTML(u,"lg")+'<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(t.role)+' · every email and everything in the CRM</small></span>'+raBigBtn(u)+'</div>';}).join("")+'</div>'+
    '<p class="glegend2"><span style="--c:var(--st-ok)">Green: 85%+ of the pace</span><span style="--c:var(--st-warn)">Yellow: 50–84%</span><span style="--c:var(--st-dang)">Red: under 50%</span><span style="--c:var(--faint)">Grey: nothing logged yet today</span><span>Judged on the days that are over · tap a name for the week · View analysis for every email and CRM entry</span></p></section>';
@@ -16684,6 +16808,7 @@ document.addEventListener("click",e=>{
     if(it){if(!it.vmAt){it.vmAt=new Date().toISOString();listLog(l,it,"voicemail","Left voicemail");}else it.vmAt=null;save();render();}return;}
   if(a==="listspoke"){const l=(DB.lists||[]).find(x=>x.id===t.dataset.id);const it=l&&l.items[+t.dataset.i];
     if(it){if(!it.spokeAt){it.spokeAt=new Date().toISOString();it.done=true;it.calledAt=it.calledAt||it.spokeAt;listLog(l,it,"call",it.note?("Spoke — "+it.note):"Spoke with them");}else{it.spokeAt=null;}save();render();}return;}
+  if(a==="schelp"){scHelpSheet(t.dataset.id);return;}
   if(a==="personpeek"){openSheet(personSheetHTML(t.dataset.id));return;}
   if(a==="personfull"){pushNav();closeSheet();curPerson=t.dataset.id;view="person";render();window.scrollTo(0,0);return;}
   if(a==="listpush"){const l=(DB.lists||[]).find(x=>x.id===t.dataset.id);
