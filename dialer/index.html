@@ -3740,6 +3740,77 @@ function scHelpSheet(u){if(!(scAccess()||u===USER))return;
    '<div class="sectlabel" style="margin-top:16px">Never contacted'+(reg?" · "+esc(reg):"")+'</div><div class="list">'+(fresh.length?fresh.map(c=>row("roster",c.id,c.name,[c.type,[c.city,c.state].filter(Boolean).join(", "),ppl[c.id]+" contact"+(ppl[c.id]===1?"":"s")+" on file"].filter(Boolean).join(" · "),["First call","ok"])).join(""):'<div class="empty">No untouched accounts in the territory.</div>')+'</div>');}
 function scSuggestHTML(u){const l=scSuggest(u);if(!l.length)return "";
   return '<div class="scsug"><span class="scl">Follow up next</span><div class="scsugl">'+l.map(x=>'<button class="scsugi" data-act="'+x.act+'" data-id="'+esc(x.id)+'"><b>'+esc(x.name)+'</b><small>'+esc(x.why)+'</small></button>').join("")+'</div></div>';}
+/* ===== Dec 18 to-dos (Hannah, 2026-12-08 sales meeting): each rep writes the to-dos they'll finish by the December 18 team call,
+   locks them in by noon ET on December 8, then ticks them off. Reps see their own card on Home; Max, Hannah and Jamie see every rep's.
+   Stored in DB.goals as id "todo1218:<user>" (goals already syncs), so no new collection or migration. */
+const TD18_REPS=["johnm","john","kellan"],TD18_DUE="2026-12-18",TD18_LOCK_BY="2026-12-08T17:00:00Z",TD18_HIDE_AFTER="2026-12-19";
+function td18On(){return todayStr()<=TD18_HIDE_AFTER;}
+function td18Rec(u,make){DB.goals=DB.goals||[];const id="todo1218:"+u;let r=DB.goals.find(x=>x&&x.id===id);
+  if(!r&&make){r={id:id,user:u,items:[],lockedAt:null};DB.goals.push(r);}return r;}
+function td18Items(r){return (r&&Array.isArray(r.items)?r.items:[]).filter(x=>x&&!x.removed);}
+function td18Late(){return Date.now()>new Date(TD18_LOCK_BY).getTime();}
+function td18Time(iso){const d=new Date(iso);return isNaN(d)?"":d.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
+function td18CSS(){if(document.getElementById("td18css"))return;const s=document.createElement("style");s.id="td18css";
+  s.textContent='.td18{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-1);padding:16px 18px;margin:0 0 22px}'+
+  '.td18 h3{margin:0;font-size:17px;font-weight:700;color:var(--ink)}.td18 .td18sub{color:var(--muted);font-size:13px;margin:2px 0 12px}'+
+  '.td18hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}'+
+  '.td18st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--line-2);color:var(--ink-2);white-space:nowrap}'+
+  '.td18st.ok{background:#E3F1DD;color:#2F5D16}.td18st.warn{background:var(--coral-t);color:var(--coral-tt)}'+
+  '.td18row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-2)}.td18row:last-child{border-bottom:0}'+
+  '.td18cb{width:22px;height:22px;flex:none;border:2px solid var(--line-3);border-radius:5px;background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}'+
+  '.td18cb.on{background:var(--coral-btn);border-color:var(--coral-btn)}.td18cb.on::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}'+
+  '.td18cb[disabled]{cursor:default}'+
+  '.td18in{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}'+
+  '.td18tx{flex:1;min-width:0;font-size:14px;color:var(--ink)}.td18tx.done{text-decoration:line-through;color:var(--muted)}'+
+  '.td18x{border:0;background:none;color:var(--faint);font-size:18px;cursor:pointer;padding:0 4px}'+
+  '.td18ft{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}'+
+  '.td18grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}'+
+  '.td18col{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px}.td18col .td18who{display:flex;align-items:center;gap:8px;margin-bottom:6px}'+
+  '.td18who b{font-size:14px}.td18empty{color:var(--faint);font-size:13px;padding:6px 0}';
+  document.head.appendChild(s);}
+function td18Status(r){const n=td18Items(r).length,d=td18Items(r).filter(x=>x.done).length;
+  if(r&&r.lockedAt)return '<span class="td18st ok">Locked in '+esc(td18Time(r.lockedAt))+(n?' · '+d+' of '+n+' done':'')+'</span>';
+  return '<span class="td18st warn">'+(td18Late()?'Not locked in · noon has passed':'Lock in by noon today')+'</span>';}
+function td18CbHTML(u,it,can){return '<button class="td18cb'+(it.done?' on':'')+'" data-act="td18done" data-u="'+u+'" data-id="'+it.id+'" aria-label="'+(it.done?'Mark not done':'Mark done')+'"'+(can?'':' disabled')+'></button>';}
+function td18MineHTML(){const u=USER,r=td18Rec(u,false),locked=!!(r&&r.lockedAt);let items=td18Items(r);
+  let h='<section class="td18"><div class="td18hd"><div><h3>My to-dos by December 18</h3><div class="td18sub">What you’ll get done before our team call on Friday, December 18.</div></div>'+td18Status(r)+'</div>';
+  if(locked){h+=items.map(it=>'<div class="td18row">'+td18CbHTML(u,it,true)+'<span class="td18tx'+(it.done?' done':'')+'">'+esc(it.text)+'</span></div>').join("")||'<div class="td18empty">No to-dos.</div>';}
+  else{const rows=items.slice();while(rows.length<3)rows.push({id:"new"+rows.length,text:"",done:false,blank:true});
+    h+=rows.map(it=>'<div class="td18row">'+(it.blank?'<span class="td18cb" style="opacity:.4;cursor:default"></span>':td18CbHTML(u,it,true))+
+      '<input class="td18in" data-td18="'+it.id+'" value="'+esc(it.text)+'" placeholder="Write a to-do…" maxlength="200">'+
+      (it.blank?'':'<button class="td18x" data-act="td18del" data-id="'+it.id+'" aria-label="Remove">×</button>')+'</div>').join("");
+    h+='<div class="td18ft"><button class="btn sm" data-act="td18add">+ Add a line</button><button class="btn coral" data-act="td18lock">Lock it in</button></div>';}
+  return h+'</section>';}
+function td18TeamHTML(){let h='<section class="td18"><div class="td18hd"><div><h3>Rep to-dos by December 18</h3><div class="td18sub">Each rep locks theirs in by noon today. Due at the team call on Friday, December 18.</div></div></div><div class="td18grid">';
+  h+=TD18_REPS.filter(u=>!vacant(u)).map(u=>{const r=td18Rec(u,false),items=td18Items(r),t=teamById(u);
+    return '<div class="td18col"><div class="td18who">'+faceHTML(u)+'<b>'+esc(t.name)+'</b></div>'+td18Status(r)+
+      '<div style="margin-top:6px">'+(items.length?items.map(it=>'<div class="td18row">'+td18CbHTML(u,it,false)+'<span class="td18tx'+(it.done?' done':'')+'">'+esc(it.text)+'</span></div>').join(""):'<div class="td18empty">Nothing written yet.</div>')+'</div>'+
+      (r&&r.lockedAt?'<div class="td18ft"><button class="btn sm" data-act="td18unlock" data-u="'+u+'">Unlock so they can edit</button></div>':'')+'</div>';}).join("");
+  return h+'</div></section>';}
+function td18HomeHTML(){if(!td18On())return "";td18CSS();
+  if(TD18_REPS.includes(USER))return td18MineHTML();
+  if(scAccess())return td18TeamHTML();
+  return "";}
+/* typing: saved when a field loses focus (change), no re-render so the cursor stays put */
+function td18Typed(el){const r=td18Rec(USER,true);if(r.lockedAt)return;const v=el.value.trim(),k=el.dataset.td18;
+  let it=r.items.find(x=>x&&x.id===k);
+  if(!it){if(!v)return;it={id:uid(),text:v,done:false,at:new Date().toISOString()};r.items.push(it);el.dataset.td18=it.id;}
+  else it.text=v;
+  r.updatedAt=new Date().toISOString();save();}
+document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.td18)td18Typed(el);});
+function td18Act(a,t){
+  if(a==="td18done"){const u=t.dataset.u;if(u!==USER)return;const r=td18Rec(u,false);const it=r&&r.items.find(x=>x&&x.id===t.dataset.id);if(!it)return;
+    it.done=!it.done;it.doneAt=it.done?new Date().toISOString():null;r.updatedAt=new Date().toISOString();save();render();return;}
+  /* any field still focused gets saved before the card redraws */
+  const fe=document.activeElement;if(fe&&fe.dataset&&fe.dataset.td18)td18Typed(fe);
+  if(a==="td18add"){const r=td18Rec(USER,true);if(r.lockedAt)return;r.items.push({id:uid(),text:"",done:false,at:new Date().toISOString()});save();render();
+    setTimeout(()=>{const ins=document.querySelectorAll(".td18in");if(ins.length)ins[ins.length-1].focus();},30);return;}
+  if(a==="td18del"){const r=td18Rec(USER,false);if(!r||r.lockedAt)return;const it=r.items.find(x=>x&&x.id===t.dataset.id);if(it){it.removed=true;r.updatedAt=new Date().toISOString();save();render();}return;}
+  if(a==="td18lock"){const r=td18Rec(USER,true);r.items=r.items.filter(x=>x&&!x.removed&&String(x.text||"").trim());
+    if(!r.items.length){toast("Write at least one to-do first");return;}
+    r.lockedAt=new Date().toISOString();r.lockedBy=USER;r.updatedAt=r.lockedAt;save();render();toast("Locked in. Due December 18.");return;}
+  if(a==="td18unlock"){if(!scAccess())return;const r=td18Rec(t.dataset.u,false);if(!r)return;r.lockedAt=null;r.unlockedBy=USER;r.updatedAt=new Date().toISOString();save();render();toast(shortName(t.dataset.u)+" can edit again");return;}
+}
 function scHomeHTML(){
   const me=!scAccess();if(me&&!scSelf(USER))return "";
   const mon=logState.scWeek||goalMonday();
@@ -4673,7 +4744,7 @@ function viewToday(){
   const toCat=leads.filter(l=>leadCat(l)==="new"),handedWk=leads.filter(l=>l.handedAt&&String(l.handedAt).slice(0,10)>=W),forMe=leads.filter(l=>leadRep(l)===USER&&!(l.touches||[]).some(t=>t.by===USER));
   const confs=confLeadLists(),toCall=confs.reduce((s,c)=>s+c.tocall,0);
   const wonMonth=myOpps().filter(o=>o.stage==="Closed Won"&&String(o.closeDate||o.createdAt||"").slice(0,7)===T.slice(0,7));
-  let h='';
+  let h=td18HomeHTML();
   /* with goals on, a rep's Home leads with their own KPI goals in place of the pipeline tiles; everyone else keeps the team board */
   const repGoals=goalsOn()&&P==="sales"&&goalHas(USER);
   if(repGoals)h+=goalRepHomeHTML();
@@ -16262,6 +16333,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t)return;
   const a=t.dataset.act,id=t.dataset.id;
   if(a.indexOf("dial")===0&&dialAct(a,t))return;
+  if(a.indexOf("td18")===0){td18Act(a,t);return;}
   if(a==="tqbot"){botToggle();return;}
   if(a==="smsopen"){smsOpen(t.dataset.num);return;}
   if(a==="smsgo"){smsGo();return;}
