@@ -72,6 +72,7 @@ svg.mark{fill:currentColor;flex:none}
 .btn svg.i{width:16px;height:16px;stroke-width:2}
 .btn.sm{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:8px;gap:5px}
 .btn.sm svg.i{width:15px;height:15px}
+.lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.lacts:empty{display:none}.lstat{margin-top:6px}.lstat .pill{margin-right:4px}
 .btn.coral{background:var(--coral-btn);border-color:var(--coral-btn);color:#fff;font-weight:600;
   box-shadow:0 1px 2px rgba(140,50,18,.28),inset 0 1px 0 rgba(255,255,255,.14)}
 .btn.coral:hover{background:var(--coral-btn-h);border-color:var(--coral-btn-h)}
@@ -249,6 +250,32 @@ input[type=date].f,input[type=date]{min-height:40px}
 .tile:hover{border-color:var(--line-3);color:var(--ink)}
 .tile.on{background:var(--coral-t);color:var(--coral-tt);border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
 .tile.on svg{color:var(--coral)}
+.todoh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:0}
+.todoh .cnt,.todogh .cnt{font-size:12px;font-weight:600;color:var(--muted);background:var(--sunken);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.todobox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);overflow:hidden;margin-bottom:22px}
+.todoadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:var(--sunken);border-bottom:1px solid var(--line)}
+.todoadd .qa-input{background:var(--surface);border-color:var(--line)}
+.todoadd .qa-input:focus{border-color:var(--coral);outline:none;box-shadow:0 0 0 3px rgba(216,90,48,.14)}
+.todogh{display:flex;align-items:center;gap:8px;padding:14px 16px 6px;font-size:12.5px;font-weight:650;color:var(--muted);list-style:none;cursor:default}
+.todogh.late{color:var(--dang-t)}
+.todogh.late .cnt{background:var(--dang-b);color:var(--dang-t)}
+.todobox .tk{margin:0;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line-2);padding:10px 12px 10px 16px}
+.todobox .todogh+.tk{border-top:0}
+.todobox .tk .t2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:3px;white-space:normal}
+.tdtitle{display:block;width:100%;text-align:left;border:0;background:none;padding:0;font:inherit;font-size:14.5px;font-weight:550;color:var(--ink);line-height:1.35;cursor:pointer;border-radius:4px}
+.tdtitle:hover{color:var(--coral-text)}
+.tdtitle:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.tk.done .tdtitle{text-decoration:line-through;text-decoration-color:var(--faint);color:var(--muted)}
+.tddue{font-variant-numeric:tabular-nums;color:var(--muted)}
+.tddue.late{color:var(--dang-t);font-weight:600}
+.todolater>summary{cursor:pointer;border-top:1px solid var(--line-2)}
+.todolater>summary::-webkit-details-marker{display:none}
+.todolater>summary svg.i.chev{transition:transform .15s var(--ease)}
+.todolater[open]>summary svg.i.chev{transform:rotate(90deg)}
+.todolater>summary+.tk{border-top:0}
+.todogh.donegh{border-top:1px solid var(--line-2)}
+.todoempty{margin:0;padding:18px 16px;color:var(--muted);font-size:14px}
+@media(max-width:640px){.todoadd .qa-input{min-width:100%}.todoadd .qa-date{flex:1}}
 .planbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-1);
   transition:border-color .15s,box-shadow .15s}
 .planbar:focus-within{border-color:rgba(216,90,48,.55);box-shadow:var(--ring)}
@@ -1496,6 +1523,40 @@ button.tqatt{cursor:pointer}button.tqatt:hover{border-color:var(--line-3)}
 .tqacts .btn:disabled{opacity:.45;cursor:not-allowed}
 .tqquiet{grid-column:1/-1;justify-self:center;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:500;padding:8px 12px;cursor:pointer;border-radius:8px}
 .tqquiet:hover{color:var(--ink);background:var(--sunken)}
+.llists td.lprogc{min-width:150px}.lprog{font-size:13px;color:var(--muted)}.lprog b{color:var(--ink);font-weight:650}
+.lbar{margin:5px 0 3px;max-width:180px}
+/* TQbot full page (2026-12-08): the same #tqbot element, placed over the work area (botPagePlace) */
+body.tqbpg .work>.content{display:none}
+.tqb.pg{flex-direction:row;width:auto;right:0;z-index:7;border-left:0;box-shadow:none;background:var(--bg)}
+.tqpside{width:280px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--surface-2);min-height:0}
+.tqpside .tqpsh{display:flex;gap:8px;align-items:center;padding:14px 12px 8px}
+.tqpside .tqpsh .btn{flex:1;justify-content:center}
+.tqpside .tqhq{padding:4px 12px 8px}
+.tqpl{flex:1;overflow:auto;padding:0 8px 16px;overscroll-behavior:contain}
+.tqpg{font-size:11.5px;font-weight:650;color:var(--muted);text-transform:none;padding:14px 10px 4px}
+.tqpl .tqhr{gap:0}.tqpl .tqho{padding:8px 6px 8px 10px}.tqpl .tqho b{font-size:13.5px;font-weight:550}
+.tqpl .tqhr .ibtn{width:30px;height:30px;opacity:0;flex:none}.tqpl .tqhr:hover .ibtn,.tqpl .tqhr.on .ibtn,.tqpl .tqhr .ibtn:focus-visible{opacity:1}
+@media (hover:none){.tqpl .tqhr .ibtn{opacity:.75}}
+.tqpl .tqhr .ibtn .i{width:16px;height:16px}
+.tqpren{flex:1;margin:4px 0;min-height:34px;font-size:13.5px}
+.tqpmain{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--surface)}
+.tqb.pg .tqbh{padding:10px 14px}
+.tqb.pg .tqbh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tqb.pg .tqbs{padding:24px max(18px,calc((100% - 760px)/2)) 12px}
+.tqb.pg .tqbf{padding:12px max(14px,calc((100% - 760px)/2)) 16px}
+.tqb.pg .tqbplist{display:none}
+.tqb .tqbfull{display:inline-flex}
+@media (max-width:900px){.tqpside{width:240px}}
+@media (max-width:640px){
+  .tqb.pg{z-index:7;width:auto}
+  .tqb.pg .tqbh .grow>span{display:none}
+  .tqb.pg .tqbplist{display:inline-flex}
+  .tqpside{position:absolute;top:0;bottom:0;left:0;width:86%;max-width:320px;z-index:9;transform:translateX(-102%);visibility:hidden;
+    transition:transform .28s cubic-bezier(.16,1,.3,1),visibility 0s linear .28s;box-shadow:14px 0 34px -20px rgba(26,25,22,.45)}
+  .tqb.pg.lon .tqpside{transform:none;visibility:visible;transition-delay:0s}
+  .tqb.pg.lon .tqpmain::after{content:"";position:absolute;inset:0;background:rgba(26,25,22,.18);z-index:8}
+  .tqb .tqbfull{display:none}
+}
 .tqbv{position:absolute;inset:0;z-index:6;background:var(--surface);display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;
   transition:transform .32s cubic-bezier(.16,1,.3,1),visibility 0s linear .32s;box-shadow:-18px 0 30px -24px rgba(26,25,22,.45)}
 .tqbv.on{transform:none;visibility:visible;transition-delay:0s}
@@ -1503,6 +1564,11 @@ button.tqatt{cursor:pointer}button.tqatt:hover{border-color:var(--line-3)}
 .tqvback{display:inline-flex;align-items:center;gap:3px;min-height:40px;padding:0 10px 0 6px;border:0;background:none;border-radius:var(--r);font:inherit;font-size:15px;font-weight:600;color:var(--coral-text);cursor:pointer}
 .tqvback:hover{background:var(--coral-t)}.tqvback .i{width:18px;height:18px}
 .tqvs{flex:1;overflow:auto;overscroll-behavior:contain}
+.tqhq{padding:12px 12px 4px}.tqhq .f{margin:0}.tqhl{padding:4px 6px 12px}
+.tqhr{display:flex;align-items:center;gap:4px;border-radius:var(--r)}.tqhr:hover{background:var(--surface-2)}.tqhr.on{background:var(--coral-t)}
+.tqho{flex:1;min-width:0;text-align:left;border:0;background:none;font:inherit;padding:10px;cursor:pointer;color:inherit}
+.tqho b{display:block;font-size:14px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tqho span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .tqvf{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--surface-2);flex:none}.tqvf .btn{flex:1;min-height:46px;font-size:15px;justify-content:center}
 .tqflip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--surface-2);border-bottom:1px solid var(--line-2);font-size:13.5px;color:var(--ink-2)}
 .tqflip b{color:var(--ink)}.tqar{display:flex;gap:4px}.tqar .ibtn{width:40px;height:40px;border:1px solid var(--line);background:var(--surface)}
@@ -1837,7 +1903,9 @@ function vacant(id){const t=TEAM.find(x=>x.id===id);return !!(t&&t.vacant);}
 function teamById(id){if(id==="house")return {id:"house",name:"House",role:"Before the reps joined",c:"#A9A59C"};return TEAM.find(t=>t.id===id)||{name:"—",c:"#888"};}
 function emailOf(p){const c=company(p.cid);return p.name.toLowerCase().replace(/\s+/g,".")+"@"+((c&&c.website)||"company.com");}
 
-const SVG={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+const SVG={chat:'<path d="M4.5 6.5a2.5 2.5 0 0 1 2.5-2.5h10a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-6l-4.5 3.5V16a2.5 2.5 0 0 1-2-2.45z"/>',
+  expand:'<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
  spk:'<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',sheet:'<rect x="3" y="4" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16" fill="none" stroke="currentColor" stroke-width="2"/>',sun:'<circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h13V10"/>',
  filter:'<path d="M4 5h16l-6.2 7.6v5.6l-3.6 1.8v-7.4z"/>',
@@ -2049,7 +2117,7 @@ function sideBadge(v){
 function sideGroups(NU){
   if(inFuture())return [["Sell",[["opps","chart","Pipeline"]]],["Plan",[["board","note","Whiteboard"]]]]; /* Future CRM: Pipeline + the Whiteboard (Max, 2026-11-06) */
   const groups=NU==="laresa"
-   ?[["Billing",[["today","home","Home"],["invoicing","file","Invoicing"],["opps","chart","Pipeline"]]],
+   ?[["Billing",[["today","home","Home"],["tqbot","chat","TQbot"],["invoicing","file","Invoicing"],["opps","chart","Pipeline"]]],
      ["Records",[["accounts","ware","Accounts"],["contacts","users","Contacts"]]]]
    :railGroups(NU); /* per-profile rail (2026-10-16): sales / outreach / admin — see railGroups() */
   const nuInv=(NU==="max"||NU==="jamie"||NU==="laresa"); /* Kellan's rail is outreach only (2026-10-16) */
@@ -2242,6 +2310,7 @@ function palKey(e){
 function sideToggle(){
   if(sideForced()){toast("The sidebar stays folded on a screen this narrow");return;}
   SIDE.mini=!SIDE.mini;sidePopSet(null);sideSave();sideApplyMini();
+  [60,180,320].forEach(ms=>setTimeout(()=>{try{botPagePlace();}catch(e){}},ms)); /* the TQbot page follows the sidebar's width */
 }
 /* one place that moves to a tab (the nav handler, the palette and the sidebar's sub-pages use it) */
 function goView(to){
@@ -2264,6 +2333,7 @@ function render(){
   if(view==="grainger")gpoSeed();
   if(view==="team"&&!teamPageFor(USER))view="today";
   if(view==="dialer"&&!dialAccess())view="today";
+  if(view==="tqbot"&&!botAccess())view="today";
   const scMine=(view==="repweek"||view==="repan")&&scSelf(curRep); /* a rep's own week + analysis (Hannah, 2026-11-11) */
   if(ownOnly()&&TEAM_VIEWS.includes(view)&&!scMine)view="today";
   if((view==="repweek"||view==="repan")&&!scAccess()&&!scMine)view="today";
@@ -2278,13 +2348,14 @@ function render(){
   if(FUT&&!logState.wbHealed)setTimeout(wbHeal,0);
   const pn=curPerson&&person(curPerson)?person(curPerson):null, cc=curCompany&&company(curCompany)?company(curCompany):null;
   const rep=REPORTS.find(r=>r.id===curReport);
-  const titles={repweek:scSelf(curRep)?"My week":(curRep?teamById(curRep).name:"Rep")+" — the week",repan:scSelf(curRep)?"My analysis":(curRep?teamById(curRep).name:"Rep")+" — analysis",today:"Home",accounts:"Accounts",contacts:"Contacts",opps:"Pipeline",fcast:"Pipeline",dash:"Insight",reports:"Insight",report:rep?rep.name:"Report",insights:"Insight",insight:"Insight",map:"Field Map",conf:"Conferences",confleads:(curConf||"Conference leads"),camp:"Campaigns",campaigns:(curCampaign&&campaignById(curCampaign)?campaignById(curCampaign).name:"Campaigns"),leads:"Leads",export:(curList?"Call list":"Call lists"),person:pn?pn.name:"Contact",roster:cc?cc.name:"Account",search:"Search",invoicing:"Invoicing",grainger:(curGpo&&gpoById(curGpo)?"Grainger PO "+(gpoById(curGpo).po||"(new)"):"Grainger orders"),shipping:"Shipping",quotes:"Quotes",board:"Whiteboard",activity:"Activity",teamcal:"Team calendar",dialer:"Dialer",team:(ownOnly()?(goalsOn()?"My goals":"My KPIs"):"Team"),teammate:(curRep&&teamById(curRep).id?teamById(curRep).name:"Teammate")};
+  const titles={repweek:scSelf(curRep)?"My week":(curRep?teamById(curRep).name:"Rep")+" — the week",repan:scSelf(curRep)?"My analysis":(curRep?teamById(curRep).name:"Rep")+" — analysis",today:"Home",accounts:"Accounts",contacts:"Contacts",opps:"Pipeline",fcast:"Pipeline",dash:"Insight",reports:"Insight",report:rep?rep.name:"Report",insights:"Insight",insight:"Insight",map:"Field Map",conf:"Conferences",confleads:(curConf||"Conference leads"),camp:"Campaigns",campaigns:(curCampaign&&campaignById(curCampaign)?campaignById(curCampaign).name:"Campaigns"),leads:"Leads",export:(curList?"Call list":"Lists"),person:pn?pn.name:"Contact",roster:cc?cc.name:"Account",search:"Search",invoicing:"Invoicing",grainger:(curGpo&&gpoById(curGpo)?"Grainger PO "+(gpoById(curGpo).po||"(new)"):"Grainger orders"),shipping:"Shipping",quotes:"Quotes",board:"Whiteboard",activity:"Activity",teamcal:"Team calendar",dialer:"Dialer",tqbot:"TQbot",team:(ownOnly()?(goalsOn()?"My goals":"My KPIs"):"Team"),teammate:(curRep&&teamById(curRep).id?teamById(curRep).name:"Teammate")};
   const subs={
     today:greeting()+(admin()?" · admin":""),
     teamcal:(function(){const s=repcalStats();return s?s.trips+" trips · "+s.meets+" meetings on their Outlooks through "+s.to:"Their travel, meetings and trip outreach";})(),
     activity:(function(){const q=actQueue();return q.todo.length+" to follow up · "+q.old.length+" old, never followed up · "+q.sched.length+" scheduled";})(),
     team:goalsOn()?(ownOnly()?"Plan your week and log as you go — green 85%+, yellow 50–84%, red under 50%":"This week’s goals for every rep — tap a name for their card"):(ownOnly()?"Your numbers only — tap a line for the deals, quotes and touches behind it":"KPIs by sales person — tap a tile for the deals, quotes and touches behind it"),
     dialer:"Call, write it up, next — calls go out from your computer",
+    tqbot:"Ask anything. Every chat is saved, on any device you sign in on.",
     teammate:(curRep?"Everything they've logged, and their time in the CRM":""),
     repweek:"Emails and CRM work, day by day — tap any line",
     repan:"Every outside email and everything in the CRM — tap any line",
@@ -2304,7 +2375,7 @@ function render(){
     camp:((DB.campaigns||[]).length?((DB.campaigns||[]).filter(c=>c.status==="active").length+" active · "+(DB.campaigns||[]).length+" total"):"Email sequences, sent from your own inbox"),
     leads:((DB.leads||[]).length?(DB.leads||[]).length+" working leads · "+(DB.leads||[]).filter(l=>l.touches&&l.touches.length).length+" touched":"Push the good ones here from the conference lists"),
     confleads:"Conference call list — tap a lead to log the call",
-    export:(function(){const ls=(DB.lists||[]).filter(l=>!l.removed&&!l.dialTab);if(curList){const l=ls.find(x=>x.id===curList);return l?esc(l.name):"";}return ls.length?ls.length+" saved list"+(ls.length>1?"s":""):"";})(),
+    export:(function(){if(curList){const l=(DB.lists||[]).find(x=>x.id===curList&&!x.removed);return l?esc(l.name):"";}return "Every email and call list, newest first";})(),
     person:pn?[pn.role,pn.branch].filter(Boolean).join(" · "):"",
     roster:cc?(typeLabel(cc.type)+(cc.territory?" · "+cc.territory:"")):"",
     search:(searchQ?('Results for “'+esc(searchQ)+'”'):""),
@@ -2346,6 +2417,7 @@ function render(){
   else if(view==="quotes")body=viewQuotes();
   else if(view==="board")body=viewBoard();
   else if(view==="dialer")body=dialAccess()?viewDialer():viewToday();
+  else if(view==="tqbot")body='<div class="tqbph"></div>';
   else body=viewToday();
   const NU=(admin()&&VIEWAS)?VIEWAS:USER; /* rail preview: admin sees another seat's left nav */
   if(view==="person"&&pn)recentPush("p",pn.id);if(view==="roster"&&cc)recentPush("c",cc.id);
@@ -2355,7 +2427,7 @@ function render(){
    '<div class="work"><header class="tbar">'+hubMenuHTML()+(canGoBack()?'<button class="btn ghost backbtn" data-act="goback" title="Back to the previous page" aria-label="Back">'+svg("back")+'<span class="t">Back</span></button>':'')+
     '<div class="crumb"><h1>'+titles[view]+'</h1><div class="sub">'+(FUT?'<span style="color:'+FUTURE_TINT+';font-weight:600">Future CRM</span> · ':'')+subs[view]+'</div></div>'+
     (FUT?'':'<div class="gs">'+svg("search")+'<input id="gsearch" placeholder="Search accounts, contacts & leads…" value="'+esc(searchQ)+'" autocomplete="off"></div>')+
-    '<div class="tact"><button class="ibtn psearch" data-act="palopen" title="Search" aria-label="Search">'+svg("search")+'</button>'+(botAccess()?'<button class="btn tqbtn'+(BOT.open?" on":"")+'" data-act="tqbot" title="TQbot (Ctrl+J)" aria-label="TQbot">'+BRAND_MARK+'<span class="t">TQbot</span></button>':'')+(mktAccess()?'<a class="btn" href="'+MKT_URL+'" data-act="extlink" title="Switch to AutoTQ Marketing" style="text-decoration:none">'+svg("mail")+'<span class="t">Marketing</span></a>':'')+
+    '<div class="tact"><button class="ibtn psearch" data-act="palopen" title="Search" aria-label="Search">'+svg("search")+'</button>'+(botAccess()&&view!=="tqbot"?'<button class="btn tqbtn'+(BOT.open?" on":"")+'" data-act="tqbot" title="TQbot (Ctrl+J)" aria-label="TQbot">'+BRAND_MARK+'<span class="t">TQbot</span></button>':'')+(mktAccess()?'<a class="btn" href="'+MKT_URL+'" data-act="extlink" title="Switch to AutoTQ Marketing" style="text-decoration:none">'+svg("mail")+'<span class="t">Marketing</span></a>':'')+
     (FUT?'<button class="btn coral" data-act="'+(view==="board"?"wbadd":"addopp")+'" title="'+(view==="board"?"New note":"New opportunity")+'">'+svg("plus")+'<span class="t">New</span></button>':'<button class="btn coral" data-act="addhub" title="Add to CRM">'+svg("plus")+'<span class="t">New</span></button>')+
     '<span id="syncdot" class="sync" data-state="'+(SYNC.online?"ok":"off")+'" title="'+(SYNC.online?"Synced with the team":"Offline — changes will sync when you\'re back")+'">'+(SYNC.online?"":"Offline")+'</span>'+
     (FUT?'':'<button class="ibtn" data-act="help" title="How this CRM works" aria-label="How this CRM works">'+svg("help")+'</button>')+
@@ -2376,6 +2448,7 @@ function render(){
   try{trackUsage();}catch(e){}
   try{fbSync();}catch(e){}
   try{fuSchedule();}catch(e){}
+  try{poWinSchedule();}catch(e){}
   try{dialAfterRender();}catch(e){}
   try{botLoad();botAfterRender();}catch(e){}
 }
@@ -2524,7 +2597,11 @@ function ensureTasks(){
     save();
   }
 }
-function taskFor(t,u){return t.owner===u||(t.assignees||[]).includes(u);}
+/* a sales rep's to-dos are only the ones they made themselves (Max, 2026-12-08: "get rid of any to do or follow up unless they're
+   created by the reps themselves"): a to-do someone else assigned them no longer shows on their Home, calendar or follow-up numbers.
+   Everyone else still sees what was assigned to them. */
+function selfOnly(u){return isTeamId(u)&&profile(u)==="sales";}
+function taskFor(t,u){if(selfOnly(u))return t.owner===u;return t.owner===u||(t.assignees||[]).includes(u);}
 function myTasks(){return DB.tasks.filter(t=>taskFor(t,USER)&&!t.removed);}
 function taskPeopleLabel(t){const a=(t.assignees||[]).filter(x=>x!==t.owner);if(!a.length)return"";if(a.length>=TEAM.filter(x=>!x.vacant).length-1)return"Everyone";return a.map(x=>teamById(x).name.split(" ")[0]).join(", ");}
 function assignChipsHTML(){const sel=logState.taskAssign||[];const all=sel.length>=TEAM.filter(x=>x.id!==USER&&!x.vacant).length;
@@ -2551,6 +2628,36 @@ function viewTaskHistory(){
     if(!list.length)return;h+='<div class="sectlabel">'+g[1]+' — '+list.length+'</div>'+list.map(row).join("");});
   openSheet(h);
 }
+/* My to-dos (Max, 2026-12-08: "My to dos box on homepage under pipeline"): a rep's own to-dos in one box under the pipeline numbers —
+   add one, tick it off, tap it to change it. Late first, then today, this week, later (folded) and what was ticked off today. */
+function todoDueTxt(t,T){const d=String(t.due||"").slice(0,10);if(!d)return "No date";
+  if(d<T){const n=Math.round((new Date(T+"T12:00")-new Date(d+"T12:00"))/864e5);return n===1?"1 day late":n+" days late";}
+  if(d===T)return "Today";const tm=ymd(new Date(new Date(T+"T12:00").getTime()+864e5));if(d===tm)return "Tomorrow";
+  return new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});}
+function todoRowHTML(t,T){const m=taskTypeMeta(t.type),p=t.pid?person(t.pid):null,late=!t.done&&t.due&&String(t.due).slice(0,10)<T;
+  const who=p?'with <button class="lnk" data-act="actperson" data-id="'+p.id+'">'+esc(p.name)+'</button>':"";
+  const fl=taskPeopleLabel(t);
+  return '<div class="tk'+(t.done?" done":"")+'"><button class="chk'+(t.done?" on":"")+'" data-act="toggletask" data-id="'+t.id+'" aria-label="'+(t.done?"Mark not done":"Mark done")+'">'+(t.done?svg("check"):"")+'</button>'+
+   '<div class="grow"><button class="tdtitle" data-act="edittask" data-id="'+t.id+'">'+esc(t.title||"To-do")+'</button>'+
+   '<p class="t2"><span class="pill '+m[1]+'">'+m[2]+'</span><span class="tddue'+(late?" late":"")+'">'+esc(t.done?"Done":todoDueTxt(t,T))+'</span>'+(who?'<span>'+who+'</span>':'')+(fl?'<span>for '+esc(fl)+'</span>':'')+'</p></div>'+
+   '<button class="tkdel" data-act="deltask" data-id="'+t.id+'" aria-label="Remove">'+svg("x")+'</button></div>';}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.classList&&d.classList.contains("todolater"))logState.todoLater=d.open;},true);
+function myTodosHTML(list){const T=todayStr(),wk=ymd(new Date(new Date(T+"T12:00").getTime()+7*864e5));
+  const open=list.filter(t=>!t.done).sort((a,b)=>String(a.due||"9").localeCompare(String(b.due||"9"))),dueOf=t=>String(t.due||"").slice(0,10);
+  const late=open.filter(t=>dueOf(t)&&dueOf(t)<T),today=open.filter(t=>dueOf(t)===T),week=open.filter(t=>dueOf(t)>T&&dueOf(t)<=wk),later=open.filter(t=>!dueOf(t)||dueOf(t)>wk);
+  const done=list.filter(t=>t.done&&t.completedDay===T);
+  const grp=(cls,label,rows)=>rows.length?'<div class="todogh'+(cls?" "+cls:"")+'">'+label+' <span class="cnt">'+rows.length+'</span></div>'+rows.map(t=>todoRowHTML(t,T)).join(""):"";
+  const ty=logState.taskType||"call";
+  let h='<section class="hsec" id="hs-todo"><div class="lvhead" style="margin:0 0 10px"><h2 class="todoh">My to-dos'+(open.length?' <span class="cnt">'+open.length+' open</span>':'')+'</h2>'+
+   '<button class="btn sm" data-act="taskhistory" style="margin-left:auto">'+svg("clock")+' History</button></div><div class="todobox">'+
+   '<div class="todoadd"><input class="qa-input" id="taskTitle" placeholder="Add a to-do…" autocomplete="off" aria-label="New to-do">'+
+   '<div class="qa-types" id="taskTypes">'+[["call","Call"],["email","Email"],["demo","Demo"],["train","Train"],["followup","Follow-up"],["todo","To-do"]].map(x=>'<span class="qchip'+(ty===x[0]?" on":"")+'" data-act="settask" data-v="'+x[0]+'">'+x[1]+'</span>').join("")+'</div>'+
+   '<input type="date" class="qa-date" id="taskDue" value="'+T+'" aria-label="Due"><button class="btn coral" data-act="addtask">Add</button></div>';
+  if(!open.length&&!done.length)h+='<p class="todoempty">Nothing on your list. Add a call, email or follow-up above.</p>';
+  h+=grp("late","Late",late)+grp("","Today",today)+grp("","This week",week);
+  if(later.length)h+='<details class="todolater"'+(logState.todoLater?" open":"")+'><summary class="todogh">Later <span class="cnt">'+later.length+'</span>'+chev()+'</summary>'+later.map(t=>todoRowHTML(t,T)).join("")+'</details>';
+  h+=grp("donegh","Done today",done);
+  return h+'</div></section>';}
 function taskTypeMeta(t){return {call:["phone","info","Call"],email:["mail","info","Email"],demo:["box","coral","Demo"],train:["school","ok","Train"],followup:["clock","warn","Follow-up"],todo:["check","gray","To-do"]}[t]||["check","gray","To-do"];}
 function distStatus(c){if(c.dstatus)return c.dstatus;return (((c.units||0)>0)||((c.orders||0)>0)||["set up","active"].includes((c.stage||"").trim().toLowerCase()))?"setup":"potential";}
 const ESTAGES=["Identified","Demoed","Trained","Selling","Scaling"];
@@ -2815,16 +2922,16 @@ function railGroups(u){
   const p=profile(u);
   /* "dumb simple: Home — Activity — Pipeline — Leads — Quotes" (Max, 2026-10-16 evening) */
   /* Field Map + Conferences are back on the sales rail (Max, 2026-10-20: "add the Field Map back… conference leads back") */
-  if(p==="sales")return [["Sell",[["today","home","Home"],["activity","clock","Activity"]].concat([["opps","chart","Pipeline"],["leads","spark","Leads"],["quotes","tag","Quotes"],["team","bolt",goalsOn()?"My goals":"My KPIs"]])],
-    ["Records",[["accounts","ware","Accounts"],["contacts","users","Contacts"]]],
+  if(p==="sales")return [["Sell",[["today","home","Home"],["tqbot","chat","TQbot"],["activity","clock","Activity"]].concat([["opps","chart","Pipeline"],["leads","spark","Leads"],["quotes","tag","Quotes"],["team","bolt",goalsOn()?"My goals":"My KPIs"]])],
+    ["Records",[["accounts","ware","Accounts"],["contacts","users","Contacts"],["export","dl","Lists"]]], /* Lists back for the Johns (Max, 2026-12-08) */
     ["Field",[["map","pin","Field Map"],["conf","cal","Conferences"]]]];
-  if(p==="outreach")return [["Outreach",[["today","home","Home"],["leads","spark","Leads"],["quotes","tag","Quotes"],["export","dl","Lists"],["activity","clock","Activity"],["conf","cal","Conferences"]]],
+  if(p==="outreach")return [["Outreach",[["today","home","Home"],["tqbot","chat","TQbot"],["leads","spark","Leads"],["quotes","tag","Quotes"],["export","dl","Lists"],["activity","clock","Activity"],["conf","cal","Conferences"]]],
     ["Records",[["accounts","ware","Accounts"],["contacts","users","Contacts"],["map","pin","Field Map"]]],
     ["Manage",[["team","users","Team"]]]];
   /* admins: the Team dashboard comes first — it is their home (Max, 2026-10-16) */
   const g=[];
   const mg=[];if(teamAccessFor(u))mg.push(["team","users","Team"]);if(profile(u)==="admin")mg.push(["teamcal","cal","Team calendar"]);if(mg.length)g.push(["Manage",mg]); /* Campaigns tab removed 2026-10-16 — handled outside the CRM */
-  g.push(["Sell",[["today","home","Home"],["activity","clock","Activity"]].concat([["opps","chart","Pipeline"],["leads","spark","Leads"],["quotes","tag","Quotes"]])],
+  g.push(["Sell",[["today","home","Home"],["tqbot","chat","TQbot"],["activity","clock","Activity"]].concat([["opps","chart","Pipeline"],["leads","spark","Leads"],["quotes","tag","Quotes"]])],
     ["Records",[["accounts","ware","Accounts"],["contacts","users","Contacts"],["export","dl","Lists"]]],
     ["Insight",[["insight","spark","Insight"],["map","pin","Field Map"],["conf","cal","Conferences"]]]);
   return g;
@@ -3529,6 +3636,7 @@ function fuItems(u){
   (DB.tasks||[]).forEach(t=>{if(!t||t.done||t.removed||!t.due||!taskFor(t,u))return;
     out.push({k:"task",id:t.id,due:String(t.due).slice(0,10),title:t.title||"To-do",sub:t.pid&&person(t.pid)?"with "+person(t.pid).name:""});});
   (DB.opps||[]).forEach(o=>{if(!o||!oppIsOpen(o)||!o.nextActionDate||oppGhRep(o)!==u)return;
+    if(selfOnly(u)&&o.owner!==u)return; /* a rep's follow-ups are the next steps on deals they made */
     out.push({k:"deal",id:o.id,due:String(o.nextActionDate).slice(0,10),title:o.nextAction||"Next step",sub:o.name||oppAcctLabel(o)});});
   out.forEach(x=>{x.late=x.due<T;x.stale=x.due<S;});
   return out;
@@ -4764,13 +4872,14 @@ function viewToday(){
     h+='<div class="lvhead" style="margin-bottom:12px">'+filterBar("home",[fltGroup("Whose week","homerep",[["","Everyone"]].concat(GH_REPS.map(id=>[id,shortName(id)])),scopeRep,"",{sumOf:(v,o)=>o?(v?o[1]:"Everyone"):""})])+'</div>';
     h+=kpiRow([["Actions this week",actsW.length,actsT.length+" today"],["Visits",actsW.filter(isVisit).length,"in person this week"],["Follow-ups waiting",qAll.todo.length+qAll.old.length,qAll.old.length+" stale (14+ days)",qAll.old.length?"warn":""],[scopeRep?"In the CRM today":"In the CRM today",scopeRep?fmtMins(usageFor(scopeRep,T,T).mins):inToday,scopeRep?"last active "+lastActive(scopeRep):"people signed in"]]);
   }
-  h+='<div class="planbar" style="margin-bottom:22px"><input class="qa-input" id="taskTitle" placeholder="Add an action for today…" autocomplete="off">'+
+  if(P==="sales")h+=myTodosHTML(tasks.filter(t=>t.owner===USER));
+  else h+='<div class="planbar" style="margin-bottom:22px"><input class="qa-input" id="taskTitle" placeholder="Add an action for today…" autocomplete="off">'+
    '<div class="qa-types" id="taskTypes">'+[["call","Call"],["email","Email"],["demo","Demo"],["train","Train"],["followup","Follow-up"],["todo","To-do"]].map((t,i)=>'<span class="qchip'+((logState.taskType||"call")===t[0]?" on":"")+'" data-act="settask" data-v="'+t[0]+'">'+t[1]+'</span>').join("")+'</div>'+
    '<input type="date" class="qa-date" id="taskDue" value="'+T+'">'+
    '<button class="btn coral" data-act="addtask">Add</button>'+assignChipsHTML()+'</div>';
   let day='',attn='',fu='',lds='',conf='',outreach='',lists='';
   /* iteration A: the week, Sunday first, on every Home. Admins see the rep they picked (or everyone), reps see their own. */
-  day=weekStripHTML(P==="admin"?(scopeRep||""):USER,logState.homeDay||T,{title:P==="admin"&&!scopeRep?"The week":"My week",nav:"homenav",dayNav:"homenav",extra:'<button class="btn sm" data-act="taskhistory">'+svg("clock")+' History</button>'});
+  day=weekStripHTML(P==="admin"?(scopeRep||""):USER,logState.homeDay||T,{title:P==="admin"&&!scopeRep?"The week":"My week",nav:"homenav",dayNav:"homenav",extra:P==="sales"?"":'<button class="btn sm" data-act="taskhistory">'+svg("clock")+' History</button>'});
   if(P==="sales"){
     const rows=attnRows(pool);
     if(rows.length)attn='<div class="lvhead" style="margin:0 0 10px"><div class="sectlabel" style="margin:0">'+(P==="sales"?"My deals that need attention":"Deals that need attention")+' <span class="cnt">'+rows.length+'</span></div><button class="btn sm" data-act="nav" data-view="opps" style="margin-left:auto">Pipeline '+chev()+'</button></div><div class="list">'+rows.slice(0,8).map(attnRow).join("")+'</div>';
@@ -6821,6 +6930,8 @@ function actState(a){
   /* a scheduled follow-up whose day has come (or gone) is waiting again: To follow up, the badge, Home (Hannah, 2026-11-04) */
   if(t&&!t.removed){return t.done?"done":t.due&&t.due<=todayStr()?"todo":"sched";}
   if(!ACT_FU_TYPES.includes(a.type))return "done";
+  /* a rep's logged call / email / visit is a follow-up only when they set one (Follow up on the activity); nothing is added for them */
+  if(selfOnly(a.by))return "done";
   if(actLaterTouch(a))return "done";
   return (since(a.date)||0)>14?"old":"todo";
 }
@@ -8798,7 +8909,14 @@ document.addEventListener("change",e=>{const el=e.target;if(!el||(!el.id&&!(el.d
   else if(el.id==="dialFile"&&el.files&&el.files.length){dialImport(el.files[0]);el.value="";}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.target&&e.target.id==="dialNote"){e.preventDefault();dialS().note=e.target.value;dialSave();}});
 function viewLists(){
-  let h='<div class="reccard"><label class="fl" style="margin-top:0">Who do you want to call?</label>'+
+  listsMailLoad();
+  const own=myLists().filter(listVisible).length;
+  const showB=!!(logState.listNew||logState.listResults||(!own&&LMM.lists&&!listsRows().length));
+  return (showB?listBuilderHTML():'')+'<div id="listsBox">'+listsBoxHTML(showB)+'</div>';
+}
+function listBuilderHTML(){
+  let h='<div class="reccard lbuild" style="margin-bottom:18px"><div class="row" style="align-items:flex-start;gap:8px"><label class="fl grow" style="margin-top:0">Who do you want to call?</label>'+
+   (logState.listNew||logState.listResults?'<button class="ibtn" data-act="listnewx" title="Close" aria-label="Close">'+svg("x")+'</button>':'')+'</div>'+
    '<div style="display:flex;gap:8px"><input class="f" id="listQ" style="margin:0" value="'+esc(logState.listQ||"")+'" placeholder="e.g. All Grainger reps in Arkansas · set-up distributors TX · end-users Central" autocomplete="off">'+
    '<button class="btn coral" data-act="listbuild" style="flex:none">Show</button></div>'+
    '<p class="t2" style="margin:8px 2px 0;white-space:normal">Say who (a distributor, end-users, man-reps, everyone), where (a state or East / Central / West) and anything else to match. Press Enter.</p>';
@@ -8807,7 +8925,7 @@ function viewLists(){
     h+='<div class="lvhead" style="margin:16px 0 8px"><div class="sectlabel" style="margin:0">'+R.objs.filter((o,i)=>!R.excluded.has(i)).length+' of '+R.objs.length+' picked</div>'+
      (R.chips.length?'<div class="qa-types" style="margin-left:10px"><span class="t2">I read that as</span>'+R.chips.map(x=>'<span class="qchip on" style="pointer-events:none">'+esc(x)+'</span>').join("")+'</div>':'')+
      (R.objs.length?'<button class="btn sm ghost" data-act="listall" style="margin-left:auto">'+(R.excluded.size?'Pick all':'Clear picks')+'</button>':'')+'</div>';
-    if(!R.objs.length){h+='<div class="empty" style="padding:14px">Nobody matches that. Try fewer words, or a state code like TX.</div></div>';return h+savedListsHTML();}
+    if(!R.objs.length){h+='<div class="empty" style="padding:14px">Nobody matches that. Try fewer words, or a state code like TX.</div></div>';return h;}
     h+='<div class="card" style="padding:6px 4px;max-height:360px;overflow:auto">'+R.objs.map((p,i)=>{const on=!R.excluded.has(i);
       return '<div class="tk" style="margin:2px 8px;padding:8px 10px'+(on?'':';opacity:.45')+'"><button class="chk'+(on?" on":"")+'" data-act="listrow" data-i="'+i+'">'+(on?svg("check"):"")+'</button>'+
       '<div class="grow"><p class="t1" style="font-size:13.5px">'+esc(p.name)+'</p><p class="t2">'+esc((company(p.cid)||{}).name||p.branch||"")+(personStates(p).length?' · '+esc(personStates(p).join(" ")):'')+(p.phone?'':' · <span style="color:var(--dang-t)">no number</span>')+'</p></div></div>';}).join("")+'</div>';
@@ -8816,7 +8934,7 @@ function viewLists(){
      '<button class="btn coral block" data-act="listsave" style="margin-top:12px">Save list</button>';
   }
   h+='</div>';
-  return h+savedListsHTML();
+  return h;
 }
 function listBuildNow(){
   logState.listQ=(document.getElementById("listQ")||{value:logState.listQ||""}).value.trim();
@@ -9697,6 +9815,7 @@ function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, 
      '<div style="flex:1 1 90px;min-width:0">'+lbl("State","blank = the account's")+'<input class="f" id="oLoc" value="'+esc(o.state||"")+'" placeholder="TN" maxlength="2"></div>'+
      '<div style="flex:1 1 150px;min-width:0">'+lbl("Last contact",oppLastTouch(o)?"auto: "+esc(oppLastTouch(o)):"")+'<input class="f" id="oLastC" type="date" value="'+esc(o.lastContact||"")+'"></div></div>')+
     card("People and quotes",lbl("People on this deal")+'<div id="oppCons" style="margin:2px 0 8px">'+oppConChips()+'</div>'+
+     '<p class="t2" id="oConSugL" style="margin:2px 0 4px"'+(oppConSuggest().length?'':' hidden')+'>Who covers this deal</p><div class="chips" id="oConSug" style="margin:0 0 10px">'+oppConSugHTML()+'</div>'+
      '<div class="row" style="gap:8px;align-items:flex-start"><div style="flex:2;min-width:0">'+comboField("oConQ","Type a person…","")+'</div>'+
      '<select class="f" id="oConRole" style="flex:1;min-width:0">'+OPP_ROLES.map(r=>'<option>'+r+'</option>').join("")+'</select>'+
      '<button class="btn sm coral" data-act="oppAttach" style="flex:none">Attach</button></div>'+oppNewHTML()+oppQuotesFormHTML())+
@@ -9803,16 +9922,34 @@ function oppDistChipsHTML(){
    '<span class="chip'+(logState.oppDistTbd?" on":"")+'" data-act="oppDistTbd">Not sure yet</span>';
 }
 /* people chips: the customer's own people, the distributor's reps in that state, a man-rep covering it — one tap adds them with a role */
+/* the deal's state: the State box, else its customer's state */
+function oppDealState(){const st=val("oLoc").toUpperCase().slice(0,2);if(st)return st;const c=logState.oppCid&&company(logState.oppCid);return String((c&&c.state)||"").toUpperCase().slice(0,2);}
+/* man-reps covering a deal (Max, 2026-12-08: "if they have a man rep and a distributor rep covering a deal you can pull both"): ones
+   covering the state, first those already on deals through the same distributor, then on deals in the state, then the most recent */
+function oppManRepsFor(st,distCid,have){if(!st&&!distCid)return [];
+  const inSt=p=>!!st&&personStates(p).some(x=>String(x||"").toUpperCase().slice(0,2)===st);
+  const onDist=new Set(),onSt=new Set();ensureOpps();
+  DB.opps.forEach(o=>{[o.manrepPid].concat((o.contacts||[]).filter(x=>x.role==="Man-rep").map(x=>x.pid)).filter(Boolean)
+    .forEach(id=>{if(distCid&&o.distributorId===distCid)onDist.add(id);if(st&&String(o.state||"").toUpperCase()===st)onSt.add(id);});});
+  return DB.people.filter(p=>contactType(p)==="manrep"&&!(have&&have.has(p.id))&&(inSt(p)||onDist.has(p.id)))
+    .sort((a,b)=>((onDist.has(b.id)?1:0)-(onDist.has(a.id)?1:0))||((onSt.has(b.id)?1:0)-(onSt.has(a.id)?1:0))||String(b.last||"").localeCompare(String(a.last||"")));}
 function oppConSuggest(){
-  const have=new Set((logState.oppContacts||[]).map(x=>x.pid)),st=val("oLoc").toUpperCase(),out=[],cid=logState.oppCid;
+  const have=new Set((logState.oppContacts||[]).map(x=>x.pid)),st=oppDealState(),out=[],cid=logState.oppCid,dc=logState.oppDistCid;
   const add=(p,role)=>{if(p&&!have.has(p.id)&&!out.some(x=>x.p.id===p.id))out.push({p:p,role:role});};
-  const inSt=p=>personStates(p).some(x=>String(x||"").toUpperCase().slice(0,2)===st);
   if(cid){const c=company(cid);DB.people.filter(p=>p.cid===cid).sort((a,b)=>(b.email?1:0)-(a.email?1:0)||String(b.last||"").localeCompare(String(a.last||""))).slice(0,3).forEach(p=>add(p,c&&c.type==="distributor"?"Distributor rep":"Buyer"));}
-  if(logState.oppDistCid&&logState.oppDistCid!==cid&&st)bfRepsInState(logState.oppDistCid,st).slice(0,2).forEach(p=>add(p,"Distributor rep"));
-  if(st)DB.people.filter(p=>contactType(p)==="manrep"&&inSt(p)).slice(0,1).forEach(p=>add(p,"Man-rep"));
+  if(dc&&dc!==cid&&st)bfRepsInState(dc,st).slice(0,2).forEach(p=>add(p,"Distributor rep"));
+  oppManRepsFor(st,dc,have).slice(0,2).forEach(p=>add(p,"Man-rep"));
   return out;
 }
-function oppConSugHTML(){return oppConSuggest().map(x=>'<span class="chip" data-act="oppConAdd" data-id="'+x.p.id+'" data-v="'+esc(x.role)+'">'+svg("plus")+' '+esc(x.p.name)+' <small style="opacity:.7">'+esc(x.role)+'</small></span>').join("");}
+/* the covering pair: the first distributor rep and the first man-rep suggested, when neither role is on the deal yet */
+function oppConPair(){const sg=oppConSuggest(),on=r=>(logState.oppContacts||[]).some(x=>x.role===r);
+  const d=sg.find(x=>x.role==="Distributor rep"),m=sg.find(x=>x.role==="Man-rep");
+  return d&&m&&!on("Distributor rep")&&!on("Man-rep")?[d,m]:null;}
+function oppConSugHTML(){const pr=oppConPair();
+  return (pr?'<span class="chip on" data-act="oppConBoth">'+svg("plus")+' Add both: '+esc(pr[0].p.name)+' + '+esc(pr[1].p.name)+'</span>':'')+
+    oppConSuggest().map(x=>'<span class="chip" data-act="oppConAdd" data-id="'+x.p.id+'" data-v="'+esc(x.role)+'">'+svg("plus")+' '+esc(x.p.name)+' <small style="opacity:.7">'+esc(x.role)+'</small></span>').join("");}
+function oppConSugPaint(){const w=document.getElementById("oppCons");if(w)w.innerHTML=oppConChips();const g=document.getElementById("oConSug");if(g)g.innerHTML=oppConSugHTML();
+  const lb=document.getElementById("oConSugL");if(lb)lb.hidden=!oppConSuggest().length;}
 /* quote chips: the customer's quotes that aren't on a deal yet, or make / add the quote right after saving */
 function oppQtSugList(){
   const ids=logState.oppQuoteIds||[],cid=logState.oppCid,acc=val("oCidQ").toLowerCase();
@@ -9993,6 +10130,10 @@ function oppAutoNext(k){
 }
 /* typing or tapping anywhere in the guide keeps it in step; Enter answers the box (or picks the first match in a type-ahead) */
 ["input","click","change"].forEach(ev=>document.addEventListener(ev,()=>{if(document.getElementById("oSteps")&&document.getElementById("scrim").classList.contains("open"))setTimeout(oppStepsSync,0);}));
+/* the deal page's "Who covers this deal" follows its state, customer and distributor as they change */
+let oppSugT=null;["input","click","change"].forEach(ev=>document.addEventListener(ev,e=>{if(document.getElementById("oSteps")||!document.getElementById("oConSug"))return;
+  if(e.target&&e.target.closest&&e.target.closest("#oConSug"))return;clearTimeout(oppSugT);
+  oppSugT=setTimeout(()=>{const g=document.getElementById("oConSug");if(!g)return;const h=oppConSugHTML();if(g.innerHTML!==h)g.innerHTML=h;const lb=document.getElementById("oConSugL");if(lb)lb.hidden=!oppConSuggest().length;},250);}));
 document.addEventListener("keydown",e=>{
   if(e.key!=="Enter"||e.shiftKey||!document.getElementById("oSteps")||!document.getElementById("scrim").classList.contains("open"))return;
   const t=e.target;if(!t||t.tagName!=="INPUT"||!t.closest||!t.closest(".oq"))return;
@@ -10108,6 +10249,67 @@ document.addEventListener("input",e=>{if(e.target&&e.target.id==="oProbIn")oppPr
    kept on the quote: q.oppId. A deal lists the quotes that point at it. Attach from the deal form (type-ahead, New quote for
    this deal, Add an existing quote) or from a quote (Attach to a deal / Start a deal from this quote). A rep picks among their
    own deals and quotes. A deal with no amount or units yet takes them from the first quote attached. ----- */
+/* a PO is a won deal (Max, 2026-12-08: "when they win a deal or a PO comes in put 100% in the pipeline with the deal"; "take orders
+   that have closed, put them on their pipeline with as much information as possible at 100%"). Every PO credited to a sales person
+   (orderRep) that is on no deal yet either closes the one open deal of theirs it clearly belongs to (same end user / same customer),
+   or becomes its own Closed Won deal "po_<order id>" carrying what the PO says. Runs after the full pull; ids are fixed, so two
+   devices write the same record. Loaners, duplicates and $0 orders never count. */
+const PO_WIN_FROM="2026-05-01";
+function poWinOrder(o){const r=o?orderRep(o):"";return !!o&&!o.dupOf&&["queue","invoiced","paid"].includes(o.status)&&(+o.amount||0)>0&&
+  !/^LNR-/i.test(String(o.poNo||""))&&String(o.poDate||"")>=PO_WIN_FROM&&isTeamId(r)&&profile(r)==="sales";}
+function poDealFor(o){return (DB.opps||[]).find(x=>x&&(x.id==="po_"+o.id||(x.orderIds||[]).includes(o.id)))||null;}
+function poNorm(x){return String(x||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9 ]+/g," ").replace(/\b(inc|llc|llp|co|company|corp|corporation|the|of|dba)\b/g," ").replace(/\s+/g," ").trim();}
+function poNice(x){x=String(x||"").trim();return x&&x===x.toUpperCase()&&/[A-Z]{3}/.test(x)?titlecase(x):x;}
+function poShipTo(o){const g=typeof gpoForOrder==="function"?gpoForOrder(o):null;return (g&&g.shipTo&&g.shipTo.name?g.shipTo:null)||o.shipTo||{};}
+/* who the PO is really for, when a distributor or MARCH sends it for someone else: the ship-to, unless it's the customer itself */
+function poEndUser(o){const co=orderCompany(o),st=poShipTo(o),nm=String(st.name||"").trim();if(!nm)return null;
+  const n=poNorm(nm);if(!n||(co&&poNorm(co.name)===n)||poNorm(String(o.account||"").split(";")[0])===n)return null;
+  const c=(DB.companies||[]).find(x=>poNorm(x.name)===n)||null;return {name:c?c.name:poNice(nm),cid:c?c.id:null};}
+/* the deal a PO belongs to, when it is clear: the same end user (the ship-to, or the customer when it isn't a distributor) on one deal
+   that is open or was marked won without its PO yet (won within 90 days of the PO). Otherwise a distributor's PO matches that
+   distributor's deal with the same kits (open ones: the same rep; several: the won one, the rep's own, the amount within 10%). Run-rate deals never close from one PO. Two or more matches = a new deal. */
+function poMatchDeal(o){const rep=orderRep(o),co=orderCompany(o),eu=poEndUser(o),pd=String(o.poDate||"").slice(0,10);
+  const near=x=>{const d=String(x.closeDate||"").slice(0,10);if(!d||!pd)return true;return Math.abs(new Date(d+"T12:00")-new Date(pd+"T12:00"))<=90*864e5;};
+  const pool=(DB.opps||[]).filter(x=>x&&!/run rate/i.test(x.name||"")&&(oppIsOpen(x)||(x.stage==="Closed Won"&&!(x.orderIds||[]).length&&near(x))));
+  const an=x=>poNorm(x.accountName||((company(x.accountId)||{}).name)||""),dn=x=>poNorm(x.distributorName||((company(x.distributorId)||{}).name)||"");
+  let c=[];
+  if(eu)c=pool.filter(x=>(eu.cid&&x.accountId===eu.cid)||(an(x)&&an(x)===poNorm(eu.name)));
+  else if(co&&co.type!=="distributor")c=pool.filter(x=>x.accountId===co.id||(an(x)&&an(x)===poNorm(co.name)));
+  if(!c.length&&co&&co.type==="distributor"){const u=orderUnits(o);c=pool.filter(x=>u&&+x.units===u&&(!oppIsOpen(x)||oppGhRep(x)===rep)&&(x.accountId===co.id||x.distributorId===co.id||an(x)===poNorm(co.name)||dn(x)===poNorm(co.name)));}
+  const amt=+o.amount||0,close=l=>l.filter(x=>amt&&Math.abs((+x.amount||0)-amt)<=amt*.1);
+  for(const f of [l=>l.filter(x=>!oppIsOpen(x)),l=>l.filter(x=>oppGhRep(x)===rep),close]){if(c.length<2)break;const k=f(c);if(k.length)c=k;}
+  return c.length===1?c[0]:null;}
+function poSkuName(sku){const t=TQ_PRODUCTS[tqSku(sku)];return t?t[2]:String(sku||"item");}
+function poItemsTxt(o){return (o.items||[]).filter(i=>!/freight/i.test(i.sku||"")).map(i=>(+i.qty||0)+" × "+poSkuName(i.sku)).join(", ");}
+function poNoteText(o){const st=poShipTo(o),where=[poNice(st.name),[poNice(st.city),st.state].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  return "PO "+(o.poNo||"")+" from "+(o.account||"the customer")+" on "+fmtDay(String(o.poDate||"").slice(0,10)+"T12:00:00")+": "+(poItemsTxt(o)||"see the order")+
+    " · "+money(+o.amount||0)+(where?" · ships to "+where:"")+(o.qbInv?" · QB invoice "+o.qbInv:"")+".";}
+function poNote(o){return {id:"npo_"+o.id,at:String(o.poDate||todayStr()).slice(0,10)+"T12:00:00.000Z",by:"",text:poNoteText(o)};}
+function poAddNote(x,o){const n=poNote(o);if((x.noteLog||[]).some(y=>y&&y.id===n.id))return;oppNoteMaterialize(x);x.noteLog=oppNotesSort((x.noteLog||[]).concat([n]));oppNoteMirror(x);}
+function poPeople(o){const e=String(o.contactEmail||"").trim().toLowerCase(),p=e?(DB.people||[]).find(x=>String(x.email||"").trim().toLowerCase()===e):null;return p?[{pid:p.id,role:"Buyer"}]:[];}
+/* a deal and the POs on it: won, 100%, dated the latest PO, money and kits from the POs */
+function poSetWon(x){const all=(x.orderIds||[]).map(id=>(DB.orders||[]).find(o=>o.id===id)).filter(Boolean);if(!all.length)return;
+  x.stage="Closed Won";x.probability=100;x.closeDate=all.map(o=>String(o.poDate||"").slice(0,10)).filter(Boolean).sort().pop()||x.closeDate||todayStr();
+  x.amount=Math.round(all.reduce((s,o)=>s+(+o.amount||0),0)*100)/100;const u=all.reduce((s,o)=>s+(orderUnits(o)||0),0);if(u)x.units=u;
+  x.poNos=all.map(o=>o.poNo).filter(Boolean);x.nextAction="";x.nextActionDate="";}
+function poWinDeal(x,o){x.preWin=x.preWin||{stage:x.stage,probability:x.probability,amount:x.amount,units:x.units,closeDate:x.closeDate||"",at:new Date().toISOString()};
+  x.orderIds=[...new Set((x.orderIds||[]).concat([o.id]))];x.wonBy="po";poSetWon(x);poAddNote(x,o);
+  if(!(x.contacts||[]).length)x.contacts=poPeople(o);}
+function poNewDeal(o){const rep=orderRep(o),co=orderCompany(o),eu=poEndUser(o),st=poShipTo(o),isDist=!!co&&co.type==="distributor";
+  const acct=eu||(co?{name:co.name,cid:co.id}:{name:poNice(String(o.account||"").split(";")[0].trim())||"Customer",cid:null});
+  const via=isDist?{id:co.id,name:co.name}:(eu&&!co?{id:null,name:String(o.account||"").split(";")[0].trim()}:null);
+  const u=orderUnits(o),what=u?u+(u===1?" kit":" kits"):(poItemsTxt(o)||"order");
+  const x={id:"po_"+o.id,owner:rep,ghRep:rep,source:"po",wonBy:"po",orderIds:[o.id],createdAt:o.addedAt||o.createdAt||(String(o.poDate||todayStr()).slice(0,10)+"T12:00:00.000Z"),
+    name:acct.name+(via&&eu?" via "+via.name:"")+" — "+what+" (PO "+(o.poNo||"?")+")",
+    accountId:acct.cid,accountName:acct.name,distributorId:via?via.id:null,distributorName:via?via.name:"",direct:!via,
+    dealType:isDist&&!eu?"Stocking Order":"End User Order",state:String(st.state||(eu&&eu.cid&&(company(eu.cid)||{}).state)||(co&&co.state)||"").toUpperCase().slice(0,2),
+    stage:"Closed Won",probability:100,amount:0,units:0,closeDate:"",contacts:poPeople(o),nextAction:"",nextActionDate:"",lastContact:"",note:"",rep:"",touchesExtra:0};
+  poSetWon(x);poAddNote(x,o);return x;}
+function poAutoWin(){if(!USER||!SYNC.booted||cacheLoading||!isTeamId(USER))return 0;ensureOpps();let n=0;
+  (DB.orders||[]).forEach(o=>{if(!poWinOrder(o)||poDealFor(o))return;const m=poMatchDeal(o);
+    if(m)poWinDeal(m,o);else DB.opps.unshift(poNewDeal(o));n++;});
+  if(n){save();if(view==="opps"||view==="today")render();}return n;}
+let poWinT=null;function poWinSchedule(){clearTimeout(poWinT);poWinT=setTimeout(()=>{try{poAutoWin();}catch(e){console.warn("poAutoWin",e);}},2500);}
 function oppById(id){return id?(DB.opps||[]).find(o=>o.id===id)||null:null;}
 function oppQuotes(o){return o?quotesAll().filter(q=>q.oppId===o.id):[];}
 function quotesForPick(){return quotesAll().filter(q=>!ownOnly()||q.by===USER);}
@@ -10754,6 +10956,118 @@ function listLog(l,it,type,note){const pr=it.pid?person(it.pid):null;if(!pr&&!it
   if(!pr){rec.name=it.name;rec.company=it.company||"";} /* a row whose contact is gone still logs, under the name on the list */
   DB.activities.unshift(rec);
   if(pr)pr.last=rec.date;}
+/* ---- calling and emailing from a list (Max, 2026-12-08: "they should be able to add list, call or email and then it shows") ----
+   Call = the CRM's own call (in-CRM calling for callAccess() seats, else the phone): the outcome sheet logs it on the person like
+   any call, and listCallHook marks the row. Email = written in the sheet and sent from the rep's own mailbox (send-invoice notify,
+   from = their sign-in address), logged as an email on the person, and the row shows it; if the send fails, or they'd rather, it
+   opens in their own email app and "I sent it" logs it. Rows keep calls / lastOut / lastCallAt / emailedAt / emails. */
+let LIST_CALL=null;
+const LIST_OUT={noanswer:"No answer",vm:"Left voicemail",talked:"Talked",interested:"Interested",callback:"Call back",notint:"Not interested",wrong:"Wrong number",noout:"Called"};
+function listItem(lid,i){const l=(DB.lists||[]).find(x=>x.id===lid&&!x.removed);const it=l&&l.items[+i];return it?{l:l,it:it}:null;}
+function listEnt(it){
+  if(it.pid&&person(it.pid))return dialEntry("p",person(it.pid));
+  if(it.leadId&&myLeadById(it.leadId))return dialEntry("lead",myLeadById(it.leadId));
+  if(it.refId&&leadById(it.refId))return dialEntry("cl",leadById(it.refId));
+  return null;}
+function listRowStatus(it){const b=[];
+  if(it.calls||it.lastCallAt)b.push('<span class="pill info">'+(it.calls>1?it.calls+' calls · ':'Called · ')+esc(LIST_OUT[it.lastOut]||"Called")+(it.lastCallAt?' '+mdStamp(it.lastCallAt):'')+'</span>');
+  if(it.emailedAt)b.push('<span class="pill ok">Emailed '+mdStamp(it.emailedAt)+(it.emails>1?' · '+it.emails+' emails':'')+'</span>');
+  const m=it.mm||{};
+  if(m.sent)b.push('<span class="pill gray" title="'+esc(m.subject||"")+'">Campaign sent '+mdStamp(m.lastSent)+(m.sent>1?' · '+m.sent+' emails':'')+'</span>');
+  if(m.readAt)b.push('<span class="pill info">Read '+mdStamp(m.readAt)+'</span>');
+  if(m.replyAt)b.push('<span class="pill ok">Replied '+mdStamp(m.replyAt)+'</span>');
+  else if(m.bounceAt)b.push('<span class="pill dang">Bounced '+mdStamp(m.bounceAt)+'</span>');
+  else if(m.autoAt)b.push('<span class="pill gray">Out of office '+mdStamp(m.autoAt)+'</span>');
+  return b.join(" ");}
+/* reads and replies on a list (Max, 2026-12-08: "if they send email campaign ensure that read and replies are noted on lists"):
+   when the list's owner (by / assignee) opens it, mail-merge {action:"people"} reads their own mailbox for its people: campaign
+   copies sent from it (and the read pixel), and replies / out-of-office / bounces since the list began, or since each person was
+   emailed from the list. The answer is kept on the rows (it.mm) and syncs, so the whole team sees it. Once every 3 minutes a list. */
+const LIST_MM_AT={};
+function listMine(l){return !!l&&(l.by===USER||l.assignee===USER);}
+async function listMailSync(lid,force){const l=(DB.lists||[]).find(x=>x.id===lid&&!x.removed);if(!l||!listMine(l)||!authed())return;
+  if(!force&&LIST_MM_AT[lid]&&Date.now()-LIST_MM_AT[lid]<180000)return;LIST_MM_AT[lid]=Date.now();
+  const its=l.items.filter(x=>/@/.test(x.email||""));if(!its.length)return;
+  const after={};its.forEach(x=>{if(x.emailedAt){const e=x.email.trim().toLowerCase();if(!after[e]||x.emailedAt<after[e])after[e]=x.emailedAt;}});
+  const r=await mergeApi({action:"people",emails:its.map(x=>x.email),since:l.createdAt||"",after:after});
+  if(!r||!r.people)return;
+  let changed=false;
+  its.forEach(x=>{const got=r.people[x.email.trim().toLowerCase()];if(!got)return;
+    const nx={sent:got.sent||0,lastSent:got.lastSent||"",subject:got.subject||"",readAt:got.readAt||"",reads:got.reads||0,replyAt:got.replyAt||"",autoAt:got.autoAt||"",bounceAt:got.bounceAt||""};
+    Object.keys(nx).forEach(k=>{if(!nx[k])delete nx[k];});
+    if(JSON.stringify(nx)!==JSON.stringify(x.mm||{})){x.mm=nx;changed=true;}});
+  if(changed){save();if(view==="export"&&curList===lid)render();}}
+/* Email everyone: TQbot's campaign card with the list's people (contacts, Leads and conference leads on it); it goes out through
+   mail-merge from the rep's own mailbox like any TQbot email, tagged with the list's name */
+function listCampaign(lid){const l=(DB.lists||[]).find(x=>x.id===lid&&!x.removed);if(!l)return;
+  const people=[];let none=0;
+  l.items.forEach(it=>{if(!/@/.test(it.email||"")){none++;return;}
+    if(it.pid&&person(it.pid))people.push({kind:"contact",id:it.pid});
+    else if(it.leadId&&myLeadById(it.leadId))people.push({kind:"lead",id:it.leadId});
+    else if(it.refId&&leadById(it.refId))people.push({kind:"conference_lead",id:it.refId});
+    else none++;});
+  if(!people.length){toast("Nobody on this list has an email in the CRM");return;}
+  botToggle(true);if(!botShown())return;
+  const v=botCardInit("propose_email",{title:"Email: "+l.name,subject:"",body:"Hi {{name}},\n\n",people:people});
+  v.listId=l.id;v.listName=l.name;
+  const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:"",tool:"propose_email",state:"open",v:v};
+  botSay("bot","Here's an email to everyone on **"+l.name+"** ("+people.length+(people.length===1?" person":" people")+(none?"; "+none+" without an email are left off":"")+
+    "). Open **Edit the email** to write it, or tell me what to say and I'll write it. Reads and replies show on the list.");
+  BOT.ui.push({k:"card",id:id});
+  BOT.notes.push("The rep opened an email card for their saved list \""+l.name+"\" ("+people.length+" people). If they ask you to write it, call propose_email with the same people: "+
+    JSON.stringify(people.slice(0,200))+".");
+  BOT.scrollEnd=true;botSave();botPaint();botEmailCheckSoon(BOT.cards[id]);}
+function listCall(lid,i){const x=listItem(lid,i);if(!x||!x.it.phone)return;const d=dialDigits(x.it.phone);
+  if(!d){toast("That number can't be dialed");return;}
+  if(!callAccess()){LIST_CALL=null;location.href="tel:+1"+d;return;} /* no in-CRM calling: the phone; Left VM / Spoke log it */
+  LIST_CALL={lid:lid,i:+i,d:d,t:Date.now()};
+  tqcStart(x.it.phone,listEnt(x.it));}
+function listCallHook(c){const L=LIST_CALL;if(!L||!c||String(c.phone)!==L.d||Date.now()-L.t>6*3600e3)return;LIST_CALL=null;
+  const x=listItem(L.lid,L.i);if(!x)return;const it=x.it,at=c.at||new Date().toISOString(),out=c.out||"noout";
+  it.calls=(it.calls||0)+1;it.lastCallAt=at;it.lastOut=out;listStart(x.l);
+  if(out==="vm")it.vmAt=it.vmAt||at;
+  if(["talked","interested","callback","notint","wrong"].includes(out)){it.done=true;it.calledAt=it.calledAt||at;if(out!=="wrong")it.spokeAt=it.spokeAt||at;}
+  if(c.note&&!it.note)it.note=c.note;
+  const a=c.actId&&(DB.activities||[]).find(y=>y.id===c.actId);
+  if(a){a.listId=x.l.id;if(!/· list: /.test(a.note||""))a.note=(a.note||"Call")+" · list: "+x.l.name;}}
+function listMyEmail(){return String((SESSION&&SESSION.user&&SESSION.user.email)||userEmail(USER)||"").toLowerCase();}
+function formListEmail(lid,i){const x=listItem(lid,i);if(!x)return;const it=x.it,first=String(it.name||"").trim().split(/\s+/)[0]||"there";
+  logState.lmail={lid:lid,i:+i};const me=listMyEmail();
+  openSheet('<h2>Email '+esc(it.name||"")+'</h2>'+(it.company||it.role?'<p class="t2" style="margin:0 0 4px">'+esc([it.role,it.company].filter(Boolean).join(" · "))+'</p>':'')+
+   '<label class="fl">To</label><input class="f" id="lmTo" value="'+esc(it.email||"")+'" autocomplete="off">'+
+   '<label class="fl">Subject</label><input class="f" id="lmSub" value="'+esc(it.mailSub||("AutoTQ"+(/[a-z]{2}/i.test(it.company||"")?" for "+it.company:"")))+'" autocomplete="off">'+
+   '<label class="fl">Message</label><textarea class="f" id="lmBody" rows="9">'+esc("Hi "+first+",\n\n")+'</textarea>'+
+   '<p class="t2" style="margin:6px 2px 0;white-space:normal">Your signature goes under it. It goes out from '+esc(me||"your mailbox")+', and it shows on '+esc(first)+' and on this list.</p>'+
+   '<div id="lmFoot" style="margin-top:14px"><button class="btn coral block" id="lmSend" data-act="lmsend">'+svg("mail")+' Send from my email</button>'+
+   '<button class="btn ghost block" data-act="lmown" style="margin-top:8px">Write it in my own email app instead</button></div>');
+  setTimeout(()=>{const b=document.getElementById("lmBody");if(b){b.focus();try{b.setSelectionRange(b.value.length,b.value.length);}catch(e){}}},40);}
+function listMailVals(){return {to:val("lmTo").trim(),sub:val("lmSub").trim(),body:(document.getElementById("lmBody")||{}).value||""};}
+function listMailOwn(why){const v=listMailVals(),f=document.getElementById("lmFoot");if(!f)return;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.to)){toast("Check the email address");return;}
+  f.innerHTML=(why?'<p class="t2" style="white-space:normal;margin:0 0 10px;color:var(--dang-t)">It didn\'t send from the CRM ('+esc(why)+'). Open it in your own email instead, then log it.</p>':'')+
+   '<a class="btn coral block" href="'+esc("mailto:"+v.to+"?subject="+encodeURIComponent(v.sub)+"&body="+encodeURIComponent(v.body))+'" data-act="extlink" style="text-decoration:none">'+svg("mail")+' Open in my email</a>'+
+   '<button class="btn block" data-act="lmlogged" style="margin-top:8px">I sent it — log it</button>';}
+async function listMailSend(){const S=logState.lmail,x=S&&listItem(S.lid,S.i);if(!x)return;const v=listMailVals();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.to)){toast("Check the email address");return;}
+  if(!v.sub){toast("Add a subject");return;}
+  if(v.body.replace(/^\s*Hi [^,\n]*,/,"").trim().length<5){toast("Write the message first");return;}
+  const me=listMyEmail(),btn=document.getElementById("lmSend");if(btn){btn.disabled=true;btn.textContent="Sending…";}
+  try{if(!me)throw new Error("no mailbox for this seat");await notifyReady();
+    await sendHtmlMail({from:me,to:v.to,subject:v.sub,html:botEmailHtml(v.body,USER)});
+    listMailLog(x.l,x.it,v.to,v.sub,v.body,"crm");logState.lmail=null;closeSheet();render();toast("Sent to "+v.to+" — logged");}
+  catch(e){if(btn){btn.disabled=false;btn.innerHTML=svg("mail")+" Send from my email";}listMailOwn((e&&e.message)||String(e));}}
+function listMailLogged(){const S=logState.lmail,x=S&&listItem(S.lid,S.i);if(!x)return;const v=listMailVals();
+  listMailLog(x.l,x.it,v.to,v.sub,v.body,"own");logState.lmail=null;closeSheet();render();toast("Email logged");}
+function listMailLog(l,it,to,sub,body,via){const now=new Date().toISOString(),e=listEnt(it);
+  const note="Emailed: "+(sub||"(no subject)")+"\n\n"+String(body||"").trim()+"\n\n· list: "+l.name;
+  const extra={subject:sub,to:to,date:now,by:USER,norm:2,listId:l.id,mailVia:via};let a=null;
+  if(e&&e.k==="p"){a=Object.assign({id:uid(),type:"email",pid:e.rec.id,cid:e.rec.cid||null,note:note},extra);DB.activities.unshift(a);if(!e.rec.last||e.rec.last<now)e.rec.last=now;}
+  else if(e&&e.k==="cl"){a=Object.assign({id:uid(),type:"email",refId:e.rec.id,name:e.rec.name||"",company:e.rec.company||"",conf:e.rec.conf||"",pid:e.rec.refPid||null,note:note},extra);DB.activities.unshift(a);}
+  else if(e&&e.k==="lead"){const t={date:todayStr(),method:"email",note:note,by:USER};e.rec.touches=e.rec.touches||[];touchAct(e.rec,t);e.rec.touches.push(t);
+    a=(DB.activities||[]).find(y=>y.id===t.actId)||null;if(a)Object.assign(a,extra);}
+  else{a=Object.assign({id:uid(),type:"email",pid:null,name:it.name||"",company:it.company||"",note:note},extra);DB.activities.unshift(a);}
+  it.emailedAt=now;it.emails=(it.emails||0)+1;it.mailSub=sub;if(!it.email&&to)it.email=to;listStart(l);
+  save();return a;}
 function personSheetHTML(pid){pendingSheetCtx="p:"+pid;
   const p=person(pid);if(!p)return'<div class="empty">Not found.</div>';
   const c=company(p.cid);
@@ -10798,31 +11112,151 @@ function fromOutreachHTML(id,opts){
   if(doneLs.length&&opts.showDone)h+='<p class="t2" style="margin:-4px 2px 10px">'+doneLs.length+' finished list'+(doneLs.length===1?"":"s")+' from outreach</p>';
   return h;
 }
+/* a list's people: how many were reached (done), called from it, emailed from it */
+function listCounts(l){const it=l.items||[],mm=x=>x.mm||{};
+  return {n:it.length,done:it.filter(x=>x.done||mm(x).replyAt).length,called:it.filter(x=>x.calls||x.vmAt||x.spokeAt||x.calledAt).length,
+    emailed:it.filter(x=>x.emailedAt||mm(x).sent).length,read:it.filter(x=>mm(x).readAt).length,replied:it.filter(x=>mm(x).replyAt).length};}
 function savedListsHTML(){
   const ls=myLists();
   if(!ls.length)return '';
-  let h='<div class="sectlabel">Saved lists</div><div class="list">';
-  h+=ls.map(l=>{const done=l.items.filter(x=>x.done).length,pct=l.items.length?Math.round(done/l.items.length*100):0;
+  /* your own lists (made by you or pushed to you) first, then the team's (Max, 2026-12-08) */
+  const mine=l=>l.by===USER||l.assignee===USER,a=ls.filter(mine),b=ls.filter(l=>!mine(l));
+  const card=l=>{const k=listCounts(l),pct=k.n?Math.round(k.done/k.n*100):0;
     return '<button class="card" data-act="listopen" data-id="'+l.id+'">'+
      '<div class="row"><span class="ic coral">'+svg("phone")+'</span>'+
-     '<div class="grow"><p class="t1">'+esc(l.name)+'</p><p class="t2">'+l.items.length+' people · '+done+' called · '+esc(shortName(l.by))+(l.assignee?' → '+esc(shortName(l.assignee)):'')+'</p></div>'+
+     '<div class="grow"><p class="t1">'+esc(l.name)+'</p><p class="t2">'+k.n+' people · '+k.called+' called'+(k.emailed?' · '+k.emailed+' emailed':'')+(k.replied?' · '+k.replied+' replied':'')+' · '+esc(shortName(l.by))+(l.assignee?' → '+esc(shortName(l.assignee)):'')+'</p></div>'+
      '<span class="pill '+(pct===100?"ok":"coral")+'">'+pct+'%</span>'+chev()+'</div>'+
-     '<div class="bar"><i style="width:'+pct+'%"></i></div></button>';}).join("");
-  return h+'</div>';
+     '<div class="bar"><i style="width:'+pct+'%"></i></div></button>';};
+  let h='';
+  if(a.length)h+='<div class="sectlabel">Your lists</div><div class="list">'+a.map(card).join("")+'</div>';
+  if(b.length)h+='<div class="sectlabel">'+(a.length?'Team lists':'Saved lists')+'</div><div class="list">'+b.map(card).join("")+'</div>';
+  return h;
 }
+/* ---- the Lists tab (Max, 2026-12-08: "this lists tab on the left should have all of the email and call lists they created sorted by
+   date that they began working with it"). One table of every list: call lists (DB.lists: built here, saved from a TQbot list card or
+   started from one, pushed over by outreach) and email lists (mail-merge batches: TQbot's email card, Email everyone on a list, the
+   Outlook button; grouped by the database's mail_merge_lists: a list / campaign tag, else the subject without Re:, so follow-ups join
+   their first email). Newest first by the day the list was first worked (a call, an email, a check-off, a note; l.startedAt from
+   2026-12-08, the rows' own stamps before that), else the day it was made. A rep sees the lists they made and the ones pushed to them;
+   everyone else sees the whole team's, with one filter for whose. A call list opens its work view, an email list a sheet of who got
+   it. An email list tagged with a call list's name (Email everyone on this list) rides on that list's row as "Call + email". ---- */
+const LMM={at:0,busy:false,lists:null,err:"",seat:""};
+function listsMailLoad(force){
+  if(!authed()||LMM.busy)return;
+  if(LMM.seat!==USER){LMM.lists=null;LMM.err="";LMM.at=0;}
+  if(!force&&LMM.lists&&Date.now()-LMM.at<60000)return;
+  LMM.busy=true;const u=USER;
+  mergeApi({action:"lists"}).then(r=>{LMM.busy=false;if(USER!==u)return;LMM.at=Date.now();LMM.seat=u;
+    if(r&&r.ok){LMM.lists=r.lists||[];LMM.err="";}
+    else{LMM.err=r&&r.status===0?"offline":((r&&r.error)||"error "+(r&&r.status));if(!LMM.lists)LMM.lists=[];}
+    listsBoxPaint();});}
+function listsBoxPaint(){if(view!=="export"||curList)return;const b=document.getElementById("listsBox");if(!b)return;
+  b.innerHTML=listsBoxHTML(!!document.querySelector("#screen .lbuild"));topScrollSync();}
+function listStart(l){if(l&&!l.startedAt)l.startedAt=new Date().toISOString();}
+function listWorkedAt(l){if(l.startedAt)return l.startedAt;let m="";
+  (l.items||[]).forEach(x=>[x.calledAt,x.lastCallAt,x.vmAt,x.spokeAt,x.emailedAt,(x.mm||{}).lastSent].forEach(t=>{if(t&&(!m||String(t)<m))m=String(t);}));return m;}
+function listsWho(){return ownOnly()?USER:(logState.listWho||"");} /* "" = everyone */
+function listVisible(l){const w=listsWho();return !w||l.by===w||l.assignee===w;}
+function listsMailShow(g){return !g.team_only&&!/\(ignore\)/i.test(g.name||"")&&!((g.cancelled||0)>=(g.jobs||1)&&!(g.sent||0));}
+function listsName(s){return String(s||"").replace(/\{\{\s*name\s*\}\}/gi,"[name]").replace(/\{\{\s*company\s*\}\}/gi,"[company]");}
+function listsRows(){const rows=[],w=listsWho();
+  myLists().filter(listVisible).forEach(l=>{const it=l.items||[],mm=x=>x.mm||{},wk=listWorkedAt(l);
+    rows.push({k:"call",id:l.id,name:l.name,by:l.by,forId:l.assignee||l.by,from:l.assignee&&l.assignee!==l.by?l.by:"",started:wk||l.createdAt||"",worked:!!wk,
+      n:it.length,touched:it.filter(x=>x.done||x.calls||x.vmAt||x.spokeAt||x.calledAt||x.emailedAt||mm(x).sent).length,K:listCounts(l)});});
+  (LMM.lists||[]).filter(g=>listsMailShow(g)&&(!w||g.by_seat===w)).forEach(g=>{
+    const nm=String(g.name||"").trim().toLowerCase();
+    const r=g.tagged&&rows.find(x=>x.k==="call"&&!x.mail&&String(x.name||"").trim().toLowerCase()===nm&&(x.by===g.by_seat||x.forId===g.by_seat));
+    if(r){r.mail=g;if(g.sent&&(!r.worked||String(g.first_at)<String(r.started))){r.started=g.first_at;r.worked=true;}return;}
+    rows.push({k:"email",id:g.gkey,name:listsName(g.name),by:g.by_seat,forId:g.by_seat,from:"",started:g.first_at||"",worked:true,g:g});});
+  const t=logState.listType||"";
+  return rows.filter(r=>!t||(t==="call"?r.k==="call":(r.k==="email"||!!r.mail))).sort((a,b)=>String(b.started||"").localeCompare(String(a.started||"")));}
+function listsDay(iso){if(!iso)return "";const d=new Date(iso);if(isNaN(d))return String(iso).slice(0,10);
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric"})+(d.getFullYear()!==new Date().getFullYear()?", "+d.getFullYear():"");}
+function listsWhoTag(id){const t=teamById(id);if(!t||!t.id)return '<span class="muted">—</span>';
+  return '<span class="who"><i style="background:'+t.c+'"></i>'+esc(id===USER?"You":shortName(id))+'</span>';}
+function listsMailLine(g,mine){const b=[];
+  if(g.awaiting)b.push(mine?"Waiting for you to press Send in TQbot":"Waiting for "+shortName(g.by_seat)+" to press Send");
+  if(g.sending)b.push("Sending now");if(g.drafting)b.push("In Outlook Drafts");
+  if(g.next_at)b.push("Follow-up "+listsDay(g.next_at));
+  const fu=(g.jobs||1)-1-(g.cancelled||0);if(fu>0&&!g.next_at)b.push(fu+" follow-up"+(fu===1?"":"s"));
+  return b.join(" · ");}
+function listsRowHTML(r){
+  const bar=(a,n)=>{const p=n?Math.min(100,Math.round(a/n*100)):0;return '<div class="bar lbar"><i style="width:'+p+'%"></i></div>';};
+  let type,prog,sub="";
+  if(r.k==="call"){const K=r.K,bits=[];if(K.called)bits.push(K.called+" called");if(K.emailed)bits.push(K.emailed+" emailed");if(K.replied)bits.push(K.replied+" replied");else if(K.done)bits.push(K.done+" reached");
+    if(r.mail){bits.push("campaign "+r.mail.sent+" sent"+(r.mail.read?" · "+r.mail.read+" read":""));sub=listsMailLine(r.mail,r.mail.by_seat===USER);}
+    type=r.mail?'<span class="pill coral">Call + email</span>':'<span class="pill coral">Call</span>';
+    prog='<div class="lprog"><b>'+r.touched+'</b> of '+r.n+'</div>'+bar(r.touched,r.n)+(bits.length?'<div class="lvsub">'+esc(bits.join(" · "))+'</div>':'');}
+  else{const g=r.g,bits=[];if(g.read)bits.push(g.read+" read");if(g.held)bits.push(g.held+" held back");if(g.failed)bits.push(g.failed+" failed");
+    sub=listsMailLine(g,g.by_seat===USER);
+    type='<span class="pill info">Email</span>';
+    prog='<div class="lprog"><b>'+(g.sent||0)+'</b> of '+(g.people||0)+' sent</div>'+bar(g.sent||0,g.people||0)+(bits.length?'<div class="lvsub">'+esc(bits.join(" · "))+'</div>':'');}
+  return '<tr data-act="'+(r.k==="call"?"listgo":"emaillist")+'" data-id="'+esc(r.id)+'">'+
+    '<td><div class="lvname">'+esc(r.name||"(no name)")+'</div>'+(sub?'<div class="lvsub">'+esc(sub)+'</div>':'')+'</td>'+
+    '<td>'+type+'</td>'+
+    '<td style="white-space:nowrap">'+esc(listsDay(r.started))+(r.worked?'':'<div class="lvsub">not started</div>')+'</td>'+
+    '<td class="lprogc">'+prog+'</td>'+
+    '<td>'+listsWhoTag(r.forId)+(r.from?'<div class="lvsub">from '+esc(r.from===USER?"you":shortName(r.from))+'</div>':'')+'</td></tr>';}
+function listsBoxHTML(building){
+  const rows=listsRows(),me=ownOnly();
+  const seats=uniqIds(myLists().map(l=>l.assignee||l.by).concat(myLists().map(l=>l.by),(LMM.lists||[]).filter(listsMailShow).map(g=>g.by_seat))).filter(id=>id&&teamById(id).id);
+  const groups=[];
+  if(!me)groups.push(fltGroup("Whose","listwho",[["","Everyone"]].concat(seats.includes(USER)?[[USER,"Mine"]]:[],seats.filter(id=>id!==USER).map(id=>[id,shortName(id)])),logState.listWho||"",""));
+  groups.push(fltGroup("Type","listtype",[["","Call and email"],["call","Call lists"],["email","Email lists"]],logState.listType||"",""));
+  FLT_RESET.lists=()=>{logState.listWho="";logState.listType="";};
+  let h='<div class="lvhead" style="margin:0 0 10px"><div class="sech">'+(me?"Your lists":"Lists")+' <span class="cnt">'+rows.length+'</span></div>'+filterBar("lists",groups)+
+    (building?'':'<button class="btn sm coral" data-act="listnew" style="margin-left:auto">'+svg("plus")+' New call list</button>')+'</div>';
+  const loading=!LMM.lists&&LMM.busy;
+  if(!rows.length)h+='<div class="empty" style="padding:16px">'+(loading?'Loading…':(logState.listType||logState.listWho?'No lists match that filter.':'No lists yet. Ask TQbot for one, or build one with New call list.'))+'</div>';
+  else h+='<div class="tablewrap"><table class="lv llists"><thead><tr><th>List</th><th>Type</th><th>Started</th><th>Progress</th><th>For</th></tr></thead><tbody>'+rows.map(listsRowHTML).join("")+'</tbody></table></div>';
+  if(loading&&rows.length)h+='<p class="t2" style="margin:8px 2px">Loading email lists…</p>';
+  if(LMM.err)h+='<p class="t2" style="margin:8px 2px;white-space:normal">Email lists didn&#39;t load ('+esc(LMM.err)+'). <button class="lnk" data-act="listsmailretry">Try again</button></p>';
+  return h;}
+/* an email list: each email in it and who got it (mail-merge {action:"lists", jobs}) */
+const EL_ST={sent:["Sent","ok"],held:["Held back","warn"],failed:["Didn't go out","dang"],ready:["Waiting","gray"],sending:["Sending","info"],drafting:["Saving draft","info"],drafted:["In Drafts","info"],discarded:["Draft deleted","gray"]};
+const EL_JOB={awaiting:"Waiting for Send",sending:"Sending",done:"Sent",cancelled:"Cancelled",scheduled:"Scheduled",drafting:"Saving drafts",drafted:"In Outlook Drafts"};
+async function emailListSheet(gkey){const g=(LMM.lists||[]).find(x=>x.gkey===gkey);if(!g){toast("That list isn't loaded yet");return;}
+  openSheet('<h2>'+esc(listsName(g.name))+'</h2><p class="t2" style="margin:0 0 10px;white-space:normal">Email list · from '+esc(g.by_seat===USER?"you":teamById(g.by_seat).name||g.from_email)+' · started '+esc(listsDay(g.first_at))+'</p>'+
+    '<div class="kpis" style="margin-bottom:12px"><div class="kpi"><b>People</b><span>'+(g.people||0)+'</span><small></small></div><div class="kpi"><b>Sent</b><span>'+(g.sent||0)+'</span><small></small></div>'+
+    '<div class="kpi"><b>Read</b><span>'+(g.read||0)+'</span><small>opened it</small></div>'+(g.held?'<div class="kpi warn"><b>Held back</b><span>'+g.held+'</span><small></small></div>':'')+'</div>'+
+    '<div id="elBody"><p class="t2">Loading…</p></div>');
+  const r=await mergeApi({action:"lists",jobs:g.job_ids||[]});
+  const b=document.getElementById("elBody");if(!b)return;
+  if(!r||!r.ok){b.innerHTML='<p class="t2" style="white-space:normal">Couldn&#39;t load who got it ('+esc((r&&r.error)||"error")+').</p>';return;}
+  const jobs=r.jobs||[],items=r.items||[];
+  const rank={sent:6,failed:5,sending:4,drafted:3,drafting:3,ready:2,held:1,discarded:0};
+  const ppl={};items.forEach(i=>{const e=String(i.email||"").toLowerCase();if(!e)return;const p=ppl[e]||(ppl[e]={email:i.email,name:i.name||"",company:i.company||"",st:"",sentAt:"",openedAt:"",why:"",n:0});
+    if((rank[i.status]||0)>(rank[p.st]||-1)){p.st=i.status;p.why=i.why||i.err||"";}
+    if(i.status==="sent"){p.n++;if(!p.sentAt||i.sent_at<p.sentAt)p.sentAt=i.sent_at;}
+    if(i.opened_at&&(!p.openedAt||i.opened_at<p.openedAt))p.openedAt=i.opened_at;
+    if(!p.name&&i.name)p.name=i.name;if(!p.company&&i.company)p.company=i.company;});
+  const list=Object.values(ppl).sort((a,b)=>(rank[b.st]||0)-(rank[a.st]||0)||String(a.name||a.email).localeCompare(String(b.name||b.email)));
+  const pid=e=>{const p=DB.people.find(x=>(x.email||"").toLowerCase()===String(e).toLowerCase());return p?p.id:"";};
+  const waiting=jobs.find(j=>j.status==="awaiting"&&j.by_seat===USER);
+  let h='<div class="sectlabel" style="margin-top:4px">Emails <span class="cnt">'+jobs.length+'</span></div><div class="list">'+jobs.map(j=>'<div class="tk"><div class="grow" style="min-width:0"><p class="t1" style="font-size:14px">'+esc(listsName(j.subject))+'</p>'+
+    '<p class="t2">'+esc((EL_JOB[j.status]||j.status)+" · "+(j.status==="scheduled"&&j.send_after?"goes out "+listsDay(j.send_after):listsDay(j.done_at||j.confirmed_at||j.created_at)))+'</p></div></div>').join("")+'</div>';
+  if(waiting)h+='<button class="btn coral block" data-act="emaillistbot" data-id="'+esc(waiting.id)+'" style="margin:4px 0 8px">'+svg("mail")+' Open in TQbot to send it</button>';
+  h+='<div class="sectlabel">Who got it <span class="cnt">'+list.length+'</span></div><div class="list">'+list.map(p=>{const st=EL_ST[p.st]||[p.st||"—","gray"],id=pid(p.email);
+    return '<div class="tk"><div class="grow" style="min-width:0"><p class="t1" style="font-size:14px">'+(id?'<a href="#" data-act="personpeek" data-id="'+esc(id)+'" style="color:inherit">'+esc(p.name||p.email)+'</a>':esc(p.name||p.email))+'</p>'+
+      '<p class="t2" style="white-space:normal">'+esc([p.company,p.name?p.email:""].filter(Boolean).join(" · "))+(p.st==="held"&&p.why?' · '+esc(p.why):'')+'</p></div>'+
+      '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%"><span class="pill '+st[1]+'">'+esc(st[0])+(p.sentAt?' '+mdStamp(p.sentAt):'')+(p.n>1?' · '+p.n:'')+'</span>'+(p.openedAt?'<span class="pill info">Read '+mdStamp(p.openedAt)+'</span>':'')+'</div></div>';}).join("")+'</div>';
+  b.innerHTML=h;}
 function viewList(id){
   ensureLists();const l=DB.lists.find(x=>x.id===id&&!x.removed);
   if(!l){curList=null;return viewLists();}
-  const done=l.items.filter(x=>x.done).length,pct=l.items.length?Math.round(done/l.items.length*100):0;
+  if(listMine(l))setTimeout(()=>listMailSync(l.id),0);
+  const K=listCounts(l),done=K.done,pct=K.n?Math.round(done/K.n*100):0;
   const F=new Set(l.fields);
   let h='';
   h+='<div class="reccard"><div class="row"><div class="grow"><p class="t1" style="font-size:18px">'+esc(l.name)+'</p>'+
-   '<p class="t2">'+done+' / '+l.items.length+' called · by '+esc(shortName(l.by))+'</p></div>'+
+   '<p class="t2">'+done+' / '+K.n+' reached · '+K.called+' called · '+K.emailed+' emailed'+(K.read?' · '+K.read+' read':'')+' · '+K.replied+' replied · by '+esc(shortName(l.by))+'</p></div>'+
    '<button class="tkdel" data-act="listdel" data-id="'+l.id+'" aria-label="Delete list" title="Delete list">'+svg("x")+'</button></div>'+
    '<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'+
    '<div class="qa-types" style="margin-top:12px"><span class="t2" style="align-self:center">Push to</span>'+
     TEAM.filter(t=>t.id!==USER&&t.id!=="laresa"&&(!t.vacant||l.assignee===t.id)).map(t=>{const r=userRegion(t.id);
      return '<span class="qchip'+(l.assignee===t.id?" on":"")+'" data-act="listpush" data-id="'+l.id+'" data-v="'+t.id+'">'+esc(t.name.split(" ")[0]+(t.id==="johnm"?" M.":t.id==="john"?" C.":""))+(r?' ('+r+')':'')+'</span>';}).join("")+'</div>'+
+   (botAccess()&&l.items.some(x=>x.email)?'<div class="lacts" style="margin-top:12px"><button class="btn sm coral" data-act="listcamp" data-id="'+l.id+'">'+svg("mail")+' Email everyone on this list</button>'+
+    '</div>':'')+
    '</div>';
   h+='<div class="list">'+l.items.map((it,i)=>{
     const bits=[];
@@ -10830,14 +11264,20 @@ function viewList(id){
     if(F.has("role")&&it.role)bits.push(esc(it.role));
     if(F.has("city")&&it.city)bits.push(esc(it.city));
     if(F.has("state")&&it.state)bits.push(esc(it.state));
-    const noPhone=F.has("phone")&&!it.phone;
-    if(F.has("phone")&&it.phone)bits.push('<a href="tel:'+esc(String(it.phone).replace(/[^\d+]/g,""))+'" style="color:var(--info-t)">'+esc(it.phone)+'</a>');
-    if(noPhone)bits.push('<span style="color:var(--dang-t)">(no number found)</span>');
-    if(F.has("email")&&it.email)bits.push('<a href="mailto:'+esc(it.email)+'" style="color:var(--info-t)">'+esc(it.email)+'</a>');
+    const noPhone=!it.phone;
+    if(F.has("phone")&&it.phone)bits.push(esc(it.phone));
+    if(F.has("phone")&&noPhone)bits.push('<span style="color:var(--dang-t)">(no number found)</span>');
+    if(F.has("email")&&it.email)bits.push(esc(it.email));
+    const st=listRowStatus(it);
     return '<div class="card" style="padding:12px 14px'+(it.done?';opacity:.6':'')+'"><div class="row" style="align-items:flex-start">'+
      '<button class="chk'+(it.done?" on":"")+'" data-act="listdone" data-id="'+l.id+'" data-i="'+i+'" style="margin-top:2px">'+(it.done?svg("check"):"")+'</button>'+
      '<div class="grow" style="min-width:0"><p class="t1" style="font-size:14.5px'+(it.done?';text-decoration:line-through':'')+'">'+(it.pid?'<a href="#" data-act="personpeek" data-id="'+esc(it.pid)+'" style="color:inherit">'+esc(it.name)+'</a>':esc(it.name))+'</p>'+
      (bits.length?'<p class="t2" style="white-space:normal">'+bits.join(" · ")+'</p>':'')+
+     (st?'<p class="t2 lstat" style="white-space:normal">'+st+'</p>':'')+
+     '<div class="lacts">'+
+      (it.phone?'<button class="btn sm" data-act="listcall" data-id="'+l.id+'" data-i="'+i+'">'+svg("phone")+' Call</button>':'')+
+      (it.email?'<button class="btn sm" data-act="listemail" data-id="'+l.id+'" data-i="'+i+'">'+svg("mail")+' Email</button>':'')+
+     '</div>'+
      '<div style="display:flex;gap:8px;margin-top:8px">'+
       (noPhone?'<input class="f" id="lphone_'+l.id+'_'+i+'" inputmode="tel" placeholder="Enter number…" autocomplete="off" style="margin:0;padding:9px 12px;font-size:13.5px;width:150px;flex:none">':'')+
       '<input class="f" id="lnote_'+l.id+'_'+i+'" value="'+esc(it.note||"")+'" placeholder="Note after the call…" autocomplete="off" style="margin:0;padding:9px 12px;font-size:13.5px;flex:1;min-width:0">'+
@@ -14907,13 +15347,160 @@ const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity"
 const BOT={open:false,busy:false,msgs:[],ui:[],cards:{},held:null,notes:[],off:"",user:"",n:0};
 function botAccess(u){u=u||USER;return !!u&&!vacant(u)&&!DIALER_HUB;}
 function botStoreKey(){return BOT_STORE+":"+USER;}
-function botLoad(){if(BOT.user===USER)return;Object.assign(BOT,{msgs:[],ui:[],cards:{},held:null,notes:[],off:"",user:USER,busy:false});
-  try{const j=JSON.parse(localStorage.getItem(botStoreKey())||"null");if(j&&Array.isArray(j.msgs)){BOT.msgs=j.msgs;BOT.ui=j.ui||[];BOT.cards=j.cards||{};BOT.held=j.held||null;BOT.notes=j.notes||[];}
-    BOT.open=localStorage.getItem(BOT_STORE+":open")==="1"&&window.innerWidth>900;}catch(e){}}
-function botSave(){try{const s=JSON.stringify({msgs:BOT.msgs,ui:BOT.ui.slice(-200),cards:BOT.cards,held:BOT.held,notes:BOT.notes});
+function botLoad(){if(BOT.user===USER)return;Object.assign(BOT,{msgs:[],ui:[],cards:{},held:null,notes:[],off:"",user:USER,busy:false,cid:"",hist:null,view:null,pullAt:0,sideQ:"",ren:"",lon:false});
+  try{const j=JSON.parse(localStorage.getItem(botStoreKey())||"null");if(j&&Array.isArray(j.msgs)){BOT.msgs=j.msgs;BOT.ui=j.ui||[];BOT.cards=j.cards||{};BOT.held=j.held||null;BOT.notes=j.notes||[];BOT.cid=j.cid||"";}
+    BOT.open=localStorage.getItem(BOT_STORE+":open")==="1"&&window.innerWidth>900;}catch(e){}
+  botHistLoad();}
+function botSaveLocal(){try{const s=JSON.stringify({cid:BOT.cid||"",msgs:BOT.msgs,ui:BOT.ui.slice(-200),cards:BOT.cards,held:BOT.held,notes:BOT.notes});
   if(s.length<600000)localStorage.setItem(botStoreKey(),s);else localStorage.removeItem(botStoreKey());}catch(e){}}
-function botReset(){Object.assign(BOT,{msgs:[],ui:[],cards:{},held:null,notes:[],off:""});botSave();botPaint();const i=document.getElementById("tqbIn");if(i)i.focus();}
-function botToggle(on){if(!botAccess())return;botLoad();BOT.open=on==null?!BOT.open:!!on;
+function botSave(){botSaveLocal();botHistSoon();}
+/* past chats (Max, 2026-12-08: "TQbot should be able to go back to old chats"): every chat is kept on this device in IndexedDB
+   (autotq_book › kv › autotq_bot_hist:<seat>, newest first, BOT_HIST_MAX of them) — New chat starts a fresh one and the old one stays
+   under Past chats, where a tap reopens it with its cards and answers, ready to carry on. */
+const BOT_HIST_MAX=40,BOT_HIST_ALL=300;
+function botHistKey(){return "autotq_bot_hist:"+USER;}
+/* synced history (Max, 2026-12-08: "save all of the chats automatically just like chatgpt or claude… a tab on the left that says TQ bot").
+   Every chat also lives in public.tq_chats (one row per chat, owner-only RLS: a person reads and writes only rows under their own
+   sign-in email). The device keeps the full text of the BOT_HIST_MAX newest; older ones are stubs (title + date) whose text is
+   fetched when opened. A chat changed here is "dirty" until its upsert lands; deletes wait in autotq_bot_del:<seat> until the server
+   has them. Pull = the list (no text), on open, on focus and at most every 20 s while TQbot shows. */
+const TQC_PATH="/rest/v1/tq_chats";
+function botDelKey(){return "autotq_bot_del:"+USER;}
+function botDelQ(){try{const a=JSON.parse(localStorage.getItem(botDelKey())||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}}
+function botDelSet(a){try{localStorage.setItem(botDelKey(),JSON.stringify(a.slice(-200)));}catch(e){}}
+function botSig(d){try{return JSON.stringify(d).length;}catch(e){return 0;}}
+function botCloudData(c){ /* what goes to the server: the chat with photos taken out */
+  const d=c.data||{},clean=JSON.parse(JSON.stringify({msgs:d.msgs||[],ui:d.ui||[],cards:d.cards||{},held:d.held||null,notes:d.notes||[]},(k,v)=>{
+    if(k==="img"&&typeof v==="string"&&v.startsWith("data:"))return "";
+    if(v&&typeof v==="object"&&v.type==="image"&&v.source)return {type:"text",text:"[business card photo]"};
+    return v;}));
+  clean.at=c.at;clean.n=c.n||0;return clean;}
+function botCloudOk(){return authed()&&SYNC.online!==false&&!!listMyEmail();}
+async function botCloudPull(force){
+  if(!Array.isArray(BOT.hist)||!botCloudOk()||BOT.pulling)return;
+  if(!force&&Date.now()-(BOT.pullAt||0)<20000)return;
+  BOT.pulling=true;BOT.pullAt=Date.now();const u=USER;
+  try{
+    const r=await supa(TQC_PATH+"?select=id,title,named,asks,updated_at,at:data->at,n:data->n&order=updated_at.desc&limit="+BOT_HIST_ALL);
+    if(!r.ok||BOT.user!==u)return;
+    const rows=await r.json();if(!Array.isArray(rows)||BOT.user!==u)return;
+    const dq=new Set(botDelQ()),seen=new Set();let changed=false;
+    rows.forEach(s=>{if(dq.has(s.id))return;seen.add(s.id);
+      const l=BOT.hist.find(c=>c.id===s.id),at=+s.at||Date.parse(s.updated_at)||Date.now();
+      if(!l){BOT.hist.push({id:s.id,title:s.title||"Chat",named:!!s.named,asks:s.asks||0,at:at,n:+s.n||0,sv:s.updated_at,data:null});changed=true;return;}
+      if(l.dirty||l.sv===s.updated_at)return;
+      Object.assign(l,{title:s.title||l.title,named:!!s.named,asks:s.asks||l.asks,at:at,n:+s.n||l.n,sv:s.updated_at});changed=true;
+      if(l.id===BOT.cid){if(!BOT.busy)botCloudFetch(l.id,true);}else l.data=null;});
+    BOT.hist=BOT.hist.filter(l=>{
+      if(seen.has(l.id))return true;
+      if(l.sv&&!l.dirty){changed=true;if(l.id===BOT.cid)BOT.cid="";return false;} /* deleted on another device */
+      if(l.data){l.dirty=true;}return true;}); /* only on this device so far: send it up */
+    if(dq.size)botCloudDelRetry();
+    if(changed){botHistSort();botHistPut(true);botSidePaint();if(BOT.view&&BOT.view.kind==="hist")botViewPaint();}
+    botCloudPushSoon(200);
+  }catch(e){}finally{BOT.pulling=false;}}
+async function botCloudFetch(id,liveSwap){
+  const r=await supa(TQC_PATH+"?id=eq."+encodeURIComponent(id)+"&select=data,updated_at,title,named,asks").catch(()=>null);
+  if(!r||!r.ok)return null;const j=await r.json().catch(()=>[]);const row=j&&j[0];if(!row)return null;
+  const l=Array.isArray(BOT.hist)&&BOT.hist.find(c=>c.id===id);if(!l)return row;
+  if(l.dirty)return row;
+  const d=row.data||{};l.data={msgs:d.msgs||[],ui:d.ui||[],cards:d.cards||{},held:d.held||null,notes:d.notes||[]};
+  l.sv=row.updated_at;l.sig=botSig(l.data);
+  if(liveSwap&&BOT.cid===id&&!BOT.busy&&!Object.values(BOT.cards).some(c=>c&&c.state==="open")){ /* the open chat moved on another device */
+    Object.assign(BOT,{msgs:l.data.msgs,ui:l.data.ui,cards:l.data.cards,held:l.data.held,notes:l.data.notes});botSaveLocal();botPaint();}
+  return row;}
+function botCloudPushSoon(ms){clearTimeout(BOT.cpt);BOT.cpt=setTimeout(botCloudPush,ms==null?1500:ms);}
+async function botCloudPush(){
+  if(!Array.isArray(BOT.hist)||!botCloudOk()||BOT.pushing)return;
+  const todo=BOT.hist.filter(c=>c.dirty&&c.data).slice(0,6);if(!todo.length)return;
+  BOT.pushing=true;const u=USER,me=listMyEmail();let again=false;
+  try{for(const c of todo){
+    const sig=c.sig,now=new Date().toISOString();
+    const body={email:me,id:c.id,title:String(c.title||"Chat").slice(0,200),named:!!c.named,asks:c.asks||0,data:botCloudData(c),updated_at:now};
+    const r=await supa(TQC_PATH+"?on_conflict=email,id&select=updated_at",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=representation"},body:JSON.stringify(body)}).catch(()=>null);
+    if(BOT.user!==u)return;
+    if(r&&r.ok){const j=await r.json().catch(()=>[]);c.sv=(j&&j[0]&&j[0].updated_at)||now;if(c.sig===sig)c.dirty=false;else again=true;}
+    else{BOT.pushFail=(BOT.pushFail||0)+1;break;}}
+  }finally{BOT.pushing=false;}
+  botHistPut(false);
+  if(again||BOT.hist.some(c=>c.dirty&&c.data))botCloudPushSoon(again?1500:Math.min(120000,5000*Math.pow(2,BOT.pushFail||0)));
+  else BOT.pushFail=0;}
+async function botCloudDel(id){
+  const q=botDelQ();if(!q.includes(id)){q.push(id);botDelSet(q);}
+  if(!botCloudOk())return;
+  const r=await supa(TQC_PATH+"?id=eq."+encodeURIComponent(id),{method:"DELETE"}).catch(()=>null);
+  if(r&&r.ok)botDelSet(botDelQ().filter(x=>x!==id));}
+function botCloudDelRetry(){botDelQ().forEach(id=>botCloudDel(id));}
+async function botCloudRename(id,title){
+  const c=Array.isArray(BOT.hist)&&BOT.hist.find(x=>x.id===id);if(!c)return;
+  c.title=title;c.named=true;botHistPut(true);botSidePaint();if(BOT.cid===id)botPageTitle();
+  if(!botCloudOk()){if(c.data)c.dirty=true;return;}
+  const now=new Date().toISOString();
+  const r=await supa(TQC_PATH+"?id=eq."+encodeURIComponent(id)+"&select=updated_at",{method:"PATCH",headers:{"Prefer":"return=representation"},body:JSON.stringify({title:title,named:true,updated_at:now})}).catch(()=>null);
+  const j=r&&r.ok?await r.json().catch(()=>[]):null;
+  if(j&&j[0])c.sv=j[0].updated_at;else if(c.data){c.dirty=true;botCloudPushSoon();}
+  botHistPut(false);}
+function botHistSort(){BOT.hist.sort((a,b)=>b.at-a.at);
+  BOT.hist.forEach((c,i)=>{if(i>=BOT_HIST_MAX&&c.data&&c.sv&&!c.dirty&&c.id!==BOT.cid)c.data=null;});
+  if(BOT.hist.length>BOT_HIST_ALL)BOT.hist=BOT.hist.filter((c,i)=>i<BOT_HIST_ALL||c.dirty||c.id===BOT.cid);}
+function botHistLoad(){const u=USER;BOT.hist=BOT.hist||null;
+  try{bookStore("readonly").then(st=>new Promise((res,rej)=>{const q=st.get(botHistKey());q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error);}))
+    .then(v=>{if(BOT.user!==u)return;let a=[];try{a=v?JSON.parse(v):[];}catch(e){}BOT.hist=Array.isArray(a)?a:[];botHistPut(true);if(BOT.view&&BOT.view.kind==="hist")botViewPaint();botSidePaint();botCloudPull(true);})
+    .catch(()=>{BOT.hist=BOT.hist||[];});}catch(e){BOT.hist=[];}}
+function botChatTitle(){const m=BOT.ui.find(u=>u.k==="me");if(!m)return "";const t=String(m.t||"").replace(/\s+/g," ").trim();return t?(t.length>70?t.slice(0,68)+"…":t):(m.img?"Business card photo":"Chat");}
+/* the current chat into the history (only once it has a question in it) */
+function botHistPut(now){if(!Array.isArray(BOT.hist))return;const title=botChatTitle();
+  if(title){if(!BOT.cid)BOT.cid="bc"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+    const old=BOT.hist.find(c=>c.id===BOT.cid),n=BOT.ui.length;
+    const data={msgs:BOT.msgs,ui:BOT.ui.slice(-200),cards:BOT.cards,held:BOT.held,notes:BOT.notes},sig=botSig(data);
+    const same=!!old&&old.sig===sig&&!!old.data;
+    const rec={id:BOT.cid,title:old&&old.named?old.title:title,named:!!(old&&old.named),at:old&&old.n===n?old.at:Date.now(),n:n,asks:BOT.ui.filter(u=>u.k==="me").length,
+      data:data,sig:sig,sv:old?old.sv:"",dirty:same?!!old.dirty:true};
+    BOT.hist=[rec].concat(BOT.hist.filter(c=>c.id!==BOT.cid));botHistSort();
+    if(rec.dirty&&!same)botCloudPushSoon();
+    if(!same)setTimeout(botSidePaint,0);}
+  clearTimeout(BOT.hst);const write=()=>{const s=JSON.stringify(BOT.hist);bookStore("readwrite").then(st=>{st.put(s,botHistKey());}).catch(()=>{});};
+  if(now)write();else BOT.hst=setTimeout(write,800);}
+function botHistSoon(){if(!Array.isArray(BOT.hist))return;clearTimeout(BOT.hsd);BOT.hsd=setTimeout(()=>botHistPut(false),600);}
+async function botHistOpen(id){if(BOT.busy){toast("Wait for TQbot to finish");return;}if(!Array.isArray(BOT.hist))return;
+  const c=BOT.hist.find(x=>x.id===id);if(!c)return;
+  if(!c.data){if(!botCloudOk()){toast("You're offline — that chat opens once you're back");return;}
+    BOT.opening=id;botSidePaint();const row=await botCloudFetch(id,false);BOT.opening="";
+    if(!c.data){botSidePaint();toast(row?"Couldn't open that chat":"Couldn't reach the server — try again");return;}}
+  botHistPut(true); /* the chat you're leaving is kept first */
+  BOT.lon=false;
+  const d=c.data||{};Object.assign(BOT,{cid:c.id,msgs:d.msgs||[],ui:d.ui||[],cards:d.cards||{},held:d.held||null,notes:d.notes||[],off:"",retry:false,view:null,scrollEnd:true});
+  botSave();botViewPaint();botPaint();botSidePaint();botPageTitle();
+  const bx=document.getElementById("tqbot");if(bx)bx.classList.remove("lon");}
+function botHistDel(id){if(!Array.isArray(BOT.hist))return;const c=BOT.hist.find(x=>x.id===id);if(!c)return;
+  if(!confirm('Delete the chat "'+c.title+'"? It goes from every device you use. Anything you saved from it stays in the CRM.'))return;
+  BOT.hist=BOT.hist.filter(x=>x.id!==id);botCloudDel(id);
+  if(BOT.cid===id){Object.assign(BOT,{cid:"",msgs:[],ui:[],cards:{},held:null,notes:[],off:"",retry:false});botSave();botPaint();botPageTitle();}
+  botHistPut(true);botViewPaint();botSidePaint();}
+function botHistDay(ms){const d=new Date(ms),t=new Date(),y=new Date(Date.now()-864e5),same=(a,b)=>a.toDateString()===b.toDateString();
+  const tm=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  return same(d,t)?"Today "+tm:same(d,y)?"Yesterday "+tm:d.toLocaleDateString([],{month:"short",day:"numeric"})+(d.getFullYear()!==t.getFullYear()?", "+d.getFullYear():"");}
+function botHistPaint(el){const V=BOT.view,q=String(V.q||"").trim().toLowerCase();
+  const all=Array.isArray(BOT.hist)?BOT.hist:null,list=all?all.filter(c=>!q||c.title.toLowerCase().includes(q)||(c.data&&(c.data.ui||[]).some(u=>(u.k==="me"||u.k==="bot")&&String(u.t||"").toLowerCase().includes(q)))):[];
+  let h='<div class="tqvh"><button class="tqvback" data-bact="viewback">'+svg("chevL")+'Back</button><b>Past chats</b></div>'+
+    '<div class="tqvs"><div class="tqhq"><input class="f" id="tqbHistQ" placeholder="Search your chats" value="'+esc(V.q||"")+'" autocomplete="off"></div>';
+  if(!all)h+='<p class="t2" style="padding:16px">Loading…</p>';
+  else if(!list.length)h+='<p class="t2" style="padding:16px;white-space:normal">'+(all.length?'No chat matches that.':'No past chats yet. Each chat you start is kept here.')+'</p>';
+  else h+='<div class="tqhl">'+list.map(c=>'<div class="tqhr'+(c.id===BOT.cid?" on":"")+'"><button class="tqho" data-bact="chatopen" data-cid="'+esc(c.id)+'">'+
+      '<b>'+esc(c.title)+'</b><span>'+esc(botHistDay(c.at))+' · '+(c.asks||1)+' question'+((c.asks||1)===1?"":"s")+(c.id===BOT.cid?' · open now':'')+'</span></button>'+
+      '<button class="ibtn" data-bact="chatdel" data-cid="'+esc(c.id)+'" title="Delete this chat" aria-label="Delete this chat">'+svg("x")+'</button></div>').join("")+'</div>';
+  el.innerHTML=h+'</div>';el.classList.add("on");el.setAttribute("aria-hidden","false");
+  const i=document.getElementById("tqbHistQ");if(i&&V.focus){i.focus();try{i.setSelectionRange(i.value.length,i.value.length);}catch(e){}V.focus=false;}}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="tqbHistQ"&&BOT.view&&BOT.view.kind==="hist"){BOT.view.q=e.target.value;BOT.view.focus=true;botViewPaint();}});
+function botReset(){botHistPut(true);Object.assign(BOT,{cid:"",msgs:[],ui:[],cards:{},held:null,notes:[],off:"",retry:false,lon:false});botSave();botPaint();botSidePaint();botPageTitle();
+  const bx=document.getElementById("tqbot");if(bx)bx.classList.remove("lon");const i=document.getElementById("tqbIn");if(i)i.focus();}
+function botPageOn(){return view==="tqbot"&&!DIALER_HUB&&botAccess()&&authed();}
+function botShown(){return botPageOn()||!!BOT.open;}
+function botToggle(on){if(!botAccess())return;botLoad();
+  if(botPageOn()&&on!==false){if(BOT.open){BOT.open=false;try{localStorage.setItem(BOT_STORE+":open","0");}catch(e){}}
+    if(authed()&&(!BOT.mergeAt||Date.now()-BOT.mergeAt>60000))setTimeout(()=>botMergeLoad(),0);
+    setTimeout(()=>{const i=document.getElementById("tqbIn");if(i)i.focus();},30);return;}
+  BOT.open=on==null?!BOT.open:!!on;
   if(BOT.open&&authed()&&(!BOT.mergeAt||Date.now()-BOT.mergeAt>60000))setTimeout(()=>botMergeLoad(),0);
   try{localStorage.setItem(BOT_STORE+":open",BOT.open?"1":"0");}catch(e){}
   botAfterRender();if(BOT.open){botPaint();setTimeout(()=>{const i=document.getElementById("tqbIn");if(i)i.focus();},30);}}
@@ -14922,21 +15509,81 @@ function botAfterRender(){
   if(ok&&!BOT.mergeChecked){BOT.mergeChecked=true;const qs=new URLSearchParams(location.search),mid=qs.get("merge");
     if(mid){qs.delete("merge");try{history.replaceState(null,"",location.pathname+(qs.toString()?"?"+qs:"")+location.hash);}catch(e){}
       BOT.mergeAt=Date.now();setTimeout(()=>{botToggle(true);botMergeLoad(mid);},300);}}
-  document.body.classList.toggle("tqbon",ok&&BOT.open);
-  const tb=document.querySelector('[data-act="tqbot"]');if(tb)tb.classList.toggle("on",ok&&BOT.open);
-  if(!ok||!BOT.open){if(el)el.remove();return;}
-  if(!el){el=document.createElement("aside");el.id="tqbot";el.className="tqb";el.setAttribute("aria-label","TQbot");
+  const mode=!ok?"":botPageOn()?"pg":BOT.open?"panel":"";
+  document.body.classList.toggle("tqbon",mode==="panel");
+  document.body.classList.toggle("tqbpg",mode==="pg");
+  const tb=document.querySelector('[data-act="tqbot"]');if(tb)tb.classList.toggle("on",mode==="panel");
+    if(el&&el.dataset.mode!==mode){const ti=document.getElementById("tqbIn");BOT.draft=ti?ti.value:"";el.remove();el=null;if(BOT.ro)BOT.ro.disconnect();}
+  if(!mode)return;
+  if(mode==="pg"){
+    if(BOT.view&&BOT.view.kind==="hist")BOT.view=null; /* the side list is the past chats here */
+    if(!el){el=document.createElement("aside");el.id="tqbot";el.className="tqb pg";el.dataset.mode="pg";el.setAttribute("aria-label","TQbot");
+      el.innerHTML='<div class="tqpside" id="tqpSide"><div class="tqpsh"><button class="btn coral" data-bact="new">'+svg("plus")+'<span>New chat</span></button></div>'+
+        '<div class="tqhq"><input class="f" id="tqpQ" placeholder="Search your chats" autocomplete="off"></div><div class="tqpl" id="tqpList"></div></div>'+
+        '<div class="tqpmain"><div class="tqbh"><button class="ibtn tqbplist" data-bact="plist" title="Your chats" aria-label="Your chats">'+svg("chat")+'</button>'+
+        '<span class="tqbav">'+BRAND_MARK+'</span><div class="grow"><b id="tqpTitle">New chat</b><span>Ask anything. You check every save.</span></div>'+
+        (window.speechSynthesis?'<button class="ibtn tqbspk" data-bact="voice" aria-pressed="'+botVoiceOn()+'" title="'+(botVoiceOn()?"Stop reading answers aloud":"Read answers aloud")+'" aria-label="Read answers aloud">'+svg("spk")+'</button>':'')+
+        '<button class="ibtn" data-bact="new" title="New chat" aria-label="New chat">'+svg("plus")+'</button></div>'+
+        '<div class="tqbs" id="tqbScroll"></div><div class="tqbv" id="tqbView" aria-hidden="true"></div>'+botFootHTML()+'</div>';
+      document.body.appendChild(el);const q=document.getElementById("tqpQ");if(q)q.value=BOT.sideQ||"";
+      const ti=document.getElementById("tqbIn");if(ti&&BOT.draft){ti.value=BOT.draft;botGrow(ti);}BOT.draft="";
+      botPaint();botSidePaint();botPageTitle();botCloudPull(false);
+      if(window.innerWidth>640)setTimeout(()=>{const i=document.getElementById("tqbIn");if(i&&!document.querySelector(".scrim"))i.focus();},40);}
+    el.classList.toggle("lon",!!BOT.lon);
+    botPagePlace();botPageWatch();return;}
+  if(!el){el=document.createElement("aside");el.id="tqbot";el.className="tqb";el.dataset.mode="panel";el.setAttribute("aria-label","TQbot");
     el.innerHTML='<div class="tqbh"><span class="tqbav">'+BRAND_MARK+'</span><div class="grow"><b>TQbot</b><span>Ask anything. You check every save.</span></div>'+
       (window.speechSynthesis?'<button class="ibtn tqbspk" data-bact="voice" aria-pressed="'+botVoiceOn()+'" title="'+(botVoiceOn()?"Stop reading answers aloud":"Read answers aloud")+'" aria-label="Read answers aloud">'+svg("spk")+'</button>':'')+
+      '<button class="ibtn" data-bact="chats" title="Past chats" aria-label="Past chats">'+svg("clock")+'</button>'+
       '<button class="ibtn" data-bact="new" title="New chat" aria-label="New chat">'+svg("plus")+'</button>'+
+      '<button class="ibtn tqbfull" data-bact="full" title="Open TQbot full page" aria-label="Open TQbot full page">'+svg("expand")+'</button>'+
       '<button class="ibtn" data-bact="close" title="Close (Ctrl+J)" aria-label="Close">'+svg("x")+'</button></div>'+
-      '<div class="tqbs" id="tqbScroll"></div><div class="tqbv" id="tqbView" aria-hidden="true"></div>'+
-      '<div class="tqbf"><button class="ibtn tqbcam" data-bact="photo" title="Add a business card photo" aria-label="Add a business card photo">'+svg("camera")+'</button>'+
-      '<input type="file" id="tqbPhoto" accept="image/*" hidden><textarea id="tqbIn" rows="1" placeholder="Ask TQbot anything" autocomplete="off"></textarea>'+
-      (dictOk()?'<button class="ibtn tqbmic" data-bact="mic" title="Talk instead of typing" aria-label="Dictate" aria-pressed="false">'+svg("mic")+'</button>':'')+
-      '<button class="btn coral" data-bact="send" title="Send (Enter)" aria-label="Send">'+svg("arrow")+'</button></div>';
-    document.body.appendChild(el);botPaint();}
+      '<div class="tqbs" id="tqbScroll"></div><div class="tqbv" id="tqbView" aria-hidden="true"></div>'+botFootHTML();
+    document.body.appendChild(el);const ti=document.getElementById("tqbIn");if(ti&&BOT.draft){ti.value=BOT.draft;botGrow(ti);}BOT.draft="";botPaint();}
 }
+function botFootHTML(){return '<div class="tqbf"><button class="ibtn tqbcam" data-bact="photo" title="Add a business card photo" aria-label="Add a business card photo">'+svg("camera")+'</button>'+
+  '<input type="file" id="tqbPhoto" accept="image/*" hidden><textarea id="tqbIn" rows="1" placeholder="Ask TQbot anything" autocomplete="off"></textarea>'+
+  (dictOk()?'<button class="ibtn tqbmic" data-bact="mic" title="Talk instead of typing" aria-label="Dictate" aria-pressed="false">'+svg("mic")+'</button>':'')+
+  '<button class="btn coral" data-bact="send" title="Send (Enter)" aria-label="Send">'+svg("arrow")+'</button></div>';}
+/* the page sits over the work area: under the top bar, right of the sidebar, above the phone tab bar */
+function botPagePlace(){const el=document.getElementById("tqbot");if(!el||el.dataset.mode!=="pg")return;
+  const w=document.querySelector(".console>.work"),tb=document.querySelector(".work>.tbar"),nv=document.querySelector(".work>.nav");
+  const L=w?Math.max(0,w.getBoundingClientRect().left):0,T=tb?Math.max(0,tb.getBoundingClientRect().bottom):0;
+  let B=0;if(nv&&getComputedStyle(nv).display!=="none"){const r=nv.getBoundingClientRect();if(r.height)B=Math.max(0,window.innerHeight-r.top)+24;}
+  el.style.left=L+"px";el.style.top=T+"px";el.style.bottom=B+"px";}
+function botPageWatch(){
+  if(!BOT.ro&&window.ResizeObserver)BOT.ro=new ResizeObserver(()=>botPagePlace());
+  if(BOT.ro){BOT.ro.disconnect();[".console>.work",".work>.tbar",".console>.side"].forEach(q=>{const n=document.querySelector(q);if(n)BOT.ro.observe(n);});}
+  if(!BOT.rw){BOT.rw=true;window.addEventListener("resize",()=>botPagePlace());
+    window.addEventListener("focus",()=>{if(botShown())botCloudPull(false);});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&botShown())botCloudPull(false);});
+    document.addEventListener("transitionend",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("side"))botPagePlace();});}}
+function botPageTitle(){const t=document.getElementById("tqpTitle");if(!t)return;
+  const c=BOT.cid&&Array.isArray(BOT.hist)?BOT.hist.find(x=>x.id===BOT.cid):null;t.textContent=(c&&c.title)||botChatTitle()||"New chat";}
+/* the page's chat list: newest first, grouped by day, search, rename, delete */
+function botSideGroup(ms){const d=new Date(ms),t=new Date();t.setHours(0,0,0,0);const day=864e5,x=new Date(d);x.setHours(0,0,0,0);
+  const g=Math.round((t-x)/day);return g<=0?"Today":g===1?"Yesterday":g<7?"Previous 7 days":g<30?"Previous 30 days":d.toLocaleDateString([],{month:"long",year:"numeric"});}
+function botSidePaint(){const el=document.getElementById("tqpList");if(!el)return;botPageTitle();
+  const all=Array.isArray(BOT.hist)?BOT.hist:null,q=String(BOT.sideQ||"").trim().toLowerCase();
+  if(!all){el.innerHTML='<p class="t2" style="padding:12px 10px">Loading…</p>';return;}
+  const list=all.filter(c=>!q||String(c.title||"").toLowerCase().includes(q)||(c.data&&(c.data.ui||[]).some(u=>(u.k==="me"||u.k==="bot")&&String(u.t||"").toLowerCase().includes(q))));
+  if(!list.length){el.innerHTML='<p class="t2" style="padding:12px 10px;white-space:normal">'+(all.length?"No chat matches that.":"No chats yet. Ask TQbot something and it's kept here.")+'</p>';return;}
+  let h="",last="";
+  list.forEach(c=>{const g=botSideGroup(c.at);if(g!==last){h+='<div class="tqpg">'+esc(g)+'</div>';last=g;}
+    if(BOT.ren===c.id){h+='<div class="tqhr on"><input class="f tqpren" id="tqpRen" data-cid="'+esc(c.id)+'" value="'+esc(c.title||"")+'" maxlength="120" aria-label="Chat name"></div>';return;}
+    h+='<div class="tqhr'+(c.id===BOT.cid?" on":"")+'"><button class="tqho" data-bact="chatopen" data-cid="'+esc(c.id)+'" title="'+esc(c.title||"")+'">'+
+      '<b>'+esc(c.title||"Chat")+'</b><span>'+(BOT.opening===c.id?"Opening…":esc(botHistDay(c.at))+' · '+(c.asks||1)+' question'+((c.asks||1)===1?"":"s"))+'</span></button>'+
+      '<button class="ibtn" data-bact="chatren" data-cid="'+esc(c.id)+'" title="Rename" aria-label="Rename this chat">'+svg("edit")+'</button>'+
+      '<button class="ibtn" data-bact="chatdel" data-cid="'+esc(c.id)+'" title="Delete" aria-label="Delete this chat">'+svg("x")+'</button></div>';});
+  el.innerHTML=h;
+  const ri=document.getElementById("tqpRen");if(ri){ri.focus();ri.select();}}
+function botRenDone(save){const ri=document.getElementById("tqpRen");const id=BOT.ren;BOT.ren="";
+  if(save&&ri&&id){const v=ri.value.replace(/\s+/g," ").trim().slice(0,120);const c=BOT.hist&&BOT.hist.find(x=>x.id===id);if(v&&c&&v!==c.title){botCloudRename(id,v);return;}}
+  botSidePaint();}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="tqpQ"){BOT.sideQ=e.target.value;botSidePaint();}});
+document.addEventListener("keydown",e=>{const t=e.target;if(!t||t.id!=="tqpRen")return;
+  if(e.key==="Enter"){e.preventDefault();botRenDone(true);}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();botRenDone(false);}},true);
+document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="tqpRen"&&BOT.ren)setTimeout(()=>{if(BOT.ren)botRenDone(true);},0);});
 /* ---- the thread ---- */
 function botInline(s){return botLinks(s.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>"));}
 function botMd(s){const lines=esc(String(s||"").replace(/^#{1,6}\s+(.*)$/gm,"**$1**")).split(/\n/);let h="",ul=false;
@@ -15642,6 +16289,7 @@ function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips
   return h+'</div>';}
 /* the full previews inside the TQbot panel: the email as one person gets it (flip through them), and who it goes to (take people off) */
 function botViewPaint(){const el=document.getElementById("tqbView");if(!el)return;const V=BOT.view,c=V&&BOT.cards[V.cid];
+  if(V&&V.kind==="hist"){botHistPaint(el);return;}
   if(!V||!c||c.tool!=="propose_email"){el.classList.remove("on");el.setAttribute("aria-hidden","true");return;}
   const v=c.v,rs=botEmailRecips(v),sp=botEmailSplit(rs,200),chk=c.chk&&!c.chk.err?c.chk:null;
   const heldSet=new Set((chk?chk.held:[]).map(h=>String(h.email||"").toLowerCase())),ok=sp.send.filter(r=>!heldSet.has(r.email.toLowerCase()));
@@ -15681,7 +16329,10 @@ function botViewPaint(){const el=document.getElementById("tqbView");if(!el)retur
   if(fdata){const f=el.querySelector('[data-bf="'+fdata+'"]');if(f)f.focus();}}
 async function botEmailGo(c,mode){if(c.busy||c.state!=="open"||botMissing(c).length)return;c.busy=true;c.note="";botPaintCard(c);
   const v=c.v,rs=botEmailSplit(botEmailRecips(v),200).send;
-  const r=await mergeApi({action:"queue",mode:mode,subject:String(v.subject||"").trim(),html:botEmailHtml(v.body,USER),recipients:rs.map(x=>({email:x.email,name:x.name,type:""})),attach:botEmailAttach(v)});
+  const r=await mergeApi(Object.assign({action:"queue",mode:mode,subject:String(v.subject||"").trim(),html:botEmailHtml(v.body,USER),recipients:rs.map(x=>({email:x.email,name:x.name,type:""})),attach:botEmailAttach(v)},
+    v.listName?{campaign:v.listName,list:v.listName}:{}));
+  if(r.ok&&v.listId){const wl=(DB.lists||[]).find(x=>x.id===v.listId);if(wl&&mode!=="preview"){listStart(wl);save();}setTimeout(()=>listMailSync(v.listId,true),90000);}
+  if(r.ok)LMM.at=0; /* the Lists tab shows the new email list next time */
   c.busy=false;
   if(r.status===401||r.signin){c.note="Sign in again, then press it again.";botPaintCard(c);return;}
   if(!r.ok){c.note=(r.error||"That didn't go through.")+(r.needsPermission?" Preview first and Send now still work.":"");botSave();botPaintCard(c);return;}
@@ -15992,10 +16643,17 @@ function botLitHTML(v){const me=teamById(USER),email=Object.keys(TEAM_EMAILS).fi
 function botLitPage(c){const w=window.open("","_blank");if(!w){toast("Allow pop-ups to open the one-pager");return;}w.document.write(botLitHTML(c.v));w.document.close();}
 /* panel events: data-bact (its own attribute, so no clash with the app's data-act names) */
 document.addEventListener("click",e=>{
+  if(BOT.lon&&e.target&&e.target.closest&&e.target.closest("#tqbot .tqpmain")&&!e.target.closest("[data-bact]")){BOT.lon=false;const bx=document.getElementById("tqbot");if(bx)bx.classList.remove("lon");return;}
   const t=e.target.closest&&e.target.closest("[data-bact]");if(!t||!t.closest("#tqbot"))return;
   const a=t.dataset.bact,c=t.dataset.id?BOT.cards[t.dataset.id]:null;
   if(a==="close"){botToggle(false);return;}
-  if(a==="new"){if(BOT.busy)return;if(BOT.ui.length&&!confirm("Start a new chat? This one is cleared from TQbot (anything you saved stays in the CRM)."))return;botReset();return;}
+  if(a==="full"){BOT.open=false;try{localStorage.setItem(BOT_STORE+":open","0");}catch(x){}closeSheet();goView("tqbot");return;}
+  if(a==="plist"){BOT.lon=!BOT.lon;const bx=document.getElementById("tqbot");if(bx)bx.classList.toggle("lon",BOT.lon);if(BOT.lon)botSidePaint();return;}
+  if(a==="chatren"){BOT.ren=t.dataset.cid;botSidePaint();return;}
+  if(a==="new"){if(BOT.busy)return;const had=BOT.ui.some(u=>u.k==="me");botReset();if(had&&!botPageOn())toast("New chat. The last one is under Past chats.");return;}
+  if(a==="chats"){BOT.view={kind:"hist",q:"",focus:false};if(!Array.isArray(BOT.hist))botHistLoad();else botHistPut(true);botViewPaint();return;}
+  if(a==="chatopen"){botHistOpen(t.dataset.cid);return;}
+  if(a==="chatdel"){botHistDel(t.dataset.cid);return;}
   if(a==="send"){const i=document.getElementById("tqbIn");const v=i?i.value:"";if(i){i.value="";botGrow(i);}botSend(v);return;}
   if(a==="ask"){botSend(t.dataset.q);return;}
   if(a==="retry"){const l=BOT.msgs[BOT.msgs.length-1];if(l&&l.role==="user")botRun();else BOT.retry=false,botPaint();return;}
@@ -16044,7 +16702,7 @@ function botPaintCard(c){const el=document.querySelector('#tqbot .tqc[data-cid="
   botSaveSoon();}
 function botSaveSoon(){clearTimeout(BOT.st);BOT.st=setTimeout(botSave,400);}
 document.addEventListener("keydown",e=>{
-  if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==="j"&&USER&&authed()&&botAccess()){e.preventDefault();botToggle();return;}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&String(e.key).toLowerCase()==="j"&&USER&&authed()&&botAccess()){e.preventDefault();botToggle(botPageOn()?true:undefined);return;}
   if(e.target&&e.target.id==="tqbIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=e.target.value;e.target.value="";botGrow(e.target);botSend(v);}});
 
 /* ================= Calling from the CRM (Max, 2026-11-23: "in-CRM dialing for John Cornejo and John Morrison… every call
@@ -16167,6 +16825,7 @@ function tqcLog(P,out,note,cb){
   dialPushCall(c);
   const a=c.actId&&(DB.activities||[]).find(x=>x.id===c.actId);
   if(a){a.callVia=P.via;if(!out)a.note="Call · outcome not picked"+(c.note?" · "+c.note:"");}
+  listCallHook(c); /* a call started from a list row shows on that row */
   save();return c;}
 function tqcSave(){const P=TQC.pend;if(!P)return;
   if(!P.ent){P.name=val("tqcName");P.co=val("tqcCo");if(!P.name){toast("Add who it was");return;}}
@@ -16212,8 +16871,9 @@ function drvListen(ms){return new Promise(res=>{const R=window.SpeechRecognition
 function drvHush(){DRV.tk++;const r=DRV.rec;DRV.rec=null;try{if(r)r.abort();}catch(e){}try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 function drvStart(cid){const c=BOT.cards[cid];if(!c)return;
   if(TQC.call){toast("Finish the call you're on first");return;}if(TQC.pend){tqcSheet();toast("Save the last call first");return;}
+  if(c.state==="open"&&botListRows(c.v).length)botListSave(c); /* the list they call from is saved, so it's on the Lists tab and each call marks its row (2026-12-08) */
   const seen=new Set(),q=[];botListRows(c.v).forEach(r=>{const e=dialEntry(r.k,r.o);if(seen.has(e.key)||(e.rec&&e.rec.dnc))return;seen.add(e.key);q.push(e);});
-  Object.assign(DRV,{on:true,q:q,i:-1,phase:"",title:c.v.name||"Call list",log:[],skip:new Set(),done:new Set(),look:{},msg:"",heard:"",cid:cid,lookMsg:"",lookAt:Date.now()});
+  Object.assign(DRV,{on:true,q:q,i:-1,phase:"",title:c.v.name||"Call list",log:[],skip:new Set(),done:new Set(),look:{},msg:"",heard:"",cid:cid,lookMsg:"",lookAt:Date.now(),lid:(c.state==="saved"&&c.result&&c.result.id)||""});
   drvSay(" "); /* inside the tap, so phones let it talk later */
   if(TQC.state!=="ready")tqcInit();
   drvNext(true);}
@@ -16230,6 +16890,8 @@ async function drvAsk(say,ms,phase){const tk=++DRV.tk;await drvSay(say);if(tk!==
   if(phase==="next"){if(ans==="yes")drvCall();else if(ans==="skip")drvSkip();else if(ans==="no")drvPause();else{DRV.msg='Say "yes" to call, or tap Call.';drvPaint();}}
   else if(phase==="confirm"){if(ans==="yes"||ans==="skip")drvNext();else if(ans==="no")drvPause();else{DRV.msg='Say "yes" for the next one, or tap Next.';drvPaint();}}}
 async function drvCall(){const e=DRV.q[DRV.i];if(!e||!e.d)return;drvHush();DRV.phase="calling";DRV.msg="Calling…";DRV.heard="";drvPaint();
+  const L=DRV.lid&&(DB.lists||[]).find(x=>x.id===DRV.lid&&!x.removed); /* the call shows on the saved list's row (listCallHook) */
+  if(L){const i=L.items.findIndex(it=>(e.k==="p"&&it.pid===e.id)||(e.k==="lead"&&it.leadId===e.id)||(e.k==="cl"&&it.refId===e.id));if(i>-1)LIST_CALL={lid:L.id,i:i,d:dialDigits(e.raw||e.d),t:Date.now()};}
   await tqcStart(e.raw||e.d,e);
   if(DRV.phase==="calling"&&!TQC.call&&!TQC.pend){DRV.phase="next";DRV.msg="The call didn't start. Tap Call to try again.";drvPaint();}}
 function drvSkip(){const e=DRV.q[DRV.i];if(e)DRV.skip.add(e.key);drvNext();}
@@ -16586,7 +17248,9 @@ document.addEventListener("click",e=>{
   if(a==="oppLastPick"){const i=document.getElementById("oLastC");if(i)i.value=t.dataset.v;oppAutoNext("last");return;}
   if(a==="oppNextPick"){const i=document.getElementById("oNextA");if(i)i.value=t.dataset.v;oppAutoNext("next");return;}
   if(a==="oppWhenPick"){const i=document.getElementById("oNextAD");if(i)i.value=t.dataset.v;oppAutoNext("when");return;}
-  if(a==="oppConAdd"){logState.oppContacts=logState.oppContacts||[];if(!logState.oppContacts.some(x=>x.pid===id))logState.oppContacts.push({pid:id,role:t.dataset.v});const w=document.getElementById("oppCons");if(w)w.innerHTML=oppConChips();return;}
+  if(a==="oppConAdd"){logState.oppContacts=logState.oppContacts||[];if(!logState.oppContacts.some(x=>x.pid===id))logState.oppContacts.push({pid:id,role:t.dataset.v});oppConSugPaint();return;}
+  if(a==="oppConBoth"){const pr=oppConPair();if(!pr)return;logState.oppContacts=logState.oppContacts||[];
+    pr.forEach(x=>{if(!logState.oppContacts.some(y=>y.pid===x.p.id))logState.oppContacts.push({pid:x.p.id,role:x.role});});oppConSugPaint();toast("Added "+pr[0].p.name+" and "+pr[1].p.name);return;}
   if(a==="oppQtNext"){logState.oppQuoteNext=logState.oppQuoteNext===t.dataset.v?"":t.dataset.v;if(logState.oppQuoteNext)oppAutoNext("quote");return;}
   if(a==="oppNotePick"){const i=document.getElementById("oNotes");if(i){const v=i.value.trim();if(!v.includes(t.dataset.v))i.value=(v?v.replace(/[.\s]*$/,"")+". ":"")+t.dataset.v;}return;}
   if(a==="pickOppCustCon"){const p=person(id);if(p){const c=company(p.cid);logState.oppCid=c?c.id:null;const i=document.getElementById("oCidQ");if(i)i.value=c?c.name:p.name;sugRender("oCidQ",[]);logState.oppContacts=logState.oppContacts||[];if(!logState.oppContacts.some(x=>x.pid===p.id))logState.oppContacts.push({pid:p.id,role:c&&c.type==="distributor"?"Distributor rep":"Buyer"});const w=document.getElementById("oppCons");if(w)w.innerHTML=oppConChips();oppCustPicked();oppAutoNext("cust");}return;}
@@ -16986,14 +17650,27 @@ document.addEventListener("click",e=>{
     const nm=(document.getElementById("listName")||{value:""}).value.trim()||R.name;
     const nl=listMake(picked,nm,logState.listQ||"",[...R.fields]);logState.listResults=null;logState.listQ="";save();pushNav();curList=nl.id;render();window.scrollTo(0,0);toast('"'+nm+'" saved — '+nl.items.length+' people');return;}
   if(a==="listgo"){pushNav();view="export";curList=t.dataset.id;listQ="";render();window.scrollTo(0,0);return;}
+  if(a==="listnew"){logState.listNew=true;render();setTimeout(()=>{const i=document.getElementById("listQ");if(i)i.focus();},30);return;}
+  if(a==="listnewx"){logState.listNew=false;logState.listResults=null;render();return;}
+  if(a==="listwho"){logState.listWho=t.dataset.v||"";render();return;}
+  if(a==="listtype"){logState.listType=t.dataset.v||"";render();return;}
+  if(a==="listsmailretry"){listsMailLoad(true);return;}
+  if(a==="emaillist"){emailListSheet(t.dataset.id);return;}
+  if(a==="emaillistbot"){closeSheet();botToggle(true);setTimeout(()=>botMergeLoad(t.dataset.id),50);return;}
   if(a==="listopen"){pushNav();curList=t.dataset.id;render();window.scrollTo(0,0);return;}
   if(a==="listback"){curList=null;render();return;}
   if(a==="listdone"){const l=(DB.lists||[]).find(x=>x.id===t.dataset.id);const it=l&&l.items[+t.dataset.i];
-    if(it){it.done=!it.done;it.calledAt=it.done?new Date().toISOString():null;save();render();}return;}
+    if(it){it.done=!it.done;it.calledAt=it.done?new Date().toISOString():null;if(it.done)listStart(l);save();render();}return;}
   if(a==="listvm"){const l=(DB.lists||[]).find(x=>x.id===t.dataset.id);const it=l&&l.items[+t.dataset.i];
-    if(it){if(!it.vmAt){it.vmAt=new Date().toISOString();listLog(l,it,"voicemail","Left voicemail");}else it.vmAt=null;save();render();}return;}
+    if(it){if(!it.vmAt){it.vmAt=new Date().toISOString();listStart(l);listLog(l,it,"voicemail","Left voicemail");}else it.vmAt=null;save();render();}return;}
   if(a==="listspoke"){const l=(DB.lists||[]).find(x=>x.id===t.dataset.id);const it=l&&l.items[+t.dataset.i];
-    if(it){if(!it.spokeAt){it.spokeAt=new Date().toISOString();it.done=true;it.calledAt=it.calledAt||it.spokeAt;listLog(l,it,"call",it.note?("Spoke — "+it.note):"Spoke with them");}else{it.spokeAt=null;}save();render();}return;}
+    if(it){if(!it.spokeAt){it.spokeAt=new Date().toISOString();it.done=true;it.calledAt=it.calledAt||it.spokeAt;listStart(l);listLog(l,it,"call",it.note?("Spoke — "+it.note):"Spoke with them");}else{it.spokeAt=null;}save();render();}return;}
+  if(a==="listcall"){listCall(t.dataset.id,t.dataset.i);return;}
+  if(a==="listcamp"){listCampaign(t.dataset.id);return;}
+  if(a==="listemail"){formListEmail(t.dataset.id,t.dataset.i);return;}
+  if(a==="lmsend"){listMailSend();return;}
+  if(a==="lmown"){listMailOwn();return;}
+  if(a==="lmlogged"){listMailLogged();return;}
   if(a==="schelp"){scHelpSheet(t.dataset.id);return;}
   if(a==="personpeek"){openSheet(personSheetHTML(t.dataset.id));return;}
   if(a==="personfull"){pushNav();closeSheet();curPerson=t.dataset.id;view="person";render();window.scrollTo(0,0);return;}
@@ -17086,7 +17763,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="nlBuyQ"){logState.nlBuyCid=null;sugRender("nlBuyQ",acctSugItems(e.target.value,"pickNlBuy",["distributor"]));return;}
   if(e.target.id==="elBuyQ"){logState.elBuyCid=null;sugRender("elBuyQ",acctSugItems(e.target.value,"pickElBuy",["distributor"]));return;}
   if(/^lnote_/.test(e.target.id||"")){const parts=e.target.id.split("_");const l=(DB.lists||[]).find(x=>x.id===parts[1]);const it=l&&l.items[+parts[2]];
-    if(it){it.note=e.target.value;it.noteAt=new Date().toISOString();clearTimeout(window.__lnT);window.__lnT=setTimeout(save,800);}return;}
+    if(it){it.note=e.target.value;it.noteAt=new Date().toISOString();listStart(l);clearTimeout(window.__lnT);window.__lnT=setTimeout(save,800);}return;}
   if(e.target.id==="listQ"){logState.listQ=e.target.value;return;}
   if(/^lphone_/.test(e.target.id||"")){const parts=e.target.id.split("_");const l=(DB.lists||[]).find(x=>x.id===parts[1]);const it=l&&l.items[+parts[2]];
     if(it){it.phone=e.target.value.trim();it.phoneAt=new Date().toISOString();
