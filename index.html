@@ -2671,7 +2671,8 @@ function orderUnits(o){const k=kitQty(o.items);if(k)return k;let u=0;String(o.no
 function oppHasDist(o){return !!(o.distributorId||oppDistLabel(o)||o.direct);}
 /* every deal, big or small, carries its outbound quote (Max, 2026-10-21) — open ones without one are flagged, and none closes won without it.
    2026-11-12 (Max): "we don't really quote deals unless we're quoting direct… quote sent out from the distributor, allow them to bypass
-   that" — only a Direct sale needs our quote; a deal that goes through a distributor is quoted by the distributor, so it isn't flagged. */
+   that" — only a Direct sale needs our quote; a deal that goes through a distributor is quoted by the distributor, so it isn't flagged.
+   2026-12-08 (Max): closing won never waits on a quote or a distributor — open deals are still flagged, nothing blocks the close. */
 function oppHasQuote(o){return oppQuotes(o).length>0;}
 function oppNeedsQuote(o){return !!(o&&o.direct);}
 function oppNoQuote(o){return oppNeedsQuote(o)&&!oppHasQuote(o);}
@@ -2852,7 +2853,8 @@ function oppLastTouch(o){
 function distTxtClean(n){n=String(n||"").trim();if(!n)return "";if(/^\(?\s*direct\s*\)?$/i.test(n))return "Direct";if(/tbd|\?\?|^\(.*\)$/i.test(n))return "";return n.replace(/\s*\((awaiting setup|pending)\)\s*/i,"").trim();}
 function oppDistLabel(o){return o.distributorId?((company(o.distributorId)||{}).name||distTxtClean(o.distributorName)):distTxtClean(o.distributorName);}
 /* owner permissions: owners edit their deals, admins edit all, unowned deals are open to all; everyone can view */
-function canEditOpp(o){if(admin())return true;if(!o||!o.owner)return true;return o.owner===USER;}
+/* a deal in a rep's own pipeline is theirs to work and close, whoever entered it (Max, 2026-12-08) */
+function canEditOpp(o){if(admin())return true;if(!o||!o.owner)return true;return o.owner===USER||oppGhRep(o)===USER;}
 function oppOwnerName(o){return o&&o.owner?teamById(o.owner).name.split(" ")[0]:"";}
 /* rep landing: reps open on their own pipeline */
 function applyRoleDefaults(){view="today"; /* admins land on Home again, where the rep scorecard is (Max, 2026-11-06) */oppFilter="open";oppView="list";pipeF.rep=null;actWho=null;quoteRep=null;logState.leadsFInit=false;teamSel="";}
@@ -6503,7 +6505,10 @@ function oppCard(o){
   const adv=(oppIsOpen(o)&&canEditOpp(o)?'<span class="adv">'+
     (si>0?'<button data-act="oppadv" data-id="'+o.id+'" data-dir="-1" title="Back a stage" aria-label="Back a stage">'+svg("chevL")+'</button>':'')+
     (si<OPP_OPEN.length-1?'<button data-act="oppadv" data-id="'+o.id+'" data-dir="1" title="Advance stage" aria-label="Advance stage">'+svg("chevR")+'</button>'
-        :'<button data-act="oppclose" data-id="'+o.id+'" data-v="Closed Won" title="Mark won" aria-label="Mark won">'+svg("check")+'</button><button data-act="oppclose" data-id="'+o.id+'" data-v="Closed Lost" title="Mark lost" aria-label="Mark lost">'+svg("x")+'</button>')+
+        :'')+
+    /* Mark won (100%) from any stage (Max, 2026-12-08: "allow it to move to 100%"); Mark lost stays on the last stage */
+    '<button data-act="oppclose" data-id="'+o.id+'" data-v="Closed Won" title="Mark won (100%)" aria-label="Mark won">'+svg("check")+'</button>'+
+    (si<OPP_OPEN.length-1?'':'<button data-act="oppclose" data-id="'+o.id+'" data-v="Closed Lost" title="Mark lost" aria-label="Mark lost">'+svg("x")+'</button>')+
     '</span>':'');
   const age=oppAge(o);
   return '<div class="pcard" data-act="editopp" data-id="'+o.id+'">'+
@@ -6590,7 +6595,7 @@ function oppKpis(list,tab){
   if(tab==="lost")return kpiRow([["Units",units,n],["Closed lost",fmtK(amt),""],["Average deal",fmtK(list.length?amt/list.length:0),""]]);
   const wAmt=list.reduce((s,o)=>s+oppWeighted(o),0),due=list.filter(oppOverdue).length;
   const noQ=list.filter(oppNoQuote).length;
-  return kpiRow([["Units in play",units,n],["Open pipeline",fmtK(amt),""],["Weighted",fmtK(wAmt),"probability-adjusted"],["Past due",due,due?"next action overdue":"nothing overdue",due?"warn":""],["Needs distributor",noDist,noDist?"can't close without one":"all attributed",noDist?"warn":""],["No quote yet",noQ,noQ?"direct sales need our quote":"every direct sale quoted",noQ?"warn":""]]);
+  return kpiRow([["Units in play",units,n],["Open pipeline",fmtK(amt),""],["Weighted",fmtK(wAmt),"probability-adjusted"],["Past due",due,due?"next action overdue":"nothing overdue",due?"warn":""],["Needs distributor",noDist,noDist?"no closing distributor yet":"all attributed",noDist?"warn":""],["No quote yet",noQ,noQ?"direct sales need our quote":"every direct sale quoted",noQ?"warn":""]]);
 }
 /* Pipeline filters (Max, 2026-10-16): Open | Won | Lost are separate views with separate totals; everyone sees the whole
    book and narrows by region, Golden Hour sales person (tap a name anywhere) or closing distributor. */
@@ -9561,7 +9566,7 @@ function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, 
   ensureOpps();
   const o=id?DB.opps.find(x=>x.id===id):null;
   if(o&&!canEditOpp(o)){formOppReadOnly(o);return;}
-  logState.oppId=id||null; logState.oppStage=o?o.stage:(pre.quoteId?"Proposal/Price Quote":null); logState.oppGhRepHand=false;
+  logState.oppId=id||null; logState.oppStage=o?o.stage:(pre.quoteId?"Proposal/Price Quote":null); logState.oppGhRepHand=false; logState.oppStagePrev=null;
   logState.oppUnitP=null;logState.oppDistTbd=false;logState.oppLogType="note";logState.oppLogWith="";logState.oppLogVm=false;
   logState.oppContacts=(o?oppFoldPeople(o):(pre.pid?[{pid:pre.pid,role:pre.role||"Buyer"}]:[])).filter(c=>person(c.pid));
   logState.oppNew=false;logState.oppNewCid=null;logState.oppNewKind="enduser";
@@ -9606,7 +9611,9 @@ function formOpp(id,prefillCid,pre){ /* pre (new deal from a quote) = {quoteId, 
      lbl("Expected close")+'<div class="chips" id="oCloseChips" style="margin-bottom:8px">'+oppCloseChipsHTML(closeV)+'</div>'+
      '<input class="f" id="oClose" type="date" value="'+esc(closeV)+'">')+
     card("Where it stands",lbl("Stage","% = chance it closes")+oppStageLadderHTML(logState.oppStage,o)+
-     lbl("Why that %",'(<span id="oProbPct">'+(logState.oppStage?oppStagePct(logState.oppStage,o):oppProb(o))+'</span>%)')+
+     lbl("Chance it closes","type any %; 100% marks it won")+
+     '<div class="row" style="gap:8px;align-items:center;margin-bottom:10px"><input class="f" id="oProbIn" type="number" min="0" max="100" step="5" inputmode="numeric" value="'+(logState.oppStage?oppStagePct(logState.oppStage,o):(o&&o.stage?oppProb(o):OPP_PROB["Qualification"]))+'" style="width:96px;margin:0" aria-label="Chance it closes, in percent"><b>%</b></div>'+
+     lbl("Why that %")+
      '<input class="f" id="oProbWhy" value="'+esc(o.probReason||"")+'" placeholder="e.g. Demo done, reviewing a 50-unit rollout" autocomplete="off">'+
      '<div class="row" style="gap:0 10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:2 1 180px;min-width:0">'+lbl("Next step")+'<input class="f" id="oNextA" value="'+esc(o.nextAction||"")+'" placeholder="e.g. Call purchasing" autocomplete="off"></div>'+
      '<div style="flex:1 1 150px;min-width:0">'+lbl("When")+'<input class="f" id="oNextAD" type="date" value="'+esc(o.nextActionDate||"")+'"></div></div>'+
@@ -9988,12 +9995,18 @@ function saveOpp(after){ /* after = "newquote" | "extquote": go on to a quote fo
   const noAuto=oppNoAutoRep(existing||null);
   data.ghRep=logState.oppGhRep||(noAuto?"":repForRegion(regionFromState(data.state))||(c?repForRegion(companyRegion(c)):"")||"");
   if(!data.ghRep&&!noAuto&&!guided){toast("Pick the Golden Hour sales person on this deal");oppMoreOpen("rep");const el=document.getElementById("oGhRep");if(el)el.scrollIntoView({block:"center"});return;}
-  if(data.stage==="Closed Won"&&oppNeedsQuote(data)&&!(logState.oppQuoteIds||[]).some(id=>quoteById(id))){toast("A direct sale closes won with its quote — make one or attach the quote you sent");oppMoreOpen("quote");const el=document.getElementById("oppQts");if(el)el.scrollIntoView({block:"center"});return;}
-  if(data.stage==="Closed Won"&&!(data.distributorId||data.distributorName||data.direct)){toast("Closed won needs the closing distributor — or tick Direct sale");oppMoreOpen("dist");const el=document.getElementById("oDistQ");if(el){el.focus();el.scrollIntoView({block:"center"});}return;}
+  /* Closed won is never blocked: no quote and no closing distributor are fine (Max, 2026-12-08: "allow reps to 100% their deal no matter what") */
+  /* the % is the rep's to set on any deal (Max, 2026-12-08: "allow the percentage change on any deal, allow it to move to 100%"):
+     100% is a win, a win is always 100%, a loss is 0% */
+  const typedP=(function(){const el=document.getElementById("oProbIn");if(!el||el.value==="")return null;const p=Math.round(+el.value);return isFinite(p)?Math.max(0,Math.min(100,p)):null;})();
+  if(typedP!=null){data.probability=typedP;if(typedP>=100&&data.stage!=="Closed Lost")data.stage="Closed Won";}
+  if(data.stage==="Closed Won")data.probability=100;
+  if(data.stage==="Closed Lost")data.probability=0;
+  if(data.stage==="Closed Won"&&!data.closeDate&&!(existing&&existing.stage==="Closed Won"))data.closeDate=todayStr(); /* like the board's ✓: a win is dated today */
   const ownerSel=document.getElementById("oOwner");
   if(ownerSel)data.owner=ownerSel.value;
   let saved=existing;
-  if(existing){if(existing.stage===data.stage&&typeof existing.probability==="number")data.probability=existing.probability;Object.assign(existing,data);}
+  if(existing){if(typedP==null&&existing.stage===data.stage&&typeof existing.probability==="number")data.probability=existing.probability;Object.assign(existing,data);}
   else{const no=Object.assign({id:uid(),owner:USER,source:"app",createdAt:new Date().toISOString(),note:""},data);DB.opps.unshift(no);saved=no;
     if(logState.oppFromLead){const l=myLeadById(logState.oppFromLead);if(l){l.oppId=no.id;if(leadCat(l)!=="handed")l.cat="qualified";}logState.oppFromLead=null;}}
   oppNoteMaterialize(saved); /* a typed note joins the history (nothing typed → nothing added); on the deal page it is logged like Add */
@@ -10004,6 +10017,18 @@ function saveOpp(after){ /* after = "newquote" | "extquote": go on to a quote fo
   if(after==="extquote"){render();formQuoteExt(null,saved.id);toast("Deal saved — the quote you add goes on it");return;}
   closeSheet();render();toast(existing?"Opportunity saved"+(oppIsOpen(saved)&&oppNoQuote(saved)?" — a direct sale still needs its quote":""):"Opportunity added");
 }
+/* typing the % moves the stage only at the ends: 100% picks Won, under 100% on a won deal goes back to the stage it had
+   (or the 30-day forecast), more than 0% on a lost deal reopens it; any other % keeps the stage the rep picked */
+function oppProbTyped(el){
+  const p=+el.value;if(el.value===""||!isFinite(p))return;
+  const cur=logState.oppStage||"Qualification";let st=cur;
+  if(p>=100&&cur!=="Closed Won"){logState.oppStagePrev=cur;st="Closed Won";}
+  else if(p<100&&cur==="Closed Won")st=OPP_OPEN.includes(logState.oppStagePrev)?logState.oppStagePrev:"Commit";
+  else if(p>0&&cur==="Closed Lost")st=OPP_OPEN.includes(logState.oppStagePrev)?logState.oppStagePrev:"Qualification";
+  if(st===cur)return;
+  logState.oppStage=st;document.querySelectorAll("#oStage .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===st));setTimeout(oppStageCdSync,0);
+}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="oProbIn")oppProbTyped(e.target);});
 /* ----- quotes on a pipeline deal (Max, 2026-10-21: "make it so reps can attach a quote to a pipeline opportunity"). One link,
    kept on the quote: q.oppId. A deal lists the quotes that point at it. Attach from the deal form (type-ahead, New quote for
    this deal, Add an existing quote) or from a quote (Attach to a deal / Start a deal from this quote). A rep picks among their
@@ -10119,7 +10144,6 @@ function oppFromQuote(q){
 function quoteMovesDeal(q){
   const o=oppById(q.oppId);if(!o||!oppIsOpen(o)||!canEditOpp(o))return "";
   if(q.status==="won"){
-    if(!oppHasDist(o))return "the deal stays open until it has its closing distributor (or Direct sale)";
     o.stage="Closed Won";o.probability=OPP_PROB["Closed Won"];if(!o.closeDate)o.closeDate=todayStr();return "deal closed won";}
   if(q.status==="lost"&&oppQuotes(o).every(x=>x.status==="lost")){o.stage="Closed Lost";o.probability=OPP_PROB["Closed Lost"];if(!o.closeDate)o.closeDate=todayStr();return "deal closed lost";}
   return "";
@@ -10590,7 +10614,7 @@ function doRestore(){
 function helpSheet(){
   const rows=[
    ["Home","Your day: to-dos, conference call lists, the distributors you're onboarding, and your quotes (folded up at the bottom)."],
-   ["Pipeline","Open, Won and Lost are separate views with their own totals. Every deal carries a Golden Hour sales person (tap a name to filter) and a closing distributor — a deal can't close won without one. A direct sale also needs our quote (a new quote makes its own deal); a distributor's deal is quoted by the distributor. Board, List or Forecast."],
+   ["Pipeline","Open, Won and Lost are separate views with their own totals. Every deal carries a Golden Hour sales person (tap a name to filter) and a closing distributor. A direct sale also needs our quote (a new quote makes its own deal); a distributor's deal is quoted by the distributor. Open deals missing either are flagged, but you can mark any deal in your pipeline won at any time. Board, List or Forecast."],
    ["Activity","The top of the funnel. Everything you log lands here: follow it up with one tap (it becomes a to-do), mark it done, or turn it into a lead or an opportunity. Week view shows who did what, day by day."],
    ["Accounts","Distributors, end-users and man-rep groups. Open one for its contacts, deals, demos and activity."],
    ["Contacts","The channel reps we enable. Tap-to-call/email; log every touch."],
@@ -16472,7 +16496,7 @@ document.addEventListener("click",e=>{
   if(a==="newoppfor"){formOpp(null,id);return;}
   if(a==="delopp"){const o=(DB.opps||[]).find(x=>x.id===id);if(o&&!canEditOpp(o)){toast("View only — "+oppOwnerName(o)+" owns this deal");return;}
     if(!confirm("Delete \""+((o&&o.name)||"this deal")+"\"? This can't be undone."))return;(DB.quotes||[]).forEach(q=>{if(q&&q.oppId===id)q.oppId=null;});DB.opps=(DB.opps||[]).filter(x=>x.id!==id);save();closeSheet();render();toast("Opportunity removed");return;}
-  if(a==="setOppStage"){logState.oppStage=t.dataset.v;{const cl=document.getElementById("oClose");if(cl&&!cl.value&&OPP_WINDOW[t.dataset.v]){cl.value=oppAddDays(OPP_WINDOW[t.dataset.v]);document.querySelectorAll("#oCloseChips .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===cl.value));}}setTimeout(oppStageCdSync,0);{const pe=document.getElementById("oProbPct"),eo=logState.oppId?DB.opps.find(x=>x.id===logState.oppId):null;if(pe)pe.textContent=oppStagePct(t.dataset.v,eo);}document.querySelectorAll("#oStage .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===t.dataset.v));oppAutoNext("stage");return;}
+  if(a==="setOppStage"){logState.oppStage=t.dataset.v;{const cl=document.getElementById("oClose");if(cl&&!cl.value&&OPP_WINDOW[t.dataset.v]){cl.value=oppAddDays(OPP_WINDOW[t.dataset.v]);document.querySelectorAll("#oCloseChips .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===cl.value));}}setTimeout(oppStageCdSync,0);{const pe=document.getElementById("oProbIn"),eo=logState.oppId?DB.opps.find(x=>x.id===logState.oppId):null;if(pe)pe.value=oppStagePct(t.dataset.v,eo);}document.querySelectorAll("#oStage .chip").forEach(x=>x.classList.toggle("on",x.dataset.v===t.dataset.v));oppAutoNext("stage");return;}
   if(a==="oppStep"){e.preventDefault();const fromRev=OPP_Q[logState.oppStep||0][0]==="review";logState.oppToReview=fromRev;oppStepGo(parseInt(t.dataset.v,10),t.dataset.f||"");return;}
   if(a==="oppStepNext"){oppStepNext();return;}
   if(a==="oppStepBack"){oppStepGo(oppStepMove(logState.oppStep||0,-1));return;}
@@ -16545,9 +16569,9 @@ document.addEventListener("click",e=>{
   if(a==="setGhRep"){oppAutoNext("rep");logState.oppGhRep=t.dataset.v;logState.oppGhRepHand=true;document.querySelectorAll("#oGhRep .chip").forEach(x=>{const on=x.dataset.v===t.dataset.v;x.classList.toggle("on",on);const tm=teamById(x.dataset.v);x.style.borderColor=on&&x.dataset.v?tm.c:"";x.style.color=on&&x.dataset.v?tm.c:"";});return;}
   if(a==="insighttab"){insightTab=t.dataset.v;render();return;}
   if(a==="oppclose"){e.stopPropagation();const o=DB.opps.find(x=>x.id===id);if(o){if(!canEditOpp(o)){toast("View only — "+oppOwnerName(o)+" owns this deal");return;}
-    if(t.dataset.v==="Closed Won"&&oppNoQuote(o)){toast("Record the quote first — a direct sale carries our quote");formOpp(o.id);return;}
-    if(t.dataset.v==="Closed Won"&&!oppHasDist(o)){toast("Pick the closing distributor first (or mark it direct)");formOpp(o.id);return;}
-    o.stage=t.dataset.v;o.probability=OPP_PROB[o.stage];if(!o.closeDate)o.closeDate=todayStr();save();render();toast(o.name+" → "+OPP_SHORT[o.stage]);}return;}
+    const was={stage:o.stage,probability:o.probability,closeDate:o.closeDate};
+    o.stage=t.dataset.v;o.probability=OPP_PROB[o.stage];if(!o.closeDate)o.closeDate=todayStr();save();render();
+    toast(o.name+" → "+OPP_SHORT[o.stage],()=>{Object.assign(o,was);save();render();toast(o.name+" back to "+(OPP_SHORT[o.stage]||o.stage));});}return;}
   if(a==="openreport"){pushNav();curReport=t.dataset.id;sortState.report={key:0,dir:1};view="report";render();window.scrollTo(0,0);return;}
   if(a==="repsort"){const k=parseInt(t.dataset.key,10);const s=sortState.report;if(s.key===k)s.dir=-s.dir;else{s.key=k;s.dir=1;}render();return;}
   if(a==="repcsv"){reportCSV(t.dataset.id);return;}
