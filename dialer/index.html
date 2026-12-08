@@ -439,6 +439,73 @@ table.lv th .rz:hover,table.lv th .rz.on{background:linear-gradient(to right,tra
 .invline{display:none}
 @media(max-width:739px){.invmid{display:none}.invline{display:block}.invright{flex:0 1 auto}}
 
+/* ---------- List portal (2026-12-08): the numbers, the queue, the person ---------- */
+.lphead{margin-bottom:12px}
+.lpsrcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lpsrc{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;color:var(--ink-2);background:var(--sunken);border-radius:999px;padding:4px 10px}
+.lpsrc b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.lppush{margin-top:10px}.lppush summary{cursor:pointer;font-size:12.5px;font-weight:550;color:var(--muted);list-style:none}.lppush summary::-webkit-details-marker{display:none}
+.lppush summary:hover{color:var(--ink)}
+.kpis.lpkpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:8px}
+.kpis.lpkpis .kpi>span{font-variant-numeric:tabular-nums}
+.lpbar{height:4px;border-radius:2px;background:var(--sunken);overflow:hidden;margin:0 2px 16px}.lpbar i{display:block;height:100%;background:var(--coral-btn);border-radius:2px}
+.lpwrap{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:16px;align-items:start}
+.lpq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);position:sticky;top:72px;max-height:calc(100vh - 96px);display:flex;flex-direction:column;overflow:hidden}
+.lpqtop{padding:10px 10px 8px;border-bottom:1px solid var(--line-2)}
+.lptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--sunken);border-radius:10px;padding:3px}
+.lptabs button{border:0;background:none;border-radius:8px;min-height:44px;padding:4px 2px;font:inherit;font-size:12px;font-weight:550;color:var(--muted);cursor:pointer;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.lptabs button em{font-style:normal;font-size:15px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lptabs button:hover{color:var(--ink)}
+.lptabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}.lptabs button.on em{color:var(--coral-text)}
+.lpqs{margin:8px 0 0;padding:9px 12px;font-size:13.5px}
+.lpqlist{overflow:auto;flex:1;min-height:0}
+.lpqrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line-2);background:none;cursor:pointer;font:inherit;color:inherit}
+.lpqrow:hover{background:var(--hover)}
+.lpqrow.on{background:var(--hover);box-shadow:inset 3px 0 0 var(--coral-btn)}
+.lpqm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lpqm b{font-size:13.5px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpqm small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpqm .lpqw{color:var(--hint)}
+.lpdot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--line-3)}
+.lpdot.call{background:var(--coral)}.lpdot.tried{background:#C99A2E}.lpdot.done{background:var(--ok-t)}.lpdot.nonum{background:var(--line-3)}
+.lpmore{margin:10px auto;display:block;width:calc(100% - 24px)}
+.lpqfoot{padding:10px;border-top:1px solid var(--line-2)}
+.lpcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 24px 20px;box-shadow:var(--sh-1)}
+.lptop{display:flex;gap:12px;align-items:flex-start}
+.lpname{font-size:26px;font-weight:800;letter-spacing:-.022em;line-height:1.15;color:var(--ink);margin:0}
+.lpname a{color:inherit;text-decoration:none}.lpname a:hover{text-decoration:underline}
+.lptitle{font-size:14.5px;color:var(--ink-2);margin:4px 0 0}
+.lpfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 14px;padding:14px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.lpfacts>div{min-width:0}
+.lpfacts b{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.lpfacts>div>span{display:block;font-size:14px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+.lpfacts>div>small{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.lpfacts small.lplate{color:var(--warn-t)}
+.lpctx{font-size:13px;color:var(--ink-2);background:var(--surface-2);border-left:3px solid var(--line-3);border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 12px;white-space:pre-wrap}
+.lphist{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;font-size:12.5px;color:var(--ink-2)}
+.lphist b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.lphist span{color:var(--muted)}
+.lpphone{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-lg)}
+.lpnum{font-size:22px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink);margin:0}
+.lpnum small{font-size:13px;color:var(--muted);font-weight:550}
+.lpnum.lpnone{font-size:17px;color:var(--muted)}
+.lpcall{min-height:46px;padding:0 20px;font-size:15px}
+.lplabel{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin:16px 0 8px}
+.lpouts .chip{min-height:38px;padding:0 15px;font-size:13.5px}
+.lpmail{margin-top:16px;border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px 14px;background:var(--surface)}
+.lpsend{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}.lpsend input{width:18px;height:18px;accent-color:var(--coral-btn)}
+.lpsend span{color:var(--muted);font-size:12.5px}
+.lpmf .fl{margin-top:10px}
+.lpatt{display:flex;gap:8px;align-items:center}.lpatt select{margin:0;flex:1;min-width:0}
+.lpmail .dlsig{margin-top:10px}
+.lplink{border:0;background:none;padding:0;margin-left:8px;font:inherit;font-size:12px;font-weight:550;color:var(--info-t);cursor:pointer}
+.lperr{margin:12px 0 0;font-size:13px;color:var(--dang-t);white-space:normal}
+.lpfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.lpsave{min-height:46px;padding:0 22px;font-size:15px}.lpsave[disabled]{opacity:.45;cursor:not-allowed}
+.lpwas{margin-left:auto}
+@media(max-width:1100px){.lpfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.lpwrap{grid-template-columns:1fr}.lpq{position:static;max-height:none;order:2}.lpqlist{max-height:420px}#lpCard{order:1}}
+@media(max-width:640px){.kpis.lpkpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.kpis.lpkpis .kpi{grid-column:span 2!important;padding:10px 11px}.kpis.lpkpis .kpi:nth-child(n+4){grid-column:span 3!important}.kpis.lpkpis .kpi>small{white-space:normal}.lpcard{padding:16px 14px;border-radius:var(--r-lg)}.lpname{font-size:22px}.lpwas{margin-left:0;flex-basis:100%}.lpsave{flex:1}}
+
 /* ---------- KPIs, dashboard, pipeline board ---------- */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-bottom:18px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px 13px;min-width:0;box-shadow:var(--sh-1)}
@@ -11025,7 +11092,9 @@ function listCall(lid,i){const x=listItem(lid,i);if(!x||!x.it.phone)return;const
 function listCallHook(c){const L=LIST_CALL;if(!L||!c||String(c.phone)!==L.d||Date.now()-L.t>6*3600e3)return;LIST_CALL=null;
   const x=listItem(L.lid,L.i);if(!x)return;const it=x.it,at=c.at||new Date().toISOString(),out=c.out||"noout";
   it.calls=(it.calls||0)+1;it.lastCallAt=at;it.lastOut=out;listStart(x.l);
-  if(out==="vm")it.vmAt=it.vmAt||at;
+  if(out==="vm"){it.vmAt=it.vmAt||at;it.vms=(it.vms||0)+1;}
+  if(c.secs>0&&["talked","interested","callback","notint"].includes(out)){it.talk=(it.talk||0)+c.secs;it.conn=(it.conn||0)+1;}
+  if(out==="notint")it.stop=true;
   if(["talked","interested","callback","notint","wrong"].includes(out)){it.done=true;it.calledAt=it.calledAt||at;if(out!=="wrong")it.spokeAt=it.spokeAt||at;}
   if(c.note&&!it.note)it.note=c.note;
   const a=c.actId&&(DB.activities||[]).find(y=>y.id===c.actId);
@@ -11068,6 +11137,337 @@ function listMailLog(l,it,to,sub,body,via){const now=new Date().toISOString(),e=
   else{a=Object.assign({id:uid(),type:"email",pid:null,name:it.name||"",company:it.company||"",note:note},extra);DB.activities.unshift(a);}
   it.emailedAt=now;it.emails=(it.emails||0)+1;it.mailSub=sub;if(!it.email&&to)it.email=to;listStart(l);
   save();return a;}
+/* ---- The list portal (Max, 2026-12-08: "the lists should be like my dialer; they dial then they have the choice of sending an email
+   with their attached literature; based on whether they select left voicemail, bad #, or talked to then the email is drafted off
+   that… a progress dashboard on the top that shows amount of calls left to make, average talk time, # of voicemails, # of people
+   talked to and # of emails sent; it's like their own little list portal… they need to know for each of these lists WHERE THEY COME
+   FROM (conference name), their name and what region they are in and what organization they work for").
+   Every call list opens here: the five numbers on top, the queue on the left (To call · Try again · No number · Done, + search), the
+   person on the right. Call = the CRM's own call (callAccess seats; the phone for everyone else). When it ends the result is picked
+   here, not in the call sheet (lpTakes in tqcEnded). Save logs the call like any CRM call (tqcLog → dialPushCall, listCallHook marks
+   the row) and, when ticked, sends the email drafted from the result (lpDraft: Fastenal reps / distributor reps / end users) from the
+   rep's own mailbox with the piece attached (team copies in the `resources` bucket, lit/…), logged like any list email
+   (listMailLog). People with no number: Apollo (phone-lookup, one tap) or Email only. ---- */
+const LP_OUTS=[["talked","Talked"],["vm","Left voicemail"],["noanswer","No answer"],["wrong","Bad number"],["callback","Call back"],["notint","Not interested"]];
+const LP_MAIL_OUTS=["talked","vm","noanswer","wrong","callback","email"]; /* the results that draft an email */
+const LP_MAIL_ON=["talked","vm","wrong","callback","email"];              /* ticked to send without asking (no answer: drafted, not ticked) */
+const LP_REG_TXT={East:"the East Coast",Central:"the central US",West:"the West"};
+const LP_FASTENAL_KIT="927403964";
+const LP_ATTENDEE=/^(texas emergency management|nasn|iaclea)/i; /* pre-show / attendee lists: nobody met them (IACLEA rows marked "Booth scan" did) */
+const LP_TABS=[["call","To call"],["tried","Try again"],["nonum","No number"],["done","Done"]];
+const LPLOOK={};let LPLOOK_T=0;
+let LPIX={sig:""};
+function lpIx(){const sig=(DB.confLeads||[]).length+"|"+(DB.leads||[]).length+"|"+(DB.people||[]).length;
+  if(LPIX.sig!==sig){const m=a=>{const x=new Map();(a||[]).forEach(r=>{if(r&&r.id)x.set(r.id,r);});return x;};LPIX={sig:sig,cl:m(DB.confLeads),ld:m(DB.leads),p:m(DB.people)};}
+  return LPIX;}
+function lpEnt(it){const X=lpIx();
+  const p=it.pid&&X.p.get(it.pid);if(p&&!p.removed)return dialEntry("p",p);
+  const ld=it.leadId&&X.ld.get(it.leadId);if(ld&&!ld.removed)return dialEntry("lead",ld);
+  const cl=it.refId&&X.cl.get(it.refId);if(cl)return dialEntry("cl",cl);
+  return null;}
+function lpS(lid){let S=logState.lp;if(!S||S.lid!==lid)S=logState.lp={lid:lid,cur:-1,tab:"call",q:"",out:"",note:"",cb:"",mail:null,show:60,skip:[],secs:0,calling:null,logged:-1};return S;}
+function lpList(){const S=logState.lp;return S?(DB.lists||[]).find(x=>x.id===S.lid&&!x.removed)||null:null;}
+function lpPhone(it,e){return (e&&e.raw)||it.phone||"";}
+function lpDial(it,e){return dialDigits(lpPhone(it,e));}
+function lpEmail(it,e){return String((e&&e.rec&&e.rec.email)||it.email||"").trim();}
+function lpState(it,e){
+  if(it.done||it.stop||it.spokeAt||(it.emailedAt&&!lpDial(it,e)))return "done";
+  if(it.calls||it.vmAt)return "tried";
+  return lpDial(it,e)?"call":"nonum";}
+function lpRegion(it,e,l){return it.region||regionFromState(String(it.state||(e&&e.state)||"").toUpperCase().slice(0,2))||(l&&l.region)||"";}
+function lpKind(it,e,l){if((l&&l.kind==="fastenal")||it.fsr)return "fastenal";if(it.kind==="distributor"||(e&&dialIsDistRep(e)))return "dist";return "eu";}
+/* where they come from, in honest words: our booth (Fastenal Show, NSC / EMS World / ASSP 2026 scans, IACLEA rows marked Booth scan),
+   an attendee list (never met), or another lead list */
+function lpWhere(it,e){const X=lpIx(),cl=it.refId?X.cl.get(it.refId):(e&&e.k==="cl"?e.rec:null),conf=String(it.why||(cl&&cl.conf)||(e&&e.rec&&e.rec.conf)||"").trim();
+  if(/fastenal show/i.test(conf))return {tag:"Fastenal Show 2026",how:"Stopped by our booth",kind:"booth",show:"the Fastenal Show"};
+  if(DIAL_BOOTH[conf]||(/^iaclea/i.test(conf)&&cl&&/^booth scan/i.test(String(cl.notes||""))))return {tag:conf,how:"Booth scan",kind:"booth",show:DIAL_BOOTH[conf]||conf};
+  if(LP_ATTENDEE.test(conf))return {tag:conf,how:"Attendee list · never met",kind:"attendee"};
+  if(conf)return {tag:conf,how:"Lead list",kind:"list"};
+  return {tag:e?dialSrcTag(e):"",how:"",kind:""};}
+function lpConfName(c){return String(c||"").replace(/^Texas Emergency Management/i,"the Texas Emergency Management Conference").replace(/^Mid Atlantic Safety/i,"the Mid Atlantic Safety Conference");}
+function lpMet(it,e){const w=lpWhere(it,e);
+  if(w.kind==="booth")return /fastenal/i.test(w.tag)?"Thanks again for stopping by AutoTQ at the Fastenal Show.":"Thanks again for stopping by our booth at "+w.show+".";
+  if(w.kind==="attendee")return "I saw you were registered for "+lpConfName(w.tag)+".";
+  if(w.kind==="list")return "I'm following up from "+lpConfName(w.tag)+".";
+  return "";}
+/* the pieces: team copies of the Dialer's literature (resources/lit/<file>), and each Fastenal Show rep's own sheet (it.lit) */
+function lpLitById(id){const d=DIAL_LIT.find(x=>x.id===id);return d?{id:d.id,title:d.title,path:"lit/"+d.path.split("/").pop()}:null;}
+/* the pieces for one person: the ones that fit them first (sug), then the whole literature bank, so a rep can send any of them
+   (Max: "the conference lists should allow the reps to choose between the literature bank"; a Fastenal rep's own sheet leads) */
+function lpLits(it,e,k){
+  let top;
+  if(k==="fastenal")top=[it.lit?Object.assign({id:"own"},it.lit):null,lpLitById("sell")];
+  else{const m=dialLitFor(e||{rec:{},co:it.company}).map(d=>lpLitById(d.id));top=k==="dist"?[lpLitById("sell")].concat(m):m;}
+  const seen=new Set(),out=[];
+  top.filter(Boolean).forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);out.push(Object.assign({sug:true},x));}});
+  DIAL_LIT.forEach(d=>{if(seen.has(d.id))return;const x=lpLitById(d.id);if(x){seen.add(x.id);out.push(x);}});
+  return out;}
+function lpLitBest(it,e,k,lits){const sug=lits.filter(x=>x.sug);if(k!=="eu")return sug[0]||null;
+  const best=e?dialLitBest(e,DIAL_LIT.filter(d=>sug.some(x=>x.id===d.id))):null;return (best&&sug.find(x=>x.id===best.id))||sug[0]||null;}
+/* the email, written from the result (Max: "left voicemail, bad #, or talked to… was great having a conversation, I missed you but
+   wanted to introduce myself…"). One person to another, the question before the product, the approved story line; nothing invented. */
+/* what the email calls the piece the rep picked ("I attached a one-pager") */
+function lpLitNoun(lit){const id=lit&&lit.id||"";
+  if(id==="sell")return "our sell sheet";if(id==="brochure")return "our brochure";if(id==="ieee")return "a research paper on AutoTQ";
+  if(id==="le"||id==="panthers")return "a deployment brief";if(id==="arena")return "a flyer";if(id==="ballard")return "a one-pager";
+  return "a one-pager";}
+function lpDraft(it,e,l,out,cb,litId){
+  const k=lpKind(it,e,l),lits=lpLits(it,e,k),lit=litId!==undefined?(lits.find(x=>x.id===litId)||null):lpLitBest(it,e,k,lits);
+  const first=dialFirstName(it.name||(e&&e.name))||"there",co=String(it.company||(e&&e.co)||"").trim(),site=co||"your site";
+  const me=(((teamById(USER)||{}).name)||"").split(" ")[0],reg=LP_REG_TXT[l.region||userRegion(USER)]||"";
+  const intro="I'm "+me+" with AutoTQ"+(reg?", covering "+reg:"")+".",met=lpMet(it,e),hi="Hi "+first+",\n\n",bye="\n\nBest,";
+  const day=cb?dialDayTxt(cb,todayStr()):"soon",cbTxt=out==="callback"?" I'll call you back "+day+".":"";
+  const tried={vm:"I just tried calling and left you a voicemail. Sorry I missed you, but I wanted to introduce myself.",
+    noanswer:"I just tried calling. Sorry I missed you, but I wanted to introduce myself.",
+    wrong:"I tried calling, but the number I have for you didn't go through, so I wanted to introduce myself here.",
+    email:"I wanted to introduce myself."}[out]||"";
+  const ask=out==="wrong"||out==="email"?" What's the best number to reach you?":"";
+  const talked=out==="talked"||out==="callback";
+  let sub,body;
+  if(k==="fastenal"){
+    const sheet=lit&&lit.id==="own"?"I attached a sheet made for you. It has the Fastenal part numbers for AutoTQ and your name and number on it, so you can hand it straight to customers."
+      :(lit?"I attached "+lpLitNoun(lit)+". ":"")+"The AutoTQ kit is Fastenal part "+LP_FASTENAL_KIT+".";
+    const help="Happy to help with anything: a customer call, a demo, or a quick training for your branch.";
+    if(talked){sub="Your AutoTQ sheet";body=hi+"Great having a conversation with you today."+cbTxt+" Thanks again for stopping by AutoTQ at the Fastenal Show.\n\n"+sheet+"\n\n"+help+" What works for you?"+bye;}
+    else{sub=out==="vm"||out==="noanswer"?"Sorry I missed you":"Your AutoTQ sheet";
+      body=hi+tried+" "+intro+" Thanks again for stopping by AutoTQ at the Fastenal Show.\n\n"+sheet+"\n\n"+help+(ask||" Is there a good time this week for a quick call?")+bye;}}
+  else if(k==="dist"){
+    const att=lit?"\n\nI attached "+lpLitNoun(lit)+".":"";
+    if(talked){sub=out==="callback"?"Talk "+day:"Good talking today";body=hi+"Great having a conversation with you today."+cbTxt+(met?" "+met:"")+" "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+" What works for you?"+att+bye;}
+    else{sub=out==="vm"||out==="noanswer"?"Sorry I missed you":"Introducing AutoTQ";
+      body=hi+tried+" "+intro+(met?" "+met:"")+" "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+(ask||" Is there a good time to set that up?")+att+bye;}}
+  else{
+    const camp=e&&dialIsCampus(e)?"\n\n"+DIAL_CAMPUS_LINE:"";
+    const Q="Quick question: if someone at "+site+" got badly hurt and started bleeding, would the person next to them know what to do?";
+    const STORY="Five years ago, our team at Golden Hour Medical couldn't answer that confidently. So we built AutoTQ: an automatic tourniquet that tells you what to do, step by step, and applies pressure at the push of a button.";
+    if(out==="callback"){sub="Talk "+day;body=hi+"Thanks for picking up today."+cbTxt+(lit?" I attached "+lpLitNoun(lit)+" in the meantime.":"")+camp+bye;}
+    else if(out==="talked"){sub="Good talking today";body=hi+"Great having a conversation with you today."+(met?" "+met:"")+"\n\n"+(lit?"I attached "+lpLitNoun(lit)+" so you have it handy. ":"")+
+      "AutoTQ is an automatic tourniquet that tells you what to do, step by step, and applies pressure at the push of a button."+camp+"\n\nWant me to sketch out where they'd go at "+site+"?"+bye;}
+    else{sub=out==="vm"||out==="noanswer"?"Sorry I missed you":out==="wrong"?"Trying to reach you":(co?"AutoTQ for "+co:"Quick question");
+      body=hi+tried+" "+intro+(met?" "+met:"")+"\n\n"+Q+"\n\n"+STORY+camp+(lit?"\n\nI attached "+lpLitNoun(lit)+".":"")+(ask||" Is there a good time for a quick call this week?").replace(/^ /,lit?" ":"\n\n")+bye;}}
+  return {sub:sub,body:body,lit:lit?lit.id:"",lits:lits};}
+/* the email box follows the result until the rep changes the words */
+function lpMailFor(S,l,it,e){const out=S.out,to=lpEmail(it,e);
+  if(!LP_MAIL_OUTS.includes(out)){return null;}
+  const m=S.mail&&S.mail.i===S.cur?S.mail:null;
+  if(m&&(m.edited||(m.out===out&&m.cb===S.cb)))return m;
+  const d=lpDraft(it,e,l,out,S.cb,m&&m.litPicked?m.lit:undefined),too=(m&&m.to)||to;
+  S.mail={i:S.cur,out:out,cb:S.cb,to:too,sub:d.sub,body:d.body,lit:d.lit,litPicked:!!(m&&m.litPicked),send:LP_MAIL_ON.includes(out)&&!!too,edited:false};
+  return S.mail;}
+function lpMailOn(S){return !!(S.mail&&LP_MAIL_OUTS.includes(S.out)&&S.mail.send);}
+function lpStats(l){const s={n:0,call:0,tried:0,nonum:0,done:0,talk:0,conn:0,vms:0,spoke:0,emails:0};
+  (l.items||[]).forEach(it=>{const e=lpEnt(it);s.n++;s[lpState(it,e)]++;s.talk+=it.talk||0;s.conn+=it.conn||0;s.vms+=it.vms||(it.vmAt?1:0);if(it.spokeAt)s.spoke++;s.emails+=it.emails||0;});
+  return s;}
+function lpOrder(l,tab,q){const out=[],qq=String(q||"").trim().toLowerCase();
+  (l.items||[]).forEach((it,i)=>{const e=lpEnt(it);
+    if(qq){const hay=[it.name,it.company,it.email,it.why,it.state,it.city,it.role].join(" ").toLowerCase();if(hay.indexOf(qq)<0)return;}
+    else if(lpState(it,e)!==tab)return;
+    out.push(i);});
+  if(tab==="tried"&&!qq)out.sort((a,b)=>String(l.items[a].lastCallAt||"").localeCompare(String(l.items[b].lastCallAt||"")));
+  return out;}
+function lpPickCur(l,S){
+  if(S.cur>-1&&l.items[S.cur])return S.cur;
+  for(const t of [S.tab,"call","tried","nonum"]){const o=lpOrder(l,t,"").filter(i=>!S.skip.includes(i));if(o.length)return o[0];}
+  return l.items.length?0:-1;}
+function lpNext(l,S,from){const o=lpOrder(l,S.tab,"").filter(i=>i!==from&&!S.skip.includes(i));
+  if(o.length){const after=o.find(i=>i>from);return after!==undefined?after:o[0];}
+  for(const t of ["call","tried","nonum"]){const x=lpOrder(l,t,"").filter(i=>i!==from&&!S.skip.includes(i));if(x.length){S.tab=t;return x[0];}}
+  return -1;}
+function lpGo(i){const S=logState.lp;if(!S)return;if(S.cur!==i){S.cur=i;S.out="";S.note="";S.cb="";S.mail=null;S.secs=0;S.dialed=false;S.logged=-1;delete S.mailErr;}render();
+  const c=document.getElementById("lpCard");if(c&&window.innerWidth<1000)c.scrollIntoView({block:"start"});}
+function lpView(l){
+  const S=lpS(l.id),st=lpStats(l);S.cur=lpPickCur(l,S);
+  const reg=l.region||(l.assignee?userRegion(l.assignee):"")||"",who=l.assignee?shortName(l.assignee):shortName(l.by);
+  const confs={};(l.items||[]).forEach(it=>{const w=it.why||"";if(w)confs[w]=(confs[w]||0)+1;});
+  const confChips=Object.keys(confs).sort((a,b)=>confs[b]-confs[a]).map(c=>'<span class="lpsrc">'+esc(c)+' <b>'+confs[c]+'</b></span>').join("");
+  const canPush=!ownOnly(),worked=st.n-st.call-st.nonum,pct=st.n?Math.round(worked/st.n*100):0;
+  let h='<div class="reccard lphead"><div class="row" style="align-items:flex-start;gap:12px"><div class="grow" style="min-width:0">'+
+    '<p class="t1" style="font-size:19px">'+esc(l.name)+'</p>'+
+    '<p class="t2" style="white-space:normal">'+st.n+' people · for '+esc(who)+(reg?' · '+esc(reg):'')+(l.createdAt?' · made '+esc(String(l.createdAt).slice(0,10)):'')+'</p></div>'+
+    (botAccess()&&(l.items||[]).some(x=>x.email)?'<button class="btn sm" data-act="listcamp" data-id="'+l.id+'">'+svg("mail")+' Email everyone</button>':'')+
+    (l.by===USER||admin()?'<button class="tkdel" data-act="listdel" data-id="'+l.id+'" aria-label="Delete list" title="Delete list">'+svg("x")+'</button>':'')+'</div>'+
+    (confChips?'<div class="lpsrcs">'+confChips+'</div>':'')+
+    (canPush?'<details class="lppush"><summary>Push to'+(l.assignee?' · '+esc(shortName(l.assignee)):'')+'</summary><div class="qa-types" style="margin-top:8px">'+
+      TEAM.filter(t=>t.id!==USER&&t.id!=="laresa"&&(!t.vacant||l.assignee===t.id)).map(t=>{const r=userRegion(t.id);
+        return '<span class="qchip'+(l.assignee===t.id?" on":"")+'" data-act="listpush" data-id="'+l.id+'" data-v="'+t.id+'">'+esc(shortName(t.id))+(r?' ('+r+')':'')+'</span>';}).join("")+'</div></details>':'')+
+    '</div>';
+  const avg=st.conn?dialClock(Math.round(st.talk/st.conn)):"—";
+  h+='<div class="kpis lpkpis">'+
+    '<div class="kpi"><b>Calls left</b><span>'+st.call+'</span><small>'+(st.tried?st.tried+' to try again':'')+(st.tried&&st.nonum?' · ':'')+(st.nonum?st.nonum+' no number':'')+(!st.tried&&!st.nonum?'&nbsp;':'')+'</small></div>'+
+    '<div class="kpi"><b>Avg talk time</b><span>'+avg+'</span><small>'+(st.conn?'over '+st.conn+' conversation'+(st.conn===1?'':'s'):'from calls made in the CRM')+'</small></div>'+
+    '<div class="kpi"><b>Voicemails</b><span>'+st.vms+'</span><small>left</small></div>'+
+    '<div class="kpi"><b>Talked to</b><span>'+st.spoke+'</span><small>'+(st.n?Math.round(st.spoke/st.n*100):0)+'% of the list</small></div>'+
+    '<div class="kpi"><b>Emails sent</b><span>'+st.emails+'</span><small>from this list</small></div></div>'+
+    '<div class="lpbar" title="'+worked+' of '+st.n+' worked"><i style="width:'+pct+'%"></i></div>';
+  h+='<div class="lpwrap"><div class="lpq">'+lpQueueHTML(l,S,st)+'</div><div id="lpCard">'+lpCardHTML(l,S)+'</div></div>';
+  return h;}
+function lpQueueHTML(l,S,st){st=st||lpStats(l);
+  let h='<div class="lpqtop"><div class="lptabs" role="tablist">'+LP_TABS.map(t=>'<button role="tab" class="'+(S.tab===t[0]&&!S.q?"on":"")+'" data-act="lptab" data-v="'+t[0]+'">'+t[1]+' <em>'+st[t[0]]+'</em></button>').join("")+'</div>'+
+    '<input class="f lpqs" data-lpf="q" value="'+esc(S.q||"")+'" placeholder="Find a name, company, conference…" autocomplete="off"></div>';
+  h+='<div class="lpqlist" id="lpQueue">'+lpRowsHTML(l,S)+'</div>';
+  if(S.tab==="nonum"&&!S.q&&st.nonum)h+='<div class="lpqfoot"><button class="btn sm block" data-act="lplookmany">'+svg("search")+' Find numbers for the next 10</button></div>';
+  return h;}
+function lpRowsHTML(l,S){const o=lpOrder(l,S.tab,S.q),show=o.slice(0,S.show||60);
+  if(!o.length)return '<div class="empty" style="padding:18px 14px">'+(S.q?'Nobody matches "'+esc(S.q)+'".':S.tab==="call"?'Everyone with a number has been called.':S.tab==="tried"?'Nobody to try again.':S.tab==="nonum"?'Everyone has a number.':'Nobody done yet.')+'</div>';
+  return show.map(i=>{const it=l.items[i],e=lpEnt(it),s=lpState(it,e),r=lpRegion(it,e,l),w=lpWhere(it,e);
+    const last=it.lastOut?LIST_OUT[it.lastOut]||"":it.emailedAt?"Emailed":"";
+    return '<button class="lpqrow'+(i===S.cur?" on":"")+'" data-act="lpgo" data-i="'+i+'"><span class="lpdot '+s+'" aria-hidden="true"></span>'+
+      '<span class="lpqm"><b>'+esc(it.name||(e&&e.name)||"(no name)")+'</b><small>'+esc([it.company||(e&&e.co),[it.city,(it.state||"").split(" ")[0]].filter(Boolean).join(", ")].filter(Boolean).join(" · "))+'</small>'+
+      '<small class="lpqw">'+esc(w.tag||"")+(r?' · '+esc(r):'')+(last?' · '+esc(last):'')+'</small></span></button>';}).join("")+
+    (o.length>show.length?'<button class="btn sm block lpmore" data-act="lpmore">Show '+Math.min(60,o.length-show.length)+' more of '+(o.length-show.length)+'</button>':'');}
+function lpQueuePaint(){const l=lpList(),S=logState.lp,b=document.getElementById("lpQueue");if(!l||!S||!b)return;b.innerHTML=lpRowsHTML(l,S);
+  document.querySelectorAll(".lptabs button").forEach(x=>x.classList.toggle("on",!S.q&&x.dataset.v===S.tab));}
+function lpCardHTML(l,S){
+  const i=S.cur,it=l.items[i];
+  if(!it)return '<div class="lpcard"><p class="t1">Nobody left on this list.</p><p class="t2">Every call and email from it is logged on the people themselves.</p></div>';
+  const e=lpEnt(it),d=lpDial(it,e),k=lpKind(it,e,l),w=lpWhere(it,e),r=lpRegion(it,e,l),em=lpEmail(it,e),stt=lpState(it,e);
+  const onCall=TQC.call&&TQC.ent&&e&&TQC.ent.key===e.key,pend=TQC.pend&&TQC.pend.ent&&e&&TQC.pend.ent.key===e.key;
+  const name=it.name||(e&&e.name)||"(no name)",title=it.role||(e&&e.title)||"",co=it.company||(e&&e.co)||"";
+  const place=[it.city||(e&&e.city),(it.state||(e&&e.state)||"").split(" ")[0]].filter(Boolean).join(", ");
+  const lt=e&&e.state?dialLocalTime(e):null,hist=e?dialHist(e,3):[];
+  let h='<div class="lpcard">';
+  h+='<div class="lptop"><div class="grow" style="min-width:0"><p class="lpname">'+(e&&e.k==="p"?'<a href="#" data-act="personpeek" data-id="'+esc(e.id)+'">'+esc(name)+'</a>':esc(name))+'</p>'+
+    '<p class="lptitle">'+esc([title,co].filter(Boolean).join(" · ")||"—")+'</p></div>'+
+    '<span class="pill '+(k==="eu"?"gray":"info")+'">'+(k==="fastenal"?"Fastenal rep":k==="dist"?"Distributor":"End user")+'</span></div>';
+  h+='<div class="lpfacts">'+
+    '<div><b>Where from</b><span>'+esc(w.tag||"—")+'</span>'+(w.how?'<small>'+esc(w.how)+'</small>':'')+'</div>'+
+    '<div><b>Organization</b><span>'+esc(co||"—")+'</span>'+(title?'<small>'+esc(title)+'</small>':'')+'</div>'+
+    '<div><b>Region</b><span>'+(r?regionTag(r):"—")+'</span>'+(place?'<small>'+esc(place)+'</small>':'')+'</div>'+
+    '<div><b>Their time</b><span>'+(lt?esc(lt.t):"—")+'</span>'+(lt?'<small'+(lt.late?' class="lplate"':'')+'>'+esc(lt.z)+(lt.late?' · after hours':'')+'</small>':'')+'</div></div>';
+  if(it.ctx)h+='<p class="lpctx">'+esc(it.ctx)+'</p>';
+  if(it.note)h+='<p class="lpctx">Note on this list: '+esc(it.note)+'</p>';
+  if(hist.length)h+='<div class="lphist">'+hist.map(x=>'<div><b>'+esc(mdStamp(x.at))+'</b> '+esc(x.t||"")+(x.by?' · '+esc(shortName(x.by)):'')+(x.note?'<span> — '+esc(String(x.note).replace(/\s+/g," ").slice(0,140))+'</span>':'')+'</div>').join("")+'</div>';
+  /* the phone */
+  h+='<div class="lpphone">';
+  if(d){h+='<div class="grow" style="min-width:0"><p class="lpnum">'+esc(dialFmt(d))+(e&&e.ext?' <small>x'+esc(e.ext)+'</small>':'')+'</p>'+
+      (em?'<p class="t2">'+esc(em)+'</p>':'<p class="t2">No email on file</p>')+'</div>';
+    if(onCall)h+='<span class="pill coral">On the call</span><button class="btn sm" data-act="tqcmute">'+(TQC.muted?"Unmute":"Mute")+'</button><button class="btn sm dlhang" data-act="tqchang">Hang up</button>';
+    else if(pend)h+='<span class="pill gray">Call ended'+(TQC.pend.secs?' · '+dialClock(TQC.pend.secs):'')+'</span>';
+    else h+='<button class="btn coral lpcall" data-act="lpcall">'+svg("phone")+' Call '+esc(dialFirstName(name)||"")+'</button>';}
+  else{const lk=e&&LPLOOK[e.key];
+    h+='<div class="grow" style="min-width:0"><p class="lpnum lpnone">No number yet</p>'+(em?'<p class="t2">'+esc(em)+'</p>':'<p class="t2">No email on file either</p>')+'</div>'+
+      (e?(lk&&(lk.status==="asking"||lk.status==="waiting")?'<span class="pill gray">Looking it up…</span>':lk&&lk.status==="none"?'<span class="pill gray">Apollo has no number</span>':
+        '<button class="btn sm" data-act="lplook">'+svg("search")+' Find their number</button>'):'');}
+  h+='</div>';
+  /* how it went */
+  const outs=LP_OUTS.filter(o=>d||o[0]==="notint").concat(em||!d?[["email","Email only"]]:[]);
+  h+='<p class="lplabel">How did it go?</p><div class="chips lpouts">'+outs.map(o=>'<span class="chip'+(S.out===o[0]?" on":"")+'" data-act="lpout" data-v="'+o[0]+'">'+o[1]+'</span>').join("")+'</div>';
+  if(S.out==="callback")h+='<label class="lplabel" for="lpCb">Call back on</label><input class="f" type="date" id="lpCb" data-lpf="cb" value="'+esc(S.cb||dAdd(todayStr(),1))+'" style="max-width:200px">';
+  if(S.out!=="email")h+='<label class="lplabel" for="lpNote">Note</label><textarea class="f" id="lpNote" data-lpf="note" rows="2" placeholder="What did you learn?">'+esc(S.note||"")+'</textarea>';
+  /* the email */
+  const M=S.out?lpMailFor(S,l,it,e):null;
+  if(M){const lits=lpLits(it,e,k);
+    h+='<div class="lpmail"><label class="lpsend"><input type="checkbox" data-lpf="send"'+(M.send?" checked":"")+'> <b>Send this email</b> <span>from your mailbox, with your signature</span></label>'+
+      '<div class="lpmf"><label class="fl">To</label><input class="f" data-lpf="to" value="'+esc(M.to||"")+'" placeholder="their email" autocomplete="off">'+
+      '<label class="fl">Subject</label><input class="f" data-lpf="sub" value="'+esc(M.sub||"")+'" autocomplete="off">'+
+      '<label class="fl">Message'+(M.edited?' <button class="lplink" data-act="lpredraft">Start over from the result</button>':'')+'</label><textarea class="f" data-lpf="body" rows="11">'+esc(M.body||"")+'</textarea>'+
+      '<label class="fl">Attach literature</label><div class="lpatt"><select class="f" data-lpf="lit"><option value="">Nothing attached</option>'+
+        [[lits.filter(x=>x.sug),"Suggested for "+(dialFirstName(it.name||(e&&e.name))||"them")],[lits.filter(x=>!x.sug),"Literature bank"]].filter(g=>g[0].length).map(g=>'<optgroup label="'+esc(g[1])+'">'+
+          g[0].map(x=>'<option value="'+esc(x.id)+'"'+(x.id===M.lit?" selected":"")+'>'+esc(x.id==="own"?(dialFirstName(it.name)||"Their")+"'s own AutoTQ flyer (contact info + Fastenal part numbers)":x.title)+'</option>').join("")+'</optgroup>').join("")+'</select>'+
+        (M.lit?'<button class="btn sm" data-act="lplitview">Preview</button>':'')+'</div>'+
+      '<div class="dlsig" aria-label="Your signature">'+sendSigHtml(USER)+'</div></div></div>';}
+  if(S.mailErr)h+='<p class="lperr">'+esc(S.mailErr)+'</p>';
+  const sendLbl=S.out==="email"?"Send email & next":lpMailOn(S)?"Save, send email & next":"Save & next";
+  h+='<div class="lpfoot"><button class="btn coral lpsave" data-act="lpsave"'+(S.out&&!S.sending?"":" disabled")+'>'+(S.sending?"Sending…":esc(sendLbl))+'</button>'+
+    '<button class="btn ghost" data-act="lpskip">Skip</button>'+(stt!=="call"&&stt!=="nonum"?'<span class="t2 lpwas">'+esc(stt==="done"?"Done":"Tried before")+(it.lastCallAt?' · last call '+esc(mdStamp(it.lastCallAt)):'')+(it.emailedAt?' · emailed '+esc(mdStamp(it.emailedAt)):'')+'</span>':'')+'</div>';
+  return h+'</div>';}
+function lpCardPaint(){const l=lpList(),S=logState.lp,b=document.getElementById("lpCard");if(!l||!S||!b)return;b.innerHTML=lpCardHTML(l,S);}
+/* calls: in-CRM for callAccess seats (the result is picked here when it ends), the phone for everyone else */
+function lpTakes(){const S=logState.lp,P=TQC.pend;return view==="export"&&!!curList&&!!S&&S.lid===curList&&!!S.calling&&!!P&&!!P.ent&&P.ent.key===S.calling;}
+function lpAfterCall(){const S=logState.lp,P=TQC.pend;S.calling=null;S.secs=P.secs||0;
+  if(!S.out)S.out=P.via!=="phone"&&!P.answered?"noanswer":"";
+  render();setTimeout(()=>{const n=document.getElementById("lpNote");if(n&&S.out!=="noanswer")n.focus();},40);}
+function lpCall(){const S=logState.lp,l=lpList(),it=l&&l.items[S.cur];if(!it)return;const e=lpEnt(it),d=lpDial(it,e);
+  if(!d){toast("No number to call");return;}
+  if(TQC.call){toast("You're already on a call");return;}
+  if(TQC.pend){if(e&&TQC.pend.ent&&TQC.pend.ent.key===e.key){toast("Pick how the call went, then save it");return;}tqcSheet();return;}
+  listStart(l);
+  if(!callAccess()){S.dialed=true;location.href="tel:+1"+d;setTimeout(()=>{if(!S.out){S.out="";}lpCardPaint();},400);return;}
+  S.calling=e?e.key:null;S.out="";S.mail=null;LIST_CALL={lid:l.id,i:S.cur,d:d,t:Date.now()};
+  tqcStart(lpPhone(it,e),e);setTimeout(lpCardPaint,300);}
+async function lpLitAtt(lit,it){
+  const r=await supa("/storage/v1/object/authenticated/resources/"+lit.path.split("/").map(encodeURIComponent).join("/"));
+  if(!r.ok)throw new Error("couldn't load "+(lit.id==="own"?"their sheet":lit.title)+" (HTTP "+r.status+")");
+  const nm=lit.id==="own"?String(it.name||"AutoTQ").replace(/[^\w &().'-]+/g,"").trim()+" - AutoTQ.pdf":"AutoTQ - "+lit.title.replace(/ · /g," - ").replace(/[^\w &().-]+/g,"")+".pdf";
+  return {name:nm,contentType:"application/pdf",b64:dialB64(await (await r.blob()).arrayBuffer())};}
+async function lpLitView(){const S=logState.lp,l=lpList(),it=l&&l.items[S.cur];if(!it||!S.mail||!S.mail.lit)return;const e=lpEnt(it);
+  const lit=lpLits(it,e,lpKind(it,e,l)).find(x=>x.id===S.mail.lit);if(!lit)return;const t=lit.id==="own"?(it.name||"")+"'s AutoTQ sheet":lit.title;
+  raSheet('<h2>'+esc(t)+'</h2><div id="dlpv"><p class="t2">Loading…</p></div>');document.getElementById("sheet").classList.add("dlpvsheet");
+  try{const r=await supa("/storage/v1/object/authenticated/resources/"+lit.path.split("/").map(encodeURIComponent).join("/"));if(!r.ok)throw new Error("HTTP "+r.status);
+    const url=URL.createObjectURL(new Blob([await r.blob()],{type:"application/pdf"})),box=document.getElementById("dlpv");if(!box){URL.revokeObjectURL(url);return;}
+    box.innerHTML='<iframe class="dlpvf" src="'+url+'#view=FitH" title="'+esc(t)+'"></iframe><p class="t2" style="margin-top:6px"><a href="'+url+'" target="_blank" rel="noopener">Open in a new tab</a></p>';}
+  catch(err){const box=document.getElementById("dlpv");if(box)box.innerHTML='<p class="t2">Couldn’t load it ('+esc(String((err&&err.message)||err).slice(0,80))+').</p>';}}
+async function lpSave(){const S=logState.lp,l=lpList();if(!S||!l||S.sending)return;const i=S.cur,it=l.items[i];if(!it)return;
+  const e=lpEnt(it),out=S.out;if(!out){toast("Pick how it went");return;}
+  const M=lpMailOn(S)?S.mail:null;
+  if(out==="email"&&!M){toast("Tick Send this email, or pick a call result");return;}
+  if(M){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(M.to||"").trim())){toast("Check the email address");return;}
+    if(!String(M.sub||"").trim()){toast("Add a subject");return;}if(String(M.body||"").trim().length<20){toast("Write the message first");return;}}
+  /* 1. the call (once, even if the email has to be tried again) */
+  if(out!=="email"&&S.logged!==i){const P=TQC.pend&&e&&TQC.pend.ent&&TQC.pend.ent.key===e.key?TQC.pend:null,d=lpDial(it,e);
+    if(!e){listLog(l,it,"call",(LIST_OUT[out]||"Called")+(S.note?" · "+S.note:""));it.calls=(it.calls||0)+1;it.lastCallAt=new Date().toISOString();it.lastOut=out;
+      if(out==="vm"){it.vmAt=it.vmAt||it.lastCallAt;it.vms=(it.vms||0)+1;}if(["talked","callback","notint","wrong"].includes(out))it.done=true;if(out==="talked"||out==="callback")it.spokeAt=it.spokeAt||it.lastCallAt;if(out==="notint")it.stop=true;listStart(l);}
+    else{const PP=P||{ent:e,d:d,secs:S.secs||0,at:new Date().toISOString(),via:S.dialed||!callAccess()?"phone":"list"};
+      LIST_CALL={lid:l.id,i:i,d:String(PP.d||""),t:Date.now()};
+      tqcLog(PP,out,S.note,out==="callback"?(S.cb||dAdd(todayStr(),1)):"");}
+    if(P)TQC.pend=null;S.logged=i;save();}
+  /* 2. the email */
+  if(M){const me=listMyEmail();S.sending=true;delete S.mailErr;lpCardPaint();
+    try{if(!me)throw new Error("no mailbox on file for your seat");
+      const lit=lpLits(it,e,lpKind(it,e,l)).find(x=>x.id===M.lit),att=lit?[await lpLitAtt(lit,it)]:[];
+      await notifyReady();
+      await sendHtmlMail({from:me,to:String(M.to).trim(),subject:String(M.sub).trim(),html:botEmailHtml(M.body,USER),attachments:att});
+      listMailLog(l,it,String(M.to).trim(),String(M.sub).trim(),String(M.body)+(lit?"\n\nAttached: "+(lit.id==="own"?(it.name||"")+"'s AutoTQ sheet":lit.title):""),"crm");
+      if(out==="email"&&S.note)it.note=S.note;}
+    catch(err){S.sending=false;S.mailErr=(out==="email"?"":"The call is saved. ")+"The email didn't send: "+String((err&&err.message)||err).slice(0,160)+". Try again, or untick it to move on.";save();lpCardPaint();return;}}
+  /* 3. next */
+  const nm=it.name||(e&&e.name)||"";
+  S.sending=false;delete S.mailErr;S.logged=-1;S.out="";S.note="";S.cb="";S.mail=null;S.secs=0;S.dialed=false;S.cur=lpNext(l,S,i);
+  save();render();toast((out==="email"?"Emailed ":(LIST_OUT[out]||"Logged")+" · ")+nm+(M&&out!=="email"?" · email sent":"")+" — logged");}
+/* Apollo numbers for people with none: one tap on the card, or the next 10 on the No number tab; found numbers land on the record */
+async function lpLookup(idxs){const l=lpList();if(!l)return;
+  const free=/@(gmail|yahoo|hotmail|outlook|aol|icloud|me|live|msn|comcast|att|verizon)\./i,people=[];
+  idxs.forEach(i=>{const it=l.items[i],e=it&&lpEnt(it);if(!e||e.d||LPLOOK[e.key])return;const r=e.rec,nm=String(e.name||"").replace(/\(.*?\)/g," ").trim().split(/\s+/),em=String(r.email||"").trim();
+    const c=e.k==="p"&&r.cid?company(r.cid):null,web=String((c&&c.website)||"").replace(/^https?:\/\//i,"").replace(/^www\./i,"").split("/")[0];
+    people.push({key:e.key,name:e.name,first:nm[0]||"",last:nm.length>1?nm[nm.length-1]:"",org:e.co||it.company||"",domain:web||(em.includes("@")&&!free.test(em)?em.split("@")[1]:""),email:em,linkedin:r.linkedin||""});});
+  if(!people.length){toast("Nobody here to look up");return;}
+  people.forEach(p=>{LPLOOK[p.key]={status:"asking"};});lpCardPaint();
+  try{const r=await supa("/functions/v1/phone-lookup",{method:"POST",body:JSON.stringify({action:"lookup",people:people})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));(j.rows||[]).forEach(lpLookRow);
+    toast("Looking up "+people.length+(people.length===1?" number":" numbers")+" in Apollo — they show here when found");}
+  catch(err){people.forEach(p=>{LPLOOK[p.key]={status:"error"};});toast("Couldn't look up numbers: "+String((err&&err.message)||err).slice(0,120));}
+  lpSoft();lpLookPoll();}
+function lpLookRow(x){if(!x||!x.key)return;LPLOOK[x.key]={id:x.id,status:x.status,phone:x.phone||""};
+  if(x.status!=="found"||!x.phone)return;const e=dialRecByKey(x.key);if(!e||e.d)return;
+  const dg=String(x.phone).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,""),ph=dg.length===10?dialFmt(dg):"+"+dg,r=e.rec;
+  if(e.k==="p"){if(!dialDigits(r.phone))r.phone=ph;else r.mobile=ph;}else r.phone=ph;r.phoneSrc="Apollo "+todayStr();
+  (DB.lists||[]).forEach(L=>(L.items||[]).forEach(it=>{const ee=lpEnt(it);if(ee&&ee.key===x.key&&!dialDigits(it.phone))it.phone=ph;}));
+  save();toast("Apollo found "+e.name+"'s number");}
+function lpLookPoll(){clearTimeout(LPLOOK_T);const ids=Object.values(LPLOOK).filter(x=>x.status==="waiting"&&x.id).map(x=>x.id);if(!ids.length)return;
+  LPLOOK_T=setTimeout(async()=>{try{const r=await supa("/functions/v1/phone-lookup",{method:"POST",body:JSON.stringify({action:"status",ids:ids})});const j=await r.json().catch(()=>({}));
+    (j.rows||[]).forEach(lpLookRow);}catch(e){}lpSoft();lpLookPoll();},20000);}
+function lpSoft(){if(view!=="export"||!curList)return;const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))render();else lpQueuePaint();}
+function lpAct(a,t){const S=logState.lp,l=lpList();if(!S||!l)return false;
+  if(a==="lpgo"){lpGo(+t.dataset.i);return true;}
+  if(a==="lptab"){S.tab=t.dataset.v;S.q="";S.show=60;const o=lpOrder(l,S.tab,"");if(o.length&&!o.includes(S.cur)){S.cur=o[0];S.out="";S.note="";S.cb="";S.mail=null;}render();return true;}
+  if(a==="lpmore"){S.show=(S.show||60)+60;lpQueuePaint();return true;}
+  if(a==="lpout"){S.out=S.out===t.dataset.v?"":t.dataset.v;if(S.out==="callback"&&!S.cb)S.cb=dAdd(todayStr(),1);delete S.mailErr;lpCardPaint();return true;}
+  if(a==="lpcall"){lpCall();return true;}
+  if(a==="lpsave"){lpSave();return true;}
+  if(a==="lpskip"){if(!S.skip.includes(S.cur))S.skip.push(S.cur);const n=lpNext(l,S,S.cur);S.cur=n;S.out="";S.note="";S.cb="";S.mail=null;S.secs=0;S.logged=-1;delete S.mailErr;render();return true;}
+  if(a==="lpredraft"){if(S.mail){S.mail.edited=false;S.mail.out="";}lpCardPaint();return true;}
+  if(a==="lplitview"){lpLitView();return true;}
+  if(a==="lplook"){lpLookup([S.cur]);return true;}
+  if(a==="lplookmany"){lpLookup(lpOrder(l,"nonum","").slice(0,10));return true;}
+  return false;}
+document.addEventListener("input",e=>{const el=e.target;if(!el||!el.dataset||el.dataset.lpf==null)return;const S=logState.lp;if(!S)return;const f=el.dataset.lpf;
+  if(f==="note"){S.note=el.value;return;}
+  if(f==="cb"){S.cb=el.value;if(S.mail&&!S.mail.edited)lpCardPaint();return;}
+  if(f==="q"){S.q=el.value;S.show=60;lpQueuePaint();return;}
+  if(!S.mail)return;
+  if(f==="send"){S.mail.send=el.checked;const b=document.querySelector(".lpsave");if(b)b.textContent=S.out==="email"?"Send email & next":lpMailOn(S)?"Save, send email & next":"Save & next";return;}
+  if(f==="lit"){S.mail.lit=el.value;S.mail.litPicked=true;if(!S.mail.edited){const l=lpList(),it=l&&l.items[S.cur];if(it){const d=lpDraft(it,lpEnt(it),l,S.out,S.cb,el.value);S.mail.sub=d.sub;S.mail.body=d.body;}}lpCardPaint();return;}
+  S.mail[f]=el.value;if(f==="body"||f==="sub")S.mail.edited=true;});
 function personSheetHTML(pid){pendingSheetCtx="p:"+pid;
   const p=person(pid);if(!p)return'<div class="empty">Not found.</div>';
   const c=company(p.cid);
@@ -11245,48 +11645,7 @@ function viewList(id){
   ensureLists();const l=DB.lists.find(x=>x.id===id&&!x.removed);
   if(!l){curList=null;return viewLists();}
   if(listMine(l))setTimeout(()=>listMailSync(l.id),0);
-  const K=listCounts(l),done=K.done,pct=K.n?Math.round(done/K.n*100):0;
-  const F=new Set(l.fields);
-  let h='';
-  h+='<div class="reccard"><div class="row"><div class="grow"><p class="t1" style="font-size:18px">'+esc(l.name)+'</p>'+
-   '<p class="t2">'+done+' / '+K.n+' reached · '+K.called+' called · '+K.emailed+' emailed'+(K.read?' · '+K.read+' read':'')+' · '+K.replied+' replied · by '+esc(shortName(l.by))+'</p></div>'+
-   '<button class="tkdel" data-act="listdel" data-id="'+l.id+'" aria-label="Delete list" title="Delete list">'+svg("x")+'</button></div>'+
-   '<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'+
-   '<div class="qa-types" style="margin-top:12px"><span class="t2" style="align-self:center">Push to</span>'+
-    TEAM.filter(t=>t.id!==USER&&t.id!=="laresa"&&(!t.vacant||l.assignee===t.id)).map(t=>{const r=userRegion(t.id);
-     return '<span class="qchip'+(l.assignee===t.id?" on":"")+'" data-act="listpush" data-id="'+l.id+'" data-v="'+t.id+'">'+esc(t.name.split(" ")[0]+(t.id==="johnm"?" M.":t.id==="john"?" C.":""))+(r?' ('+r+')':'')+'</span>';}).join("")+'</div>'+
-   (botAccess()&&l.items.some(x=>x.email)?'<div class="lacts" style="margin-top:12px"><button class="btn sm coral" data-act="listcamp" data-id="'+l.id+'">'+svg("mail")+' Email everyone on this list</button>'+
-    '</div>':'')+
-   '</div>';
-  h+='<div class="list">'+l.items.map((it,i)=>{
-    const bits=[];
-    if(F.has("company")&&it.company)bits.push(esc(it.company));
-    if(F.has("role")&&it.role)bits.push(esc(it.role));
-    if(F.has("city")&&it.city)bits.push(esc(it.city));
-    if(F.has("state")&&it.state)bits.push(esc(it.state));
-    const noPhone=!it.phone;
-    if(F.has("phone")&&it.phone)bits.push(esc(it.phone));
-    if(F.has("phone")&&noPhone)bits.push('<span style="color:var(--dang-t)">(no number found)</span>');
-    if(F.has("email")&&it.email)bits.push(esc(it.email));
-    const st=listRowStatus(it);
-    return '<div class="card" style="padding:12px 14px'+(it.done?';opacity:.6':'')+'"><div class="row" style="align-items:flex-start">'+
-     '<button class="chk'+(it.done?" on":"")+'" data-act="listdone" data-id="'+l.id+'" data-i="'+i+'" style="margin-top:2px">'+(it.done?svg("check"):"")+'</button>'+
-     '<div class="grow" style="min-width:0"><p class="t1" style="font-size:14.5px'+(it.done?';text-decoration:line-through':'')+'">'+(it.pid?'<a href="#" data-act="personpeek" data-id="'+esc(it.pid)+'" style="color:inherit">'+esc(it.name)+'</a>':esc(it.name))+'</p>'+
-     (bits.length?'<p class="t2" style="white-space:normal">'+bits.join(" · ")+'</p>':'')+
-     (st?'<p class="t2 lstat" style="white-space:normal">'+st+'</p>':'')+
-     '<div class="lacts">'+
-      (it.phone?'<button class="btn sm" data-act="listcall" data-id="'+l.id+'" data-i="'+i+'">'+svg("phone")+' Call</button>':'')+
-      (it.email?'<button class="btn sm" data-act="listemail" data-id="'+l.id+'" data-i="'+i+'">'+svg("mail")+' Email</button>':'')+
-     '</div>'+
-     '<div style="display:flex;gap:8px;margin-top:8px">'+
-      (noPhone?'<input class="f" id="lphone_'+l.id+'_'+i+'" inputmode="tel" placeholder="Enter number…" autocomplete="off" style="margin:0;padding:9px 12px;font-size:13.5px;width:150px;flex:none">':'')+
-      '<input class="f" id="lnote_'+l.id+'_'+i+'" value="'+esc(it.note||"")+'" placeholder="Note after the call…" autocomplete="off" style="margin:0;padding:9px 12px;font-size:13.5px;flex:1;min-width:0">'+
-     '</div></div>'+
-     '<div style="flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-left:4px">'+
-      '<span class="qchip'+(it.vmAt?" on":"")+'" data-act="listvm" data-id="'+l.id+'" data-i="'+i+'">Left VM'+(it.vmAt?' · '+mdStamp(it.vmAt):'')+'</span>'+
-      '<span class="qchip'+(it.spokeAt?" on":"")+'" data-act="listspoke" data-id="'+l.id+'" data-i="'+i+'">Spoke'+(it.spokeAt?' · '+mdStamp(it.spokeAt):'')+'</span>'+
-     '</div></div></div>';}).join("")+'</div>';
-  return h;
+  return lpView(l);
 }
 function exportCSV(){
   const rows=[["Distributor","Region","State","Units","Revenue","Orders","Last order","Demo units out"]];
@@ -12820,7 +13179,7 @@ function orderConfirmPreview(oid){const o=orderById(oid);if(!o)return;const w=wi
 async function sendHtmlMail(p){
   const r=await fetch(SUPA_URL+"/functions/v1/send-invoice",{method:"POST",
     headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SESSION.access_token,"Content-Type":"application/json"},
-    body:JSON.stringify({action:"notify",from:p.from||"",to:p.to,cc:p.cc||[],subject:p.subject,html:p.html})});
+    body:JSON.stringify(Object.assign({action:"notify",from:p.from||"",to:p.to,cc:p.cc||[],subject:p.subject,html:p.html},p.attachments&&p.attachments.length?{attachments:p.attachments}:{}))});
   const b=await r.json().catch(()=>({}));
   if(!r.ok||!b.ok)throw new Error(b.error||("HTTP "+r.status));
   return b;
@@ -16780,7 +17139,7 @@ async function tqcStart(raw,entIn){
   if(TQC.state!=="ready"){toast("Starting the phone…");await tqcInit();}
   if(TQC.state!=="ready"){ /* no caller ID yet: the phone app, and the call is still written up when they come back */
     TQC.pend={ent:ent,d:d,secs:0,at:new Date().toISOString(),via:"phone"};location.href="tel:+1"+d;
-    setTimeout(()=>{if(TQC.pend&&!TQC.call){if(drvTakes())drvAfterCall();else tqcSheet();}},1500);return;}
+    setTimeout(()=>{if(TQC.pend&&!TQC.call){if(drvTakes())drvAfterCall();else if(lpTakes())lpAfterCall();else tqcSheet();}},1500);return;}
   try{const call=await TQC.dev.connect({params:{To:"+1"+d}});
     Object.assign(TQC,{call:call,ent:ent,d:d,accepted:false,acceptedAt:0,startedAt:Date.now(),muted:false,via:"crm"});
     call.on("accept",()=>{TQC.accepted=true;TQC.acceptedAt=Date.now();tqcBar();});
@@ -16792,7 +17151,7 @@ async function tqcStart(raw,entIn){
 function tqcEnded(call){if(TQC.call!==call)return;
   const secs=TQC.accepted?Math.round((Date.now()-TQC.acceptedAt)/1000):0;
   TQC.pend={ent:TQC.ent,d:TQC.d,secs:secs,at:new Date(TQC.startedAt||Date.now()).toISOString(),via:TQC.via,answered:TQC.accepted};
-  clearInterval(TQC.tick);Object.assign(TQC,{call:null,accepted:false,muted:false,ent:null});tqcBar();if(drvTakes()){drvAfterCall();return;}tqcSheet();}
+  clearInterval(TQC.tick);Object.assign(TQC,{call:null,accepted:false,muted:false,ent:null});tqcBar();if(drvTakes()){drvAfterCall();return;}if(lpTakes()){lpAfterCall();return;}tqcSheet();}
 function tqcBar(){let el=document.getElementById("tqcbar");
   if(!TQC.call&&!TQC.inc){if(el)el.remove();return;}
   if(!el){el=document.createElement("div");el.id="tqcbar";el.className="dialbar";document.body.appendChild(el);}
@@ -17006,6 +17365,7 @@ document.addEventListener("click",e=>{
   if(a==="smspick"){if(logState.sms)logState.sms.key=t.dataset.key;document.querySelectorAll("#smsWho .chip").forEach(x=>x.classList.toggle("on",x.dataset.key===t.dataset.key));return;}
   if(a==="botwk"){logState.botWk=Math.min(0,(logState.botWk||0)+(+t.dataset.v||0));render();return;}
   if(a.indexOf("tqc")===0&&tqcAct(a,t))return;
+  if(a.indexOf("lp")===0&&lpAct(a,t))return;
   if(a==="pickuser"){logState.pwEmail=t.dataset.email;renderLogin();return;}
   if(a==="sendotp"){sendOtp(t.dataset.email);return;}
   if(a==="verifypw"){verifyPw();return;}
