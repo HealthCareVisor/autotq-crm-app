@@ -3766,14 +3766,14 @@ function td18CSS(){if(document.getElementById("td18css"))return;const s=document
   '.td18ft{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}'+
   '.td18grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}'+
   '.td18col{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px}.td18col .td18who{display:flex;align-items:center;gap:8px;margin-bottom:6px}'+
-  '.td18who b{font-size:14px}.td18empty{color:var(--faint);font-size:13px;padding:6px 0}';
+  '.td18who b{font-size:14px}.td18empty{color:var(--faint);font-size:13px;padding:6px 0}.td18march{background:var(--coral-t);color:var(--coral-tt);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;margin:0 0 12px}';
   document.head.appendChild(s);}
 function td18Status(r){const n=td18Items(r).length,d=td18Items(r).filter(x=>x.done).length;
   if(r&&r.lockedAt)return '<span class="td18st ok">Locked in '+esc(td18Time(r.lockedAt))+(n?' · '+d+' of '+n+' done':'')+'</span>';
   return '<span class="td18st warn">'+(td18Late()?'Not locked in · noon has passed':'Lock in by noon today')+'</span>';}
 function td18CbHTML(u,it,can){return '<button class="td18cb'+(it.done?' on':'')+'" data-act="td18done" data-u="'+u+'" data-id="'+it.id+'" aria-label="'+(it.done?'Mark not done':'Mark done')+'"'+(can?'':' disabled')+'></button>';}
 function td18MineHTML(){const u=USER,r=td18Rec(u,false),locked=!!(r&&r.lockedAt);let items=td18Items(r);
-  let h='<section class="td18"><div class="td18hd"><div><h3>My to-dos by December 18</h3><div class="td18sub">What you’ll get done before our team call on Friday, December 18.</div></div>'+td18Status(r)+'</div>';
+  let h='<section class="td18">'+'<div class="td18march">Remember: for every to-do that’s not done by December 18, donate $20 to the MARCH Safety Foundation!</div>'+'<div class="td18hd"><div><h3>My to-dos by December 18</h3><div class="td18sub">What you’ll get done before our team call on Friday, December 18.</div></div>'+td18Status(r)+'</div>';
   if(locked){h+=items.map(it=>'<div class="td18row">'+td18CbHTML(u,it,true)+'<span class="td18tx'+(it.done?' done':'')+'">'+esc(it.text)+'</span></div>').join("")||'<div class="td18empty">No to-dos.</div>';
     h+='<div class="td18row"><span class="td18cb" style="opacity:.4;cursor:default"></span><input class="td18in" id="td18More" placeholder="Add another to-do…" maxlength="200"><button class="btn sm" data-act="td18more">Add</button></div>';}
   else{const rows=items.slice(),want=Math.max(3,items.length)+(logState.td18Extra||0);while(rows.length<want)rows.push({id:"new"+rows.length,text:"",done:false,blank:true});
@@ -3782,7 +3782,7 @@ function td18MineHTML(){const u=USER,r=td18Rec(u,false),locked=!!(r&&r.lockedAt)
       (it.blank?'':'<button class="td18x" data-act="td18del" data-id="'+it.id+'" aria-label="Remove">×</button>')+'</div>').join("");
     h+='<div class="td18ft"><button class="btn sm" data-act="td18add">+ Add a line</button><button class="btn coral" data-act="td18lock">Lock it in</button></div>';}
   return h+'</section>';}
-function td18TeamHTML(){let h='<section class="td18"><div class="td18hd"><div><h3>Rep to-dos by December 18</h3><div class="td18sub">Each rep locks theirs in by noon today. Due at the team call on Friday, December 18.</div></div></div><div class="td18grid">';
+function td18TeamHTML(){let h='<section class="td18">'+'<div class="td18march">Remember: for every to-do that’s not done by December 18, donate $20 to the MARCH Safety Foundation!</div>'+'<div class="td18hd"><div><h3>Rep to-dos by December 18</h3><div class="td18sub">Each rep locks theirs in by noon today. Due at the team call on Friday, December 18.</div></div></div><div class="td18grid">';
   h+=TD18_REPS.filter(u=>!vacant(u)).map(u=>{const r=td18Rec(u,false),items=td18Items(r),t=teamById(u);
     return '<div class="td18col"><div class="td18who">'+faceHTML(u)+'<b>'+esc(t.name)+'</b></div>'+td18Status(r)+
       '<div style="margin-top:6px">'+(items.length?items.map(it=>'<div class="td18row">'+td18CbHTML(u,it,false)+'<span class="td18tx'+(it.done?' done':'')+'">'+esc(it.text)+'</span></div>').join(""):'<div class="td18empty">Nothing written yet.</div>')+'</div>'+
