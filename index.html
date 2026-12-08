@@ -3774,8 +3774,9 @@ function td18Status(r){const n=td18Items(r).length,d=td18Items(r).filter(x=>x.do
 function td18CbHTML(u,it,can){return '<button class="td18cb'+(it.done?' on':'')+'" data-act="td18done" data-u="'+u+'" data-id="'+it.id+'" aria-label="'+(it.done?'Mark not done':'Mark done')+'"'+(can?'':' disabled')+'></button>';}
 function td18MineHTML(){const u=USER,r=td18Rec(u,false),locked=!!(r&&r.lockedAt);let items=td18Items(r);
   let h='<section class="td18"><div class="td18hd"><div><h3>My to-dos by December 18</h3><div class="td18sub">What you’ll get done before our team call on Friday, December 18.</div></div>'+td18Status(r)+'</div>';
-  if(locked){h+=items.map(it=>'<div class="td18row">'+td18CbHTML(u,it,true)+'<span class="td18tx'+(it.done?' done':'')+'">'+esc(it.text)+'</span></div>').join("")||'<div class="td18empty">No to-dos.</div>';}
-  else{const rows=items.slice();while(rows.length<3)rows.push({id:"new"+rows.length,text:"",done:false,blank:true});
+  if(locked){h+=items.map(it=>'<div class="td18row">'+td18CbHTML(u,it,true)+'<span class="td18tx'+(it.done?' done':'')+'">'+esc(it.text)+'</span></div>').join("")||'<div class="td18empty">No to-dos.</div>';
+    h+='<div class="td18row"><span class="td18cb" style="opacity:.4;cursor:default"></span><input class="td18in" id="td18More" placeholder="Add another to-do…" maxlength="200"><button class="btn sm" data-act="td18more">Add</button></div>';}
+  else{const rows=items.slice(),want=Math.max(3,items.length)+(logState.td18Extra||0);while(rows.length<want)rows.push({id:"new"+rows.length,text:"",done:false,blank:true});
     h+=rows.map(it=>'<div class="td18row">'+(it.blank?'<span class="td18cb" style="opacity:.4;cursor:default"></span>':td18CbHTML(u,it,true))+
       '<input class="td18in" data-td18="'+it.id+'" value="'+esc(it.text)+'" placeholder="Write a to-do…" maxlength="200">'+
       (it.blank?'':'<button class="td18x" data-act="td18del" data-id="'+it.id+'" aria-label="Remove">×</button>')+'</div>').join("");
@@ -3798,15 +3799,18 @@ function td18Typed(el){const r=td18Rec(USER,true);if(r.lockedAt)return;const v=e
   else it.text=v;
   r.updatedAt=new Date().toISOString();save();}
 document.addEventListener("change",e=>{const el=e.target;if(el&&el.dataset&&el.dataset.td18)td18Typed(el);});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target&&e.target.id==="td18More"){e.preventDefault();const b=document.querySelector('[data-act="td18more"]');if(b)b.click();}});
 function td18Act(a,t){
   if(a==="td18done"){const u=t.dataset.u;if(u!==USER)return;const r=td18Rec(u,false);const it=r&&r.items.find(x=>x&&x.id===t.dataset.id);if(!it)return;
     it.done=!it.done;it.doneAt=it.done?new Date().toISOString():null;r.updatedAt=new Date().toISOString();save();render();return;}
   /* any field still focused gets saved before the card redraws */
   const fe=document.activeElement;if(fe&&fe.dataset&&fe.dataset.td18)td18Typed(fe);
-  if(a==="td18add"){const r=td18Rec(USER,true);if(r.lockedAt)return;r.items.push({id:uid(),text:"",done:false,at:new Date().toISOString()});save();render();
+  if(a==="td18add"){logState.td18Extra=(logState.td18Extra||0)+1;render();
     setTimeout(()=>{const ins=document.querySelectorAll(".td18in");if(ins.length)ins[ins.length-1].focus();},30);return;}
   if(a==="td18del"){const r=td18Rec(USER,false);if(!r||r.lockedAt)return;const it=r.items.find(x=>x&&x.id===t.dataset.id);if(it){it.removed=true;r.updatedAt=new Date().toISOString();save();render();}return;}
-  if(a==="td18lock"){const r=td18Rec(USER,true);r.items=r.items.filter(x=>x&&!x.removed&&String(x.text||"").trim());
+  if(a==="td18more"){const r=td18Rec(USER,false),el=document.getElementById("td18More"),v=el?el.value.trim():"";if(!r||!v){toast("Type a to-do first");return;}
+    r.items.push({id:uid(),text:v,done:false,at:new Date().toISOString(),afterLock:true});r.updatedAt=new Date().toISOString();save();render();toast("Added");return;}
+  if(a==="td18lock"){logState.td18Extra=0;const r=td18Rec(USER,true);r.items=r.items.filter(x=>x&&!x.removed&&String(x.text||"").trim());
     if(!r.items.length){toast("Write at least one to-do first");return;}
     r.lockedAt=new Date().toISOString();r.lockedBy=USER;r.updatedAt=r.lockedAt;save();render();toast("Locked in. Due December 18.");return;}
   if(a==="td18unlock"){if(!scAccess())return;const r=td18Rec(t.dataset.u,false);if(!r)return;r.lockedAt=null;r.unlockedBy=USER;r.updatedAt=new Date().toISOString();save();render();toast(shortName(t.dataset.u)+" can edit again");return;}
