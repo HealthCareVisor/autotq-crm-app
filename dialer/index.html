@@ -3792,7 +3792,13 @@ function scSuggest(u){const T=todayStr(),out=[],seen={},add=(k,x)=>{if(seen[k]||
 /* Hannah, 2026-11-24: book of business in AutoTQ units (deals they've added since starting) against where it should be
    (scBobTarget: 1,800 units by month 8), with closed units on POs against scCloseTarget; the $750k-closed-in-the-first-year goal and closed POs ride along in the header. Under pace →
    "Help me get to my goal" opens accounts to work: biggest open deals, people talked to lately with nothing set, never-contacted accounts. */
-const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUOTA_UNITS,SC_BOB_WK=50,SC_BOB_FROM="2026-11-23";
+const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUOTA_UNITS,SC_BOB_WK=50,SC_CLEAN="2026-12-01",SC_MONTHS=13,SC_CLOSE_FROM="2026-12-14",SC_CLOSE_MO=SC_QUOTA_UNITS/12;
+/* Hannah, 2026-12-09: closing pace is a steady amount each month: 1,800 / 12 = 150 units a month, starting the week of 2026-12-14
+   (0 before), so the 1,800 is reached 2027-12-14, inside the 13-month window. Replaces the 25%/75% back-loaded closed curve. */
+/* Hannah, 2026-12-09 (later still): "reset their deals to 0. 13 month quota. so december-december. so let's start them clean." Everyone
+   starts clean on 2026-12-01 (or their own start date if later): the book and the closed POs count only from then, the quota window
+   is 13 months (2026-12-01 to 2027-12-31), and the book pace is 50 units a week from day one (2,829 by the window's end; the
+   3,600 book goal takes 72 weeks). Replaces the Nov 23 hockey-stick start below. */
 /* Hannah, 2026-12-09 (later): "make sure the math on this is 50 units per week, starting like 2 weeks ago ... very hockey stick slow
    bc we didn't hold them to that standard". The book pace is flat at 0 until the 50-a-week standard started (Mon 2026-11-23, or the
    rep's start date if later), then climbs 50 units a week until it reaches the 3,600-unit book goal: 72 weeks, so 2028-04-10 for
@@ -3805,9 +3811,9 @@ const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUO
    spread evenly over the first 8 months (about 52 a week, in line with the 50-a-week goal), then it holds at 1,800. It used to
    compound 5% a week, which asked for almost nothing early and ~90 units a week by month 8. Closing is the second line, unchanged:
    25% across months 1-8 on a steep curve (cubed), the other 75% over months 9-12 (SC_CLOSE_EARLY). */
-function scBobTarget(weeks){return Math.min(SC_BOB_GOAL,SC_BOB_WK*Math.max(0,weeks));} /* weeks since the 50-a-week standard began for this rep */
-function scCloseTarget(weeks){const w8=SC_BOB_FULL,w=Math.max(0,weeks);
-  return w<=w8?SC_CLOSE_EARLY*SC_QUOTA_UNITS*Math.pow(w/w8,3):SC_CLOSE_EARLY*SC_QUOTA_UNITS+(1-SC_CLOSE_EARLY)*SC_QUOTA_UNITS*Math.min(1,(w-w8)/(52.14-w8));}
+function scBobTarget(weeks){return Math.min(SC_BOB_GOAL,SC_BOB_WK*Math.max(0,weeks));} /* weeks since the clean start */
+function scCloseTarget(weeks,tot){tot=tot||52.14;const w8=tot-4*30.44/7,w=Math.max(0,weeks); /* 25% before the last 4 months (cubed), 75% in them */
+  return w<=w8?SC_CLOSE_EARLY*SC_QUOTA_UNITS*Math.pow(w/w8,3):SC_CLOSE_EARLY*SC_QUOTA_UNITS+(1-SC_CLOSE_EARLY)*SC_QUOTA_UNITS*Math.min(1,(w-w8)/(tot-w8));}
 const SC_CLOSE_EARLY=.25; /* Hannah, 2026-11-24 ("closed expectation is too high"): only 25% by month 8, on a steep curve; 75% in the last 4 months */
 /* who closed a PO: the person on the matching Closed Won deal (same customer name, same kit count), else the order's own person /
    territory. Hannah, 2026-11-24: John C.'s 55-kit National Safety (King Co) PO went to the West seat by the distributor's HQ state. */
@@ -3815,17 +3821,18 @@ function scPoRep(o){const n=orderUnits(o),key=String(o.account||"").toLowerCase(
   if(n&&key){const w=(DB.opps||[]).find(x=>x&&x.stage==="Closed Won"&&(+x.units||0)===n&&(String(x.name||"")+" "+oppAcctLabel(x)).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").includes(key));
    if(w&&oppGhRep(w))return oppGhRep(w);}
   return orderRep(o);}
-function scQuota(u){const st=REP_START[u];if(!st)return null;const T=todayStr(),dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
-  const days=Math.max(1,dd(st,T)),x=Math.min(1,days/365),end=ymd(new Date(new Date(st+"T12:00:00").getTime()+365*86400000));
+function scQuota(u){const st0=REP_START[u];if(!st0)return null;const st=st0>SC_CLEAN?st0:SC_CLEAN,T=todayStr(),dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+  const ed=new Date(st+"T12:00:00");ed.setMonth(ed.getMonth()+SC_MONTHS);ed.setDate(ed.getDate()-1);const end=ymd(ed),len=dd(st,end)+1;
+  const days=Math.max(1,dd(st,T)),x=Math.min(1,days/len);
   /* book of business = AutoTQ units on every deal they've added since their start date (open or won; lost deals drop out);
      it should follow the steady pace (scBobTarget) */
-  const off=Math.max(0,dd(st,SC_BOB_FROM)),bobFrom=off?SC_BOB_FROM:st,target=f=>scBobTarget((f*365-off)/7);
+  const bobFrom=st,target=f=>scBobTarget(f*len/7);
   const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&localDay(o.createdAt)>=st&&localDay(o.createdAt)<=T).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
   const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+(+o.amount||0),0);
   /* closed business = POs: every order with a dollar amount credited to them since the start date (received, invoiced or paid), not loaners, samples or duplicates */
   const pos=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(+o.amount||0)>0&&!["loaner","supplier"].includes(o.status)&&scPoRep(o)===u&&String(o.poDate||"").slice(0,10)>=st&&String(o.poDate||"").slice(0,10)<=T).sort((a,b)=>String(a.poDate).localeCompare(String(b.poDate)));
-  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),closeT=f=>scCloseTarget(f*365/7);
-  return {bobFrom:bobFrom,st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null,
+  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),offC=Math.max(0,dd(st,SC_CLOSE_FROM)),closeT=f=>Math.min(SC_QUOTA_UNITS,SC_CLOSE_MO*Math.max(0,f*len-offC)/(365.25/12));
+  return {len:len,bobFrom:bobFrom,st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null,
     dl:deals.map(o=>[localDay(o.createdAt),+o.units||0]),pl:pos.map(o=>[String(o.poDate).slice(0,10),orderUnits(o)])};}
 /* The scorecard card (2026-12-07, Hannah's pick "3b · Pace to goal", Max: "push your best version"). Book of business and Closed on
    POs lead side by side at the same size, each against its pace by today; one calm chip judged on the book as before (On pace 85%+,
@@ -3849,7 +3856,7 @@ function scPaceRowHTML(u,s,me){
      '<p class="scfp">'+(pc==null?"—":pc+"% of pace")+'</p></div>';
     h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Book of business",col,q.units,q.dollars,q.should,q.pct)+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
      '<span class="scpchip '+k+'" title="Judged on book of business against its pace today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
-     '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added since '+goalMD(q.st)+' · book pace '+SC_BOB_WK+' units a week from '+goalMD(q.bobFrom)+' to '+fu(SC_BOB_GOAL)+' (2x quota) · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+'</p>'+
+     '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added since '+goalMD(q.st)+' · book pace '+SC_BOB_WK+' units a week · '+SC_MONTHS+'-month window · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+', '+q.end.slice(0,4)+'</p>'+
      (k!=="ok"?'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me get to my goal":"Help "+esc(nm)+" get to goal")+' '+chev()+'</button>':'')+'</div>'+
      '<div class="scpch" data-u="'+u+'" style="--c:'+col+'"></div></div>';}
   const pl=(lbl,l,sub,tot)=>'<span class="scpgi'+(tot?" tot":"")+'"><span>'+lbl+'</span><b>'+amt(l)+'<small>'+esc(sub)+'</small></b></span>';
@@ -3864,11 +3871,11 @@ function scPaceRowHTML(u,s,me){
     '<span class="gtrk '+band(x.pct)+'"><i style="width:'+w(x.pct)+'%"></i></span></div>').join("")+'</div></div></div></article>';
   return h;}
 /* the book-of-business chart, drawn at the container's real width so its text stays its real size on a phone */
-function scPaceVals(q,f){const day=ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(f*365)*86400000)),past=f<=q.x+1e-9,sum=l=>l.filter(d=>d[0]<=day).reduce((a,d)=>a+d[1],0);
+function scPaceVals(q,f){const day=ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(f*q.len)*86400000)),past=f<=q.x+1e-9,sum=l=>l.filter(d=>d[0]<=day).reduce((a,d)=>a+d[1],0);
   return {day:day,past:past,should:q.target(f),closeShould:q.closeT(f),bob:past?sum(q.dl):null,closed:past?sum(q.pl):null};}
 function scPaceChart(q,W){
   const narrow=W<560,H=narrow?220:290,L=narrow?42:48,Rm=narrow?10:16,Tp=16,B=H-24,fu=n=>Math.round(n).toLocaleString();
-  const ymax=Math.max(SC_QUOTA_UNITS,q.target(1),q.units)*1.08,X=f=>L+(W-L-Rm)*f,Y=v=>B-(B-Tp)*Math.min(v,ymax)/ymax,xt=X(q.x),fd=d=>Math.max(0,Math.min(1,q.dd(q.st,d)/365)),r1=v=>v.toFixed(1);
+  const ymax=Math.max(SC_QUOTA_UNITS,q.target(1),q.units)*1.08,X=f=>L+(W-L-Rm)*f,Y=v=>B-(B-Tp)*Math.min(v,ymax)/ymax,xt=X(q.x),fd=d=>Math.max(0,Math.min(1,q.dd(q.st,d)/q.len)),r1=v=>v.toFixed(1);
   const T=(x,y,t,cls,an)=>'<text x="'+r1(x)+'" y="'+r1(y)+'" text-anchor="'+(an||"start")+'" class="scct'+(cls?" "+cls:"")+'">'+esc(t)+'</text>';
   let g="",gc="";for(let i=0;i<=96;i++){const f=i/96;g+=(i?" L":"M")+r1(X(f))+","+r1(Y(q.target(f)));gc+=(i?" L":"M")+r1(X(f))+","+r1(Y(q.closeT(f)));}
   const steps=l=>{let d="M"+r1(X(0))+","+r1(Y(0)),run=0;l.forEach(e=>{const f=fd(e[0]);d+=" L"+r1(X(f))+","+r1(Y(run));run+=e[1];d+=" L"+r1(X(f))+","+r1(Y(run));});return d+" L"+r1(xt)+","+r1(Y(run));};
@@ -3882,7 +3889,7 @@ function scPaceChart(q,W){
   const room=W-Rm-xt,side=room>(narrow?90:120)?"r":"l",full=room>200||side==="l";let a=Y(q.units)+4,b=Y(q.closedU)+4;if(Math.abs(a-b)<14){if(b>=a)b=a+14;else a=b+14;}
   const bobT=narrow?"Book "+fu(q.units):full?"Book of business "+fu(q.units)+" units":fu(q.units)+" units",closT=narrow?"Closed "+fu(q.closedU):full?"Closed on POs "+fu(q.closedU)+" units":fu(q.closedU)+" closed";
   h+=side==="r"?T(xt+10,a,bobT,"b")+T(xt+10,b,closT,"b"):T(xt-10,a,bobT,"b","end")+T(xt-10,b,closT,"b","end");
-  h+='<line class="scax" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'"/>'+T(L,H-6,goalMD(q.st))+T(xt,H-6,"Today","","middle")+(W-Rm-xt>60?T(W-Rm,H-6,goalMD(q.end),"","end"):"");
+  h+='<line class="scax" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'"/>'+(xt-L>70?T(L,H-6,goalMD(q.st)):"")+T(Math.max(xt,L+16),H-6,"Today","","middle")+(W-Rm-xt>60?T(W-Rm,H-6,goalMD(q.end),"","end"):"");
   h+='<g class="schov" style="display:none"><line class="schl" y1="'+Tp+'" y2="'+B+'"/><circle class="schs" r="4"/><circle class="schc" r="4"/><circle class="schb" r="5"/><circle class="schk" r="5"/></g>';
   h+='<rect class="schit" x="'+L+'" y="0" width="'+(W-L-Rm)+'" height="'+B+'" fill="transparent"/>';
   return {svg:h+'</svg>',X:X,Y:Y,L:L,Rm:Rm,W:W};}
@@ -3898,7 +3905,7 @@ function scPaceHover(el,q,g){const svg=el.querySelector("svg"),hov=svg.querySele
   const fOf=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(g.W/r.width);return Math.max(0,Math.min(1,(x-g.L)/(g.W-g.L-g.Rm)));};
   let cur=q.x;hit.addEventListener("pointermove",e=>{cur=fOf(e);show(cur);});hit.addEventListener("pointerdown",e=>{cur=fOf(e);show(cur);});hit.addEventListener("pointerleave",hide);
   svg.setAttribute("tabindex","0");svg.addEventListener("focus",()=>show(cur));svg.addEventListener("blur",hide);
-  svg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopPropagation();cur=Math.max(0,Math.min(1,cur+(e.key==="ArrowRight"?7:-7)/365));show(cur);}else if(e.key==="Escape"){svg.blur();}});}
+  svg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopPropagation();cur=Math.max(0,Math.min(1,cur+(e.key==="ArrowRight"?7:-7)/q.len));show(cur);}else if(e.key==="Escape"){svg.blur();}});}
 function scPaceDraw(){document.querySelectorAll(".scpch[data-u]").forEach(el=>{const W=Math.max(260,Math.floor(el.clientWidth));if(el.dataset.w===String(W)&&el.firstChild)return;
   const q=scQuota(el.dataset.u);if(!q)return;el.dataset.w=W;const g=scPaceChart(q,W);el.innerHTML=g.svg+'<div class="scctip" hidden></div>';scPaceHover(el,q,g);});}
 let scPaceRT=0;window.addEventListener("resize",()=>{clearTimeout(scPaceRT);scPaceRT=setTimeout(()=>{try{scPaceDraw();}catch(e){}},150);});
