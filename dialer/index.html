@@ -3781,13 +3781,18 @@ const SC_GOAL={units:50,dollars:19000};
 function scGoalsHTML(){const c=goalCfg(),m=c.week.mtg;
   return '<div class="scgoals"><b>Weekly goals</b>'+["50 AutoTQ units added to pipeline",fmtK(SC_GOAL.dollars)+" new pipeline",c.week.call+" distributor calls",(c.day.office.email[0]*5)+" outbound emails",
    (m[0]===m[1]?m[0]:m[0]+"–"+m[1])+" distributor meetings","Each man-rep every "+Math.round(c.every/7)+" weeks","Follow-ups on time"].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';}
+/* Hannah, 2026-12-09: team members are internal; they never show up as people to follow up with (a business card saved
+   Kellan as "Kellen Phillips"). Internal = a company email, or same last name and first 4 letters of a TEAM first name. */
+function scInternal(pid){const p=pid&&person(pid);if(!p)return false;if(/@(goldenhourmedical|theautotq)\.com\s*$/i.test(String(p.email||"")))return true;
+  const w=String(p.name||"").toLowerCase().trim().split(/\s+/);if(w.length<2)return false;
+  return TEAM.some(m=>{if(m.vacant)return false;const t=m.name.toLowerCase().split(/\s+/);return t[t.length-1]===w[w.length-1]&&t[0].slice(0,4)===w[0].slice(0,4);});}
 function scSuggest(u){const T=todayStr(),out=[],seen={},add=(k,x)=>{if(seen[k]||out.length>=5)return;seen[k]=1;out.push(x);};
   const pn=id=>{const p=id&&person(id);return p?p.name+(p.cid&&company(p.cid)?" · "+company(p.cid).name:""):"";};
   const openTask=pid=>(DB.tasks||[]).some(t=>t&&!t.done&&!t.removed&&t.pid===pid&&taskFor(t,u)&&String(t.due||"")>=T);
   fuItems(u).filter(x=>x.late).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2).forEach(x=>add(x.k+x.id,{act:x.k==="task"?"edittask":"editopp",id:x.id,name:x.k==="task"?String(x.title).split(" — ")[0].replace(/^Follow up with /i,""):x.sub||x.title,why:"Follow-up was due "+goalMD(x.due)+(x.k==="task"?(x.sub?" · "+x.sub:""):" · "+x.title)}));
   myOpps().filter(o=>o&&oppIsOpen(o)&&oppGhRep(o)===u&&!o.nextActionDate).sort((a,b)=>(+b.amount||0)-(+a.amount||0)).slice(0,1)
    .forEach(o=>add("o"+o.id,{act:"editopp",id:o.id,name:o.name||oppAcctLabel(o),why:"Open deal, "+fmtK(+o.amount||0)+", no next step set"}));
-  const acts=calActs(u,ymd(new Date(Date.now()-14*86400000)),T).filter(a=>a.pid&&person(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),last={};
+  const acts=calActs(u,ymd(new Date(Date.now()-14*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!scInternal(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),last={};
   acts.forEach(a=>{if(!last[a.pid])last[a.pid]=a;});
   const W={visit:"Visited",demo:"Demo on",training:"Trained",quote:"Quoted",call:"Talked",email:"Emailed"};
   Object.values(last).filter(a=>!a.vm&&W[a.type]&&!openTask(a.pid)).sort((a,b)=>(["visit","demo","training","quote"].includes(b.type)?1:0)-(["visit","demo","training","quote"].includes(a.type)?1:0)).slice(0,2)
@@ -3936,7 +3941,7 @@ function scHelpSheet(u){if(!(scAccess()||u===USER))return;
   const deals=myOpps().filter(o=>o&&oppIsOpen(o)&&oppGhRep(o)===u).map(o=>({o:o,lt:oppLastTouch(o)})).sort((a,b)=>(+b.o.amount||0)-(+a.o.amount||0)).slice(0,8);
   const touchedP={},touchedC={};(DB.activities||[]).forEach(a=>{if(!a)return;if(a.pid){touchedP[a.pid]=1;const p=person(a.pid);if(p&&p.cid)touchedC[p.cid]=1;}if(a.cid)touchedC[a.cid]=1;});
   (DB.opps||[]).forEach(o=>{if(o&&o.accountId)touchedC[o.accountId]=1;});(DB.orders||[]).forEach(o=>{const c=o&&orderCompany(o);if(c)touchedC[c.id]=1;});
-  const recent=calActs(u,ymd(new Date(Date.now()-21*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!a.vm).sort((a,b)=>String(b.date).localeCompare(String(a.date))),seenP={},rec=[];
+  const recent=calActs(u,ymd(new Date(Date.now()-21*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!a.vm&&!scInternal(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),seenP={},rec=[];
   recent.forEach(a=>{if(seenP[a.pid])return;seenP[a.pid]=1;const open=(DB.tasks||[]).some(t=>t&&!t.done&&!t.removed&&t.pid===a.pid&&String(t.due||"")>=T);if(!open)rec.push(a);});
   const ppl={};(DB.people||[]).forEach(p=>{if(p&&p.cid&&(p.email||p.phone))ppl[p.cid]=(ppl[p.cid]||0)+1;});
   const fresh=(DB.companies||[]).filter(c=>c&&!c.deleted&&!touchedC[c.id]&&ppl[c.id]&&companyRegion(c)===reg).sort((a,b)=>(ppl[b.id]||0)-(ppl[a.id]||0)).slice(0,10);
