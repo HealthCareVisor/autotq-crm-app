@@ -3867,7 +3867,7 @@ function scPaceRowHTML(u,s,me){
      '<div class="scpch" data-u="'+u+'" style="--c:'+col+'"></div></div>';}
   const pl=(lbl,l,sub,tot)=>'<span class="scpgi'+(tot?" tot":"")+'"><span>'+lbl+'</span><b>'+amt(l)+'<small>'+esc(sub)+'</small></b></span>';
   h+='<div class="scpstrip"><button class="scpcell" data-act="pipef" data-k="rep" data-v="'+u+'" title="Units on deals added '+wkw+' where '+esc(t.name)+' is the Golden Hour sales person. Goal: 50 a week. Tap for the Pipeline.">'+
-   '<span class="scl">AutoTQ units added to pipeline '+wkw+'</span><b class="scpu">'+f.units+'<small> / '+SC_GOAL.units+'</small></b><span class="gtrk '+(f.units>=SC_GOAL.units?"g":"")+'"><i style="width:'+w(f.uPct)+'%"></i></span>'+
+   '<span class="scl">AutoTQ units added to pipeline '+wkw+'</span><b class="scpu">'+f.units+'<small> / '+SC_GOAL.units+'</small></b><span class="gtrk '+(f.units>=SC_GOAL.units?"g":"")+'"><i style="width:'+w(f.units/SC_GOAL.units*100)+'%"></i></span>'+
    '<small class="scs">'+n(p.added,"deal")+' added '+wkw+(toGo?' · <b>'+toGo+' to go</b>':'')+'</small></button>'+
    '<button class="scpcell" data-act="pipef" data-k="rep" data-v="'+u+'" title="Deals where '+esc(t.name)+' is the Golden Hour sales person. New pipeline: deals added '+wkw+'. To close: open deals with a close date in the next 30 / 60 days (60 includes the 30). Total: every open deal. Tap for the Pipeline.">'+
    '<span class="scl">Pipeline</span><span class="scpg">'+pl("New pipeline",p.added,n(p.added,"deal"))+pl("Total pipeline",p.open,p.open.length+" open"+(p.late?" · "+p.late+" past close":""),1)+
