@@ -733,7 +733,7 @@ span.gtag{cursor:default}.gtag.on{border-color:var(--st-warn);color:#8a6800;font
 .scpush{font-size:14px;line-height:1.45;color:var(--ink-2);margin:10px 0 8px}.scpush b{color:var(--ink);font-variant-numeric:tabular-nums}
 .scpq{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0}.scphelp{margin-top:12px}
 .scpch{position:relative;min-width:0;align-self:start}.scpch svg{display:block;overflow:visible;touch-action:pan-y}.scpch svg:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
-.scpcard .scpchip{color:var(--ink-2);background:var(--sunken)}
+.scpcard .scpchip{color:var(--ink-2);background:var(--sunken)}.scpcard .scpchip.hit{color:var(--ok-t);background:var(--ok-b)}
 .sczt{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--sunken);margin:0 0 6px}.sczt button{font:600 12px var(--font);color:var(--muted);background:none;border:0;border-radius:6px;padding:5px 11px;cursor:pointer}.sczt button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
 .scct{font:600 12.5px var(--font);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}.scct.b{fill:var(--ink);font-weight:700}.scct.cy{font-weight:500}
 .scg{stroke:var(--line-2);stroke-width:1}.scax{stroke:var(--line)}.sctd{stroke:var(--line-3);stroke-width:1}
@@ -3854,14 +3854,14 @@ function scPaceRowHTML(u,s,me){
   let h='<article class="scpcard"><div class="scph"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
    '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+' · '+esc(s.mix)+'</small><small class="sclogd">'+s.logged+' logged '+(cur?'this week · '+s.loggedT+' today':'that week')+'</small></span></button>'+
    '<div class="scpact"><button class="lnk scpgo" data-act="scopen" data-id="'+u+'">'+(me?"My week":"The week")+' '+chev()+'</button>'+scBigBtn(u)+'</div></div>';
-  if(q){const k=q.pct==null?"ok":goalBand(q.pct),col="var(--muted)",g=Math.round(q.units-q.should),cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
+  if(q){const k=q.pct==null?"ok":goalBand(q.pct),hitB=q.should>0&&q.units>=q.should,col=hitB?"var(--st-ok)":"var(--muted)",/* Hannah, 2026-12-09: book of business green (number meter, chart line, chip) once it is at or above pace; gray below */g=Math.round(q.units-q.should),cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
     const wk=WK+': <b>'+f.units+'</b> of '+SC_GOAL.units+' units added'+(toGo?' · <b>'+toGo+'</b> to go':' · goal met')+'.';
     const push=g>=0?(me?"You're":esc(nm)+" is")+' <b>'+fu(g)+'</b> units ahead of pace. '+wk:'Adding <b>'+fu(-g)+'</b> units to '+(me?"your":esc(nm)+"’s")+' book reaches pace. '+wk;
     const fig=(lab,c,num,d,pace,pc)=>'<div class="scfig"><p class="scfl"><i class="scsw" style="--c:'+c+'"></i>'+lab+'</p><div class="scfn">'+fu(num)+'<small>units</small></div>'+
      '<p class="scfd">'+fmtK(d)+' · pace by today <b>'+fu(pace)+'</b></p><span class="scfm" style="--c:'+c+'" role="img" aria-label="'+(pc==null?"No pace yet":pc+"% of the pace")+'"><i style="width:'+w(pc)+'%"></i></span>'+
      '<p class="scfp">'+(pc==null?"—":pc+"% of pace")+'</p></div>';
     h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Book of business",col,q.units,q.dollars,q.should,q.pct)+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
-     '<span class="scpchip" title="Judged on book of business against its pace today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
+     '<span class="scpchip'+(hitB?" hit":"")+'" title="Judged on book of business against its pace today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
      '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added since '+goalMD(q.st)+' · book pace '+SC_BOB_WK+' units a week · '+SC_MONTHS+'-month window · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+', '+q.end.slice(0,4)+'</p>'+
      /* Hannah, 2026-12-09: the help button shows for everyone, on pace or not (follow-ups and accounts to work) */'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me get to my goal":"Help "+esc(nm)+" get to goal")+' '+chev()+'</button>'+'</div>'+
      '<div class="scpch" data-u="'+u+'" style="--c:'+col+'"></div></div>';}
@@ -3883,7 +3883,8 @@ function scPaceVals(q,f){const day=ymd(new Date(new Date(q.st+"T12:00:00").getTi
    maybe just make the lines bigger". The chart runs the full card width, taller, with heavier lines; it opens Up close (the start to
    about six weeks past today, scaled to the numbers so far) and one tap shows the Whole quota window. */
 let SC_ZOOM="close";
-function scPaceZoom(q){return SC_ZOOM==="all"?1:Math.min(1,Math.max((q.days+14)/q.len,28/q.len));}
+/* Hannah, 2026-12-09: "change up close to this month": the close view runs from the start to the end of the current month */
+function scPaceZoom(q){if(SC_ZOOM==="all")return 1;const d=new Date(todayStr()+"T12:00:00"),me=ymd(new Date(d.getFullYear(),d.getMonth()+1,0,12));return Math.min(1,Math.max(q.dd(q.st,me)/q.len,21/q.len));}
 function scPaceChart(q,W){
   const fz=scPaceZoom(q),narrow=W<560,H=narrow?260:360,L=narrow?44:56,Rm=narrow?12:20,Tp=22,B=H-28,fu=n=>Math.round(n).toLocaleString(),r1=v=>v.toFixed(1);
   const top=Math.max(q.target(fz),q.closeT(fz),q.units,q.closedU,40),ymax=(fz>=1?Math.max(SC_QUOTA_UNITS,top):top)*1.12;
@@ -3926,7 +3927,7 @@ function scPaceHover(el,q,g){const svg=el.querySelector("svg"),hov=svg.querySele
   svg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopPropagation();cur=Math.max(0,Math.min(g.fz,cur+(e.key==="ArrowRight"?7:-7)/q.len));show(cur);}else if(e.key==="Escape"){svg.blur();}});}
 function scPaceDraw(){document.querySelectorAll(".scpch[data-u]").forEach(el=>{const W=Math.max(260,Math.floor(el.clientWidth)),key=W+SC_ZOOM;if(el.dataset.w===key&&el.firstChild)return;
   const q=scQuota(el.dataset.u);if(!q)return;el.dataset.w=key;const g=scPaceChart(q,W);
-  el.innerHTML='<div class="sczt" role="group" aria-label="Chart range"><button type="button" class="'+(SC_ZOOM!=="all"?"on":"")+'" data-act="sczoom" data-z="close">Up close</button><button type="button" class="'+(SC_ZOOM==="all"?"on":"")+'" data-act="sczoom" data-z="all">Whole quota</button></div>'+g.svg+'<div class="scctip" hidden></div>';scPaceHover(el,q,g);});}
+  el.innerHTML='<div class="sczt" role="group" aria-label="Chart range"><button type="button" class="'+(SC_ZOOM!=="all"?"on":"")+'" data-act="sczoom" data-z="close">This month</button><button type="button" class="'+(SC_ZOOM==="all"?"on":"")+'" data-act="sczoom" data-z="all">Whole quota</button></div>'+g.svg+'<div class="scctip" hidden></div>';scPaceHover(el,q,g);});}
 let scPaceRT=0;window.addEventListener("resize",()=>{clearTimeout(scPaceRT);scPaceRT=setTimeout(()=>{try{scPaceDraw();}catch(e){}},150);});
 function scHelpSheet(u){if(!(scAccess()||u===USER))return;
   const T=todayStr(),reg=userRegion(u),q=scQuota(u),ago=d=>{if(!d)return "never";const n=Math.round((new Date(T+"T12:00:00")-new Date(d+"T12:00:00"))/86400000);return n<=0?"today":n===1?"yesterday":n+" days ago";};
