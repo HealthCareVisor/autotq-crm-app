@@ -439,6 +439,73 @@ table.lv th .rz:hover,table.lv th .rz.on{background:linear-gradient(to right,tra
 .invline{display:none}
 @media(max-width:739px){.invmid{display:none}.invline{display:block}.invright{flex:0 1 auto}}
 
+/* ---------- List portal (2026-12-08): the numbers, the queue, the person ---------- */
+.lphead{margin-bottom:12px}
+.lpsrcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.lpsrc{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;color:var(--ink-2);background:var(--sunken);border-radius:999px;padding:4px 10px}
+.lpsrc b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.lppush{margin-top:10px}.lppush summary{cursor:pointer;font-size:12.5px;font-weight:550;color:var(--muted);list-style:none}.lppush summary::-webkit-details-marker{display:none}
+.lppush summary:hover{color:var(--ink)}
+.kpis.lpkpis{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:8px}
+.kpis.lpkpis .kpi>span{font-variant-numeric:tabular-nums}
+.lpbar{height:4px;border-radius:2px;background:var(--sunken);overflow:hidden;margin:0 2px 16px}.lpbar i{display:block;height:100%;background:var(--coral-btn);border-radius:2px}
+.lpwrap{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:16px;align-items:start}
+.lpq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1);position:sticky;top:72px;max-height:calc(100vh - 96px);display:flex;flex-direction:column;overflow:hidden}
+.lpqtop{padding:10px 10px 8px;border-bottom:1px solid var(--line-2)}
+.lptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--sunken);border-radius:10px;padding:3px}
+.lptabs button{border:0;background:none;border-radius:8px;min-height:44px;padding:4px 2px;font:inherit;font-size:12px;font-weight:550;color:var(--muted);cursor:pointer;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.lptabs button em{font-style:normal;font-size:15px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lptabs button:hover{color:var(--ink)}
+.lptabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}.lptabs button.on em{color:var(--coral-text)}
+.lpqs{margin:8px 0 0;padding:9px 12px;font-size:13.5px}
+.lpqlist{overflow:auto;flex:1;min-height:0}
+.lpqrow{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line-2);background:none;cursor:pointer;font:inherit;color:inherit}
+.lpqrow:hover{background:var(--hover)}
+.lpqrow.on{background:var(--hover);box-shadow:inset 3px 0 0 var(--coral-btn)}
+.lpqm{display:flex;flex-direction:column;gap:1px;min-width:0}
+.lpqm b{font-size:13.5px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpqm small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lpqm .lpqw{color:var(--hint)}
+.lpdot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--line-3)}
+.lpdot.call{background:var(--coral)}.lpdot.tried{background:#C99A2E}.lpdot.done{background:var(--ok-t)}.lpdot.nonum{background:var(--line-3)}
+.lpmore{margin:10px auto;display:block;width:calc(100% - 24px)}
+.lpqfoot{padding:10px;border-top:1px solid var(--line-2)}
+.lpcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 24px 20px;box-shadow:var(--sh-1)}
+.lptop{display:flex;gap:12px;align-items:flex-start}
+.lpname{font-size:26px;font-weight:800;letter-spacing:-.022em;line-height:1.15;color:var(--ink);margin:0}
+.lpname a{color:inherit;text-decoration:none}.lpname a:hover{text-decoration:underline}
+.lptitle{font-size:14.5px;color:var(--ink-2);margin:4px 0 0}
+.lpfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 14px;padding:14px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.lpfacts>div{min-width:0}
+.lpfacts b{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.lpfacts>div>span{display:block;font-size:14px;font-weight:650;color:var(--ink);overflow-wrap:anywhere}
+.lpfacts>div>small{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.lpfacts small.lplate{color:var(--warn-t)}
+.lpctx{font-size:13px;color:var(--ink-2);background:var(--surface-2);border-left:3px solid var(--line-3);border-radius:0 8px 8px 0;padding:8px 12px;margin:0 0 12px;white-space:pre-wrap}
+.lphist{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;font-size:12.5px;color:var(--ink-2)}
+.lphist b{font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.lphist span{color:var(--muted)}
+.lpphone{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-lg)}
+.lpnum{font-size:22px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink);margin:0}
+.lpnum small{font-size:13px;color:var(--muted);font-weight:550}
+.lpnum.lpnone{font-size:17px;color:var(--muted)}
+.lpcall{min-height:46px;padding:0 20px;font-size:15px}
+.lplabel{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin:16px 0 8px}
+.lpouts .chip{min-height:38px;padding:0 15px;font-size:13.5px}
+.lpmail{margin-top:16px;border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px 14px;background:var(--surface)}
+.lpsend{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}.lpsend input{width:18px;height:18px;accent-color:var(--coral-btn)}
+.lpsend span{color:var(--muted);font-size:12.5px}
+.lpmf .fl{margin-top:10px}
+.lpatt{display:flex;gap:8px;align-items:center}.lpatt select{margin:0;flex:1;min-width:0}
+.lpmail .dlsig{margin-top:10px}
+.lplink{border:0;background:none;padding:0;margin-left:8px;font:inherit;font-size:12px;font-weight:550;color:var(--info-t);cursor:pointer}
+.lperr{margin:12px 0 0;font-size:13px;color:var(--dang-t);white-space:normal}
+.lpfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.lpsave{min-height:46px;padding:0 22px;font-size:15px}.lpsave[disabled]{opacity:.45;cursor:not-allowed}
+.lpwas{margin-left:auto}
+@media(max-width:1100px){.lpfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.lpwrap{grid-template-columns:1fr}.lpq{position:static;max-height:none;order:2}.lpqlist{max-height:420px}#lpCard{order:1}}
+@media(max-width:640px){.kpis.lpkpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.kpis.lpkpis .kpi{grid-column:span 2!important;padding:10px 11px}.kpis.lpkpis .kpi:nth-child(n+4){grid-column:span 3!important}.kpis.lpkpis .kpi>small{white-space:normal}.lpcard{padding:16px 14px;border-radius:var(--r-lg)}.lpname{font-size:22px}.lpwas{margin-left:0;flex-basis:100%}.lpsave{flex:1}}
+
 /* ---------- KPIs, dashboard, pipeline board ---------- */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin-bottom:18px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px 13px;min-width:0;box-shadow:var(--sh-1)}
@@ -653,7 +720,7 @@ span.gtag{cursor:default}.gtag.on{border-color:var(--st-warn);color:#8a6800;font
 .scpcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-1);overflow:hidden;min-width:0}
 .scph{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px 0 10px}.scph .scwho{flex:0 1 auto;min-width:0}
 .scpact{margin-left:auto;display:flex;align-items:center;gap:16px}.scpgo{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--coral-btn);text-decoration:none}
-.scphero{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:8px 28px;padding:16px 20px 10px}.scpl{min-width:0}
+.scphero{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 20px 12px}.scpl .scfigs{max-width:620px}.scpl{min-width:0}
 .scfigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:0 0 14px}.scfig{min-width:0}
 .scfl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--ink-2);margin:0 0 8px;white-space:nowrap}
 .scsw{flex:none;width:16px;height:0;border-top:3px solid var(--c);border-radius:2px}
@@ -666,10 +733,12 @@ span.gtag{cursor:default}.gtag.on{border-color:var(--st-warn);color:#8a6800;font
 .scpush{font-size:14px;line-height:1.45;color:var(--ink-2);margin:10px 0 8px}.scpush b{color:var(--ink);font-variant-numeric:tabular-nums}
 .scpq{font-size:12.5px;line-height:1.4;color:var(--muted);margin:0}.scphelp{margin-top:12px}
 .scpch{position:relative;min-width:0;align-self:start}.scpch svg{display:block;overflow:visible;touch-action:pan-y}.scpch svg:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:4px}
-.scct{font:600 11px var(--font);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}.scct.b{fill:var(--ink);font-weight:700}.scct.cy{font-weight:500}
+.scpcard .scpchip{color:var(--ink-2);background:var(--sunken)}.scpcard .scpchip.hit{color:var(--ok-t);background:var(--ok-b)}
+.sczt{display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--sunken);margin:0 0 6px}.sczt button{font:600 12px var(--font);color:var(--muted);background:none;border:0;border-radius:6px;padding:5px 11px;cursor:pointer}.sczt button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+.scct{font:600 12.5px var(--font);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round;font-variant-numeric:tabular-nums}.scct.b{fill:var(--ink);font-weight:700}.scct.cy{font-weight:500}
 .scg{stroke:var(--line-2);stroke-width:1}.scax{stroke:var(--line)}.sctd{stroke:var(--line-3);stroke-width:1}
-.scbob,.sccl{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.scbob{stroke:var(--c)}.sccl{stroke:var(--ink)}
-.scsh,.scch{fill:none;stroke-width:1.6;stroke-dasharray:5 5;stroke-opacity:.6}.scsh{stroke:var(--c)}.scch{stroke:var(--ink)}
+.scbob,.sccl{fill:none;stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}.scbob{stroke:var(--c)}.sccl{stroke:var(--ink)}
+.scsh,.scch{fill:none;stroke-width:2.4;stroke-dasharray:7 6;stroke-opacity:.75}.scsh{stroke:var(--c)}.scch{stroke:var(--ink)}
 .scds,.scdc{fill:var(--surface);stroke-width:2}.scds{stroke:var(--c)}.scdc{stroke:var(--ink)}.scdb,.scdk{stroke:var(--surface);stroke-width:2}.scdb{fill:var(--c)}.scdk{fill:var(--ink)}
 .schl{stroke:var(--ink);stroke-opacity:.35;stroke-width:1}.schov circle{stroke-width:2}.schs{fill:var(--surface);stroke:var(--c)}.schc{fill:var(--surface);stroke:var(--ink)}.schb{fill:var(--c);stroke:var(--surface)}.schk{fill:var(--ink);stroke:var(--surface)}
 .scctip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.35;display:flex;flex-direction:column;gap:3px;min-width:190px;box-shadow:0 12px 28px -12px rgba(26,25,22,.5)}
@@ -746,6 +815,10 @@ button.scpcell{cursor:pointer}button.scpcell:hover{background:var(--sunken)}butt
 .rafoot{font-size:12px;color:var(--muted);margin:26px 2px 0;white-space:normal;line-height:1.55}
 .btn.rabig{min-height:46px;padding:0 20px;font-size:15.5px;font-weight:650;border-radius:11px;gap:9px;box-shadow:var(--sh-2)}.btn.rabig svg.i{width:19px;height:19px}
 .scwhocol{display:flex;flex-direction:column;gap:10px;min-width:0;justify-content:center}.scwhocol .rabig{width:100%}
+.scteam{display:flex;flex-direction:column;gap:6px}.sctr{font:inherit;color:var(--ink);text-align:left;display:grid;grid-template-columns:auto minmax(120px,1.1fr) repeat(5,minmax(0,1fr)) auto;align-items:center;gap:6px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;box-shadow:var(--sh-1)}
+.sctr:hover{border-color:var(--line-3)}.sctn{display:flex;flex-direction:column;min-width:0}.sctn small,.sctc small{color:var(--muted);font-size:11.5px}.sctc{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sctc>span:first-child{font-size:11.5px;color:var(--muted)}.sctc>b{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}.sctc>b small{font-weight:500}.sctu .gtrk{height:5px;margin-top:3px}
+@media (max-width:900px){.sctr{grid-template-columns:auto 1fr 1fr 1fr;}.sctr>svg{display:none}}
 .raentry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh-1)}
 .raentry .scnm{flex:1;min-width:180px}.raentry .rabig{min-width:220px}
 @media (max-width:640px){.raentry .rabig,.rahead .rabig,.schead .rabig,.reccard .rabig{width:100%}}
@@ -1488,6 +1561,13 @@ body.tqbon .console{margin-right:400px}
 .tqf.miss .f{border-color:#D9A19D;background:#FFFBFA}
 .tqc.done .f{background:transparent;border-color:transparent;padding-left:0;color:var(--ink)}
 .tqneed{font-size:12.5px;color:var(--dang-t);margin:8px 0 0}
+.tqlogb{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.tqlogb .btn{min-height:28px;padding:3px 10px}
+.tqfl{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;margin:2px 0 8px}
+.tqflthumb{width:104px;height:135px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff center/cover no-repeat;cursor:zoom-in;overflow:hidden;display:grid;place-items:center;font-size:11px;color:var(--hint)}
+.tqflthumb img{width:100%;height:100%;display:block}
+.tqflsum{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink-2);min-width:0}.tqflsum b{font-size:14px;color:var(--ink)}
+.tqflview{padding:12px;display:flex;justify-content:center}.tqflview .fr{position:relative;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.tqflview iframe{width:816px;height:1056px;border:0;transform-origin:0 0;display:block}
 .tqca{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tqb{overflow:hidden}
 .tqbf .tqbmic{flex:none;width:42px;height:42px;border:1px solid var(--line-3);background:var(--surface)}
@@ -3708,13 +3788,18 @@ const SC_GOAL={units:50,dollars:19000};
 function scGoalsHTML(){const c=goalCfg(),m=c.week.mtg;
   return '<div class="scgoals"><b>Weekly goals</b>'+["50 AutoTQ units added to pipeline",fmtK(SC_GOAL.dollars)+" new pipeline",c.week.call+" distributor calls",(c.day.office.email[0]*5)+" outbound emails",
    (m[0]===m[1]?m[0]:m[0]+"–"+m[1])+" distributor meetings","Each man-rep every "+Math.round(c.every/7)+" weeks","Follow-ups on time"].map(x=>'<span>'+esc(x)+'</span>').join("")+'</div>';}
+/* Hannah, 2026-12-09: team members are internal; they never show up as people to follow up with (a business card saved
+   Kellan as "Kellen Phillips"). Internal = a company email, or same last name and first 4 letters of a TEAM first name. */
+function scInternal(pid){const p=pid&&person(pid);if(!p)return false;if(/@(goldenhourmedical|theautotq)\.com\s*$/i.test(String(p.email||"")))return true;
+  const w=String(p.name||"").toLowerCase().trim().split(/\s+/);if(w.length<2)return false;
+  return TEAM.some(m=>{if(m.vacant)return false;const t=m.name.toLowerCase().split(/\s+/);return t[t.length-1]===w[w.length-1]&&t[0].slice(0,4)===w[0].slice(0,4);});}
 function scSuggest(u){const T=todayStr(),out=[],seen={},add=(k,x)=>{if(seen[k]||out.length>=5)return;seen[k]=1;out.push(x);};
   const pn=id=>{const p=id&&person(id);return p?p.name+(p.cid&&company(p.cid)?" · "+company(p.cid).name:""):"";};
   const openTask=pid=>(DB.tasks||[]).some(t=>t&&!t.done&&!t.removed&&t.pid===pid&&taskFor(t,u)&&String(t.due||"")>=T);
   fuItems(u).filter(x=>x.late).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,2).forEach(x=>add(x.k+x.id,{act:x.k==="task"?"edittask":"editopp",id:x.id,name:x.k==="task"?String(x.title).split(" — ")[0].replace(/^Follow up with /i,""):x.sub||x.title,why:"Follow-up was due "+goalMD(x.due)+(x.k==="task"?(x.sub?" · "+x.sub:""):" · "+x.title)}));
   myOpps().filter(o=>o&&oppIsOpen(o)&&oppGhRep(o)===u&&!o.nextActionDate).sort((a,b)=>(+b.amount||0)-(+a.amount||0)).slice(0,1)
    .forEach(o=>add("o"+o.id,{act:"editopp",id:o.id,name:o.name||oppAcctLabel(o),why:"Open deal, "+fmtK(+o.amount||0)+", no next step set"}));
-  const acts=calActs(u,ymd(new Date(Date.now()-14*86400000)),T).filter(a=>a.pid&&person(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),last={};
+  const acts=calActs(u,ymd(new Date(Date.now()-14*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!scInternal(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),last={};
   acts.forEach(a=>{if(!last[a.pid])last[a.pid]=a;});
   const W={visit:"Visited",demo:"Demo on",training:"Trained",quote:"Quoted",call:"Talked",email:"Emailed"};
   Object.values(last).filter(a=>!a.vm&&W[a.type]&&!openTask(a.pid)).sort((a,b)=>(["visit","demo","training","quote"].includes(b.type)?1:0)-(["visit","demo","training","quote"].includes(a.type)?1:0)).slice(0,2)
@@ -3725,16 +3810,28 @@ function scSuggest(u){const T=todayStr(),out=[],seen={},add=(k,x)=>{if(seen[k]||
 /* Hannah, 2026-11-24: book of business in AutoTQ units (deals they've added since starting) against where it should be
    (scBobTarget: 1,800 units by month 8), with closed units on POs against scCloseTarget; the $750k-closed-in-the-first-year goal and closed POs ride along in the header. Under pace →
    "Help me get to my goal" opens accounts to work: biggest open deals, people talked to lately with nothing set, never-contacted accounts. */
-const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7;
+const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUOTA_UNITS,SC_BOB_WK=50,SC_CLEAN="2026-12-01",SC_MONTHS=13,SC_CLOSE_FROM="2026-12-01",SC_CLOSE_MO=SC_QUOTA_UNITS/12;
+/* Hannah, 2026-12-09: closing pace is a steady amount each month: 1,800 / 12 = 150 units a month, starting the week of 2026-12-14
+   (0 before), so the 1,800 is reached 2027-12-14, inside the 13-month window. Replaces the 25%/75% back-loaded closed curve. */
+/* Hannah, 2026-12-09 (later still): "reset their deals to 0. 13 month quota. so december-december. so let's start them clean." Everyone
+   starts clean on 2026-12-01 (or their own start date if later): the book and the closed POs count only from then, the quota window
+   is 13 months (2026-12-01 to 2027-12-31), and the book pace is 50 units a week from day one (2,829 by the window's end; the
+   3,600 book goal takes 72 weeks). Replaces the Nov 23 hockey-stick start below. */
+/* Hannah, 2026-12-09 (later): "make sure the math on this is 50 units per week, starting like 2 weeks ago ... very hockey stick slow
+   bc we didn't hold them to that standard". The book pace is flat at 0 until the 50-a-week standard started (Mon 2026-11-23, or the
+   rep's start date if later), then climbs 50 units a week until it reaches the 3,600-unit book goal: 72 weeks, so 2028-04-10 for
+   anyone who started before 2026-11-23. */
+/* Hannah, 2026-12-09: "their BoB should be double their quota" — the book of business aims at 3,600 units (2x the 1,800-unit quota)
+   by month 8, same steady pace shape; closed pace and the quota itself are unchanged. */
 /* Hannah, 2026-11-24: the quota is about 1,800 AutoTQ units ($750k) closed by a year from the start date, and most of it closes in
    the last 4 months, so the book of business (the primary measure) has to hold the whole 1,800 units by the end of month 8.
    2026-12-07 (Hannah: "I think this math is wrong"; Max: "push your best version"): the book's pace is now STEADY: 1,800 units
    spread evenly over the first 8 months (about 52 a week, in line with the 50-a-week goal), then it holds at 1,800. It used to
    compound 5% a week, which asked for almost nothing early and ~90 units a week by month 8. Closing is the second line, unchanged:
    25% across months 1-8 on a steep curve (cubed), the other 75% over months 9-12 (SC_CLOSE_EARLY). */
-function scBobTarget(weeks){return SC_QUOTA_UNITS*Math.max(0,Math.min(weeks,SC_BOB_FULL))/SC_BOB_FULL;}
-function scCloseTarget(weeks){const w8=SC_BOB_FULL,w=Math.max(0,weeks);
-  return w<=w8?SC_CLOSE_EARLY*SC_QUOTA_UNITS*Math.pow(w/w8,3):SC_CLOSE_EARLY*SC_QUOTA_UNITS+(1-SC_CLOSE_EARLY)*SC_QUOTA_UNITS*Math.min(1,(w-w8)/(52.14-w8));}
+function scBobTarget(weeks){return Math.min(SC_BOB_GOAL,SC_BOB_WK*Math.max(0,weeks));} /* weeks since the clean start */
+function scCloseTarget(weeks,tot){tot=tot||52.14;const w8=tot-4*30.44/7,w=Math.max(0,weeks); /* 25% before the last 4 months (cubed), 75% in them */
+  return w<=w8?SC_CLOSE_EARLY*SC_QUOTA_UNITS*Math.pow(w/w8,3):SC_CLOSE_EARLY*SC_QUOTA_UNITS+(1-SC_CLOSE_EARLY)*SC_QUOTA_UNITS*Math.min(1,(w-w8)/(tot-w8));}
 const SC_CLOSE_EARLY=.25; /* Hannah, 2026-11-24 ("closed expectation is too high"): only 25% by month 8, on a steep curve; 75% in the last 4 months */
 /* who closed a PO: the person on the matching Closed Won deal (same customer name, same kit count), else the order's own person /
    territory. Hannah, 2026-11-24: John C.'s 55-kit National Safety (King Co) PO went to the West seat by the distributor's HQ state. */
@@ -3742,17 +3839,18 @@ function scPoRep(o){const n=orderUnits(o),key=String(o.account||"").toLowerCase(
   if(n&&key){const w=(DB.opps||[]).find(x=>x&&x.stage==="Closed Won"&&(+x.units||0)===n&&(String(x.name||"")+" "+oppAcctLabel(x)).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").includes(key));
    if(w&&oppGhRep(w))return oppGhRep(w);}
   return orderRep(o);}
-function scQuota(u){const st=REP_START[u];if(!st)return null;const T=todayStr(),dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
-  const days=Math.max(1,dd(st,T)),x=Math.min(1,days/365),end=ymd(new Date(new Date(st+"T12:00:00").getTime()+365*86400000));
+function scQuota(u){const st0=REP_START[u];if(!st0)return null;const st=st0>SC_CLEAN?st0:SC_CLEAN,T=todayStr(),dd=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+  const ed=new Date(st+"T12:00:00");ed.setMonth(ed.getMonth()+SC_MONTHS);ed.setDate(ed.getDate()-1);const end=ymd(ed),len=dd(st,end)+1;
+  const days=Math.max(1,dd(st,T)),x=Math.min(1,days/len);
   /* book of business = AutoTQ units on every deal they've added since their start date (open or won; lost deals drop out);
      it should follow the steady pace (scBobTarget) */
-  const target=f=>scBobTarget(f*365/7);
+  const bobFrom=st,target=f=>scBobTarget(f*len/7);
   const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&localDay(o.createdAt)>=st&&localDay(o.createdAt)<=T).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
   const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+(+o.amount||0),0);
   /* closed business = POs: every order with a dollar amount credited to them since the start date (received, invoiced or paid), not loaners, samples or duplicates */
   const pos=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(+o.amount||0)>0&&!["loaner","supplier"].includes(o.status)&&scPoRep(o)===u&&String(o.poDate||"").slice(0,10)>=st&&String(o.poDate||"").slice(0,10)<=T).sort((a,b)=>String(a.poDate).localeCompare(String(b.poDate)));
-  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),closeT=f=>scCloseTarget(f*365/7);
-  return {st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null,
+  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),offC=Math.max(0,dd(st,SC_CLOSE_FROM)),closeT=f=>Math.min(SC_QUOTA_UNITS,SC_CLOSE_MO*Math.max(0,f*len-offC)/(365.25/12));
+  return {len:len,bobFrom:bobFrom,st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null,
     dl:deals.map(o=>[localDay(o.createdAt),+o.units||0]),pl:pos.map(o=>[String(o.poDate).slice(0,10),orderUnits(o)])};}
 /* The scorecard card (2026-12-07, Hannah's pick "3b · Pace to goal", Max: "push your best version"). Book of business and Closed on
    POs lead side by side at the same size, each against its pace by today; one calm chip judged on the book as before (On pace 85%+,
@@ -3768,51 +3866,65 @@ function scPaceRowHTML(u,s,me){
   let h='<article class="scpcard"><div class="scph"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
    '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+' · '+esc(s.mix)+'</small><small class="sclogd">'+s.logged+' logged '+(cur?'this week · '+s.loggedT+' today':'that week')+'</small></span></button>'+
    '<div class="scpact"><button class="lnk scpgo" data-act="scopen" data-id="'+u+'">'+(me?"My week":"The week")+' '+chev()+'</button>'+scBigBtn(u)+'</div></div>';
-  if(q){const k=q.pct==null?"ok":goalBand(q.pct),col=k==="ok"?"var(--st-ok)":"var(--sc-pace)",g=Math.round(q.units-q.should),cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
+  if(q){const k=q.pct==null?"ok":goalBand(q.pct),hitB=q.should>0&&q.units>=q.should,col=hitB?"var(--st-ok)":"var(--muted)",/* Hannah, 2026-12-09: book of business green (number meter, chart line, chip) once it is at or above pace; gray below */g=Math.round(q.units-q.should),cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
     const wk=WK+': <b>'+f.units+'</b> of '+SC_GOAL.units+' units added'+(toGo?' · <b>'+toGo+'</b> to go':' · goal met')+'.';
     const push=g>=0?(me?"You're":esc(nm)+" is")+' <b>'+fu(g)+'</b> units ahead of pace. '+wk:'Adding <b>'+fu(-g)+'</b> units to '+(me?"your":esc(nm)+"’s")+' book reaches pace. '+wk;
     const fig=(lab,c,num,d,pace,pc)=>'<div class="scfig"><p class="scfl"><i class="scsw" style="--c:'+c+'"></i>'+lab+'</p><div class="scfn">'+fu(num)+'<small>units</small></div>'+
      '<p class="scfd">'+fmtK(d)+' · pace by today <b>'+fu(pace)+'</b></p><span class="scfm" style="--c:'+c+'" role="img" aria-label="'+(pc==null?"No pace yet":pc+"% of the pace")+'"><i style="width:'+w(pc)+'%"></i></span>'+
      '<p class="scfp">'+(pc==null?"—":pc+"% of pace")+'</p></div>';
     h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Book of business",col,q.units,q.dollars,q.should,q.pct)+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
-     '<span class="scpchip '+k+'" title="Judged on book of business against its pace today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
-     '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added since '+goalMD(q.st)+' · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+'</p>'+
-     (k!=="ok"?'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me get to my goal":"Help "+esc(nm)+" get to goal")+' '+chev()+'</button>':'')+'</div>'+
+     '<span class="scpchip'+(hitB?" hit":"")+'" title="Judged on book of business against its pace today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
+     '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added since '+goalMD(q.st)+' · book pace '+SC_BOB_WK+' units a week · '+SC_MONTHS+'-month window · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+', '+q.end.slice(0,4)+'</p>'+
+     /* Hannah, 2026-12-09: the help button shows for everyone, on pace or not (follow-ups and accounts to work) */'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me close more units":"Help "+esc(nm)+" close more units")+' '+chev()+'</button>'+'</div>'+
      '<div class="scpch" data-u="'+u+'" style="--c:'+col+'"></div></div>';}
   const pl=(lbl,l,sub,tot)=>'<span class="scpgi'+(tot?" tot":"")+'"><span>'+lbl+'</span><b>'+amt(l)+'<small>'+esc(sub)+'</small></b></span>';
   h+='<div class="scpstrip"><button class="scpcell" data-act="pipef" data-k="rep" data-v="'+u+'" title="Units on deals added '+wkw+' where '+esc(t.name)+' is the Golden Hour sales person. Goal: 50 a week. Tap for the Pipeline.">'+
-   '<span class="scl">AutoTQ units added to pipeline '+wkw+'</span><b class="scpu">'+f.units+'<small> / '+SC_GOAL.units+'</small></b><span class="gtrk '+band(f.uPct)+'"><i style="width:'+w(f.uPct)+'%"></i></span>'+
+   '<span class="scl">AutoTQ units added to pipeline '+wkw+'</span><b class="scpu">'+f.units+'<small> / '+SC_GOAL.units+'</small></b><span class="gtrk '+(f.units>=SC_GOAL.units?"g":"")+'"><i style="width:'+w(f.units/SC_GOAL.units*100)+'%"></i></span>'+
    '<small class="scs">'+n(p.added,"deal")+' added '+wkw+(toGo?' · <b>'+toGo+' to go</b>':'')+'</small></button>'+
    '<button class="scpcell" data-act="pipef" data-k="rep" data-v="'+u+'" title="Deals where '+esc(t.name)+' is the Golden Hour sales person. New pipeline: deals added '+wkw+'. To close: open deals with a close date in the next 30 / 60 days (60 includes the 30). Total: every open deal. Tap for the Pipeline.">'+
    '<span class="scl">Pipeline</span><span class="scpg">'+pl("New pipeline",p.added,n(p.added,"deal"))+pl("Total pipeline",p.open,p.open.length+" open"+(p.late?" · "+p.late+" past close":""),1)+
    pl("To close · next 30 days",p.c30,n(p.c30,"deal"))+pl("To close · next 60 days",p.c60,n(p.c60,"deal"))+'</span></button>'+
    '<div class="scpcell scpa"><span class="scl" title="The average of distributor meetings, distributor calls, outbound emails and man-rep contact against their goals, each capped at 100%. Meetings per travel day and calls per office day show here but aren’t counted twice.">Activity <b class="scpap">'+(f.actPct==null?"—":f.actPct+"%")+'</b></span><div class="scpag">'+
    f.act.map(x=>'<div class="scpai"'+(x.act?' data-act="'+x.act+'" data-id="'+u+'" style="cursor:pointer"':'')+' title="'+esc(x.title||"")+'"><span>'+esc(x.label.replace(" this week",""))+'</span><b>'+esc(String(x.v))+(x.tgt?'<small> '+esc(x.tgt)+'</small>':'')+'</b>'+
-    '<span class="gtrk '+band(x.pct)+'"><i style="width:'+w(x.pct)+'%"></i></span></div>').join("")+'</div></div></div></article>';
+    '<span class="gtrk"><i style="width:'+w(x.pct)+'%"></i></span></div>').join("")+'</div></div></div></article>';
   return h;}
 /* the book-of-business chart, drawn at the container's real width so its text stays its real size on a phone */
-function scPaceVals(q,f){const day=ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(f*365)*86400000)),past=f<=q.x+1e-9,sum=l=>l.filter(d=>d[0]<=day).reduce((a,d)=>a+d[1],0);
+function scPaceVals(q,f){const day=ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(f*q.len)*86400000)),past=f<=q.x+1e-9,sum=l=>l.filter(d=>d[0]<=day).reduce((a,d)=>a+d[1],0);
   return {day:day,past:past,should:q.target(f),closeShould:q.closeT(f),bob:past?sum(q.dl):null,closed:past?sum(q.pl):null};}
+/* Hannah, 2026-12-09: "make this bigger so we can see the graph up close for right now ... i also want them to see the whole thing,
+   maybe just make the lines bigger". The chart runs the full card width, taller, with heavier lines; it opens Up close (the start to
+   about six weeks past today, scaled to the numbers so far) and one tap shows the Whole quota window. */
+let SC_ZOOM="close";
+/* Hannah, 2026-12-09: "change up close to this month": the close view runs from the start to the end of the current month */
+function scPaceZoom(q){if(SC_ZOOM==="all")return 1;const d=new Date(todayStr()+"T12:00:00"),me=ymd(new Date(d.getFullYear(),d.getMonth()+1,0,12));return Math.min(1,Math.max(q.dd(q.st,me)/q.len,21/q.len));}
 function scPaceChart(q,W){
-  const narrow=W<560,H=narrow?220:290,L=narrow?42:48,Rm=narrow?10:16,Tp=16,B=H-24,fu=n=>Math.round(n).toLocaleString();
-  const ymax=Math.max(SC_QUOTA_UNITS,q.units)*1.08,X=f=>L+(W-L-Rm)*f,Y=v=>B-(B-Tp)*Math.min(v,ymax)/ymax,xt=X(q.x),fd=d=>Math.max(0,Math.min(1,q.dd(q.st,d)/365)),r1=v=>v.toFixed(1);
+  const fz=scPaceZoom(q),narrow=W<560,H=narrow?260:360,L=narrow?44:56,Rm=narrow?12:20,Tp=22,B=H-28,fu=n=>Math.round(n).toLocaleString(),r1=v=>v.toFixed(1);
+  const top=Math.max(q.target(fz),q.closeT(fz),q.units,q.closedU,40),ymax=(fz>=1?Math.max(SC_QUOTA_UNITS,top):top)*1.12;
+  const X=f=>L+(W-L-Rm)*Math.min(f,fz)/fz,Y=v=>B-(B-Tp)*Math.min(v,ymax)/ymax,xt=X(q.x),fd=d=>Math.max(0,Math.min(1,q.dd(q.st,d)/q.len));
   const T=(x,y,t,cls,an)=>'<text x="'+r1(x)+'" y="'+r1(y)+'" text-anchor="'+(an||"start")+'" class="scct'+(cls?" "+cls:"")+'">'+esc(t)+'</text>';
-  let g="",gc="";for(let i=0;i<=96;i++){const f=i/96;g+=(i?" L":"M")+r1(X(f))+","+r1(Y(q.target(f)));gc+=(i?" L":"M")+r1(X(f))+","+r1(Y(q.closeT(f)));}
+  let g="",gc="";for(let i=0;i<=96;i++){const f=fz*i/96;g+=(i?" L":"M")+r1(X(f))+","+r1(Y(q.target(f)));gc+=(i?" L":"M")+r1(X(f))+","+r1(Y(q.closeT(f)));}
   const steps=l=>{let d="M"+r1(X(0))+","+r1(Y(0)),run=0;l.forEach(e=>{const f=fd(e[0]);d+=" L"+r1(X(f))+","+r1(Y(run));run+=e[1];d+=" L"+r1(X(f))+","+r1(Y(run));});return d+" L"+r1(xt)+","+r1(Y(run));};
   let h='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Book of business '+fu(q.units)+' units, pace by today '+fu(q.should)+'; closed on POs '+fu(q.closedU)+' units, pace by today '+fu(q.closeShould)+'">';
-  const step=Math.max(250,Math.ceil(ymax/4/250)*250);for(let v=0;v<=ymax;v+=step){if(v)h+='<line class="scg" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+r1(Y(v))+'" y2="'+r1(Y(v))+'"/>';h+=T(L-7,Y(v)+4,fu(v),"cy","end");}
+  const raw=ymax/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=raw)||raw;
+  for(let v=0;v<=ymax;v+=step){if(v)h+='<line class="scg" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+r1(Y(v))+'" y2="'+r1(Y(v))+'"/>';h+=T(L-8,Y(v)+4,fu(v),"cy","end");}
   h+='<path class="scsh" d="'+g+'"/><path class="scch" d="'+gc+'"/><line class="sctd" x1="'+r1(xt)+'" x2="'+r1(xt)+'" y1="'+Tp+'" y2="'+B+'"/>';
   h+='<path class="sccl" d="'+steps(q.pl)+'"/><path class="scbob" d="'+steps(q.dl)+'"/>';
-  h+='<circle class="scds" cx="'+r1(xt)+'" cy="'+r1(Y(q.should))+'" r="4"/><circle class="scdc" cx="'+r1(xt)+'" cy="'+r1(Y(q.closeShould))+'" r="4"/>'+
-   '<circle class="scdk" cx="'+r1(xt)+'" cy="'+r1(Y(q.closedU))+'" r="5"/><circle class="scdb" cx="'+r1(xt)+'" cy="'+r1(Y(q.units))+'" r="5"/>';
-  h+=T(W-Rm,Y(SC_QUOTA_UNITS)-7,"Quota "+fu(SC_QUOTA_UNITS)+" units","b","end");
-  const room=W-Rm-xt,side=room>(narrow?90:120)?"r":"l",full=room>200||side==="l";let a=Y(q.units)+4,b=Y(q.closedU)+4;if(Math.abs(a-b)<14){if(b>=a)b=a+14;else a=b+14;}
+  h+='<circle class="scds" cx="'+r1(xt)+'" cy="'+r1(Y(q.should))+'" r="5"/><circle class="scdc" cx="'+r1(xt)+'" cy="'+r1(Y(q.closeShould))+'" r="5"/>'+
+   '<circle class="scdk" cx="'+r1(xt)+'" cy="'+r1(Y(q.closedU))+'" r="6.5"/><circle class="scdb" cx="'+r1(xt)+'" cy="'+r1(Y(q.units))+'" r="6.5"/>';
+  /* pace line names at the right edge of what's shown; the quota label only where it doesn't sit on the closed-pace label
+     (2026-12-09: on Whole quota the closed pace ends at the quota, so it reads "Closed pace 1,800 = quota") */
+  const ps=Y(q.target(fz)),pc=Y(q.closeT(fz)),atQ=Math.round(q.closeT(fz))>=SC_QUOTA_UNITS;let a2=ps-8,b2=pc-8;if(Math.abs(a2-b2)<15){if(b2>=a2)b2=a2+15;else a2=b2+15;}
+  if(SC_QUOTA_UNITS<=ymax&&!atQ&&Math.abs(Y(SC_QUOTA_UNITS)-8-b2)>=15&&Math.abs(Y(SC_QUOTA_UNITS)-8-a2)>=15)h+=T(W-Rm,Y(SC_QUOTA_UNITS)-8,"Quota "+fu(SC_QUOTA_UNITS)+" units","b","end");
+  h+=T(W-Rm,a2,"Book pace "+fu(q.target(fz)),"","end")+T(W-Rm,b2,"Closed pace "+fu(q.closeT(fz))+(atQ?" = quota":""),atQ?"b":"","end");
+  const room=W-Rm-xt,side=room>(narrow?100:150)?"r":"l",full=room>220||side==="l";let a=Y(q.units)+5,b=Y(q.closedU)+5;if(Math.abs(a-b)<16){if(b>=a)b=a+16;else a=b+16;}
+  a=Math.min(a,B-4);b=Math.min(b,B-4);if(Math.abs(a-b)<16){if(a>=b)b=a-16;else a=b-16;}
   const bobT=narrow?"Book "+fu(q.units):full?"Book of business "+fu(q.units)+" units":fu(q.units)+" units",closT=narrow?"Closed "+fu(q.closedU):full?"Closed on POs "+fu(q.closedU)+" units":fu(q.closedU)+" closed";
-  h+=side==="r"?T(xt+10,a,bobT,"b")+T(xt+10,b,closT,"b"):T(xt-10,a,bobT,"b","end")+T(xt-10,b,closT,"b","end");
-  h+='<line class="scax" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'"/>'+T(L,H-6,goalMD(q.st))+T(xt,H-6,"Today","","middle")+(W-Rm-xt>60?T(W-Rm,H-6,goalMD(q.end),"","end"):"");
-  h+='<g class="schov" style="display:none"><line class="schl" y1="'+Tp+'" y2="'+B+'"/><circle class="schs" r="4"/><circle class="schc" r="4"/><circle class="schb" r="5"/><circle class="schk" r="5"/></g>';
+  h+=side==="r"?T(xt+12,a,bobT,"b")+T(xt+12,b,closT,"b"):T(xt-12,a,bobT,"b","end")+T(xt-12,b,closT,"b","end");
+  const endDay=fz>=1?q.end:ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(fz*q.len)*86400000));
+  h+='<line class="scax" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'"/>'+(xt-L>70?T(L,H-8,goalMD(q.st)):"")+T(Math.max(xt,L+18),H-8,"Today","","middle")+(W-Rm-xt>70?T(W-Rm,H-8,goalMD(endDay)+(fz>=1?", "+endDay.slice(0,4):""),"","end"):"");
+  h+='<g class="schov" style="display:none"><line class="schl" y1="'+Tp+'" y2="'+B+'"/><circle class="schs" r="5"/><circle class="schc" r="5"/><circle class="schb" r="6.5"/><circle class="schk" r="6.5"/></g>';
   h+='<rect class="schit" x="'+L+'" y="0" width="'+(W-L-Rm)+'" height="'+B+'" fill="transparent"/>';
-  return {svg:h+'</svg>',X:X,Y:Y,L:L,Rm:Rm,W:W};}
+  return {svg:h+'</svg>',X:X,Y:Y,L:L,Rm:Rm,W:W,fz:fz};}
 function scPaceHover(el,q,g){const svg=el.querySelector("svg"),hov=svg.querySelector(".schov"),tip=el.querySelector(".scctip"),hit=svg.querySelector(".schit"),fu=n=>Math.round(n).toLocaleString(),T=todayStr();
   const show=f=>{const v=scPaceVals(q,f),x=g.X(f),ln=hov.querySelector(".schl");hov.style.display="";ln.setAttribute("x1",x);ln.setAttribute("x2",x);
     const put=(c,y,on)=>{const n=hov.querySelector(c);n.setAttribute("cx",x);n.setAttribute("cy",y);n.style.display=on?"":"none";};
@@ -3820,14 +3932,15 @@ function scPaceHover(el,q,g){const svg=el.querySelector("svg"),hov=svg.querySele
     tip.innerHTML='<b>'+goalMD(v.day)+(v.day===T?" · today":"")+'</b>'+(v.past?'<span><i class="sck bob"></i>Book of business <em>'+fu(v.bob)+'</em></span>':'')+
      '<span><i class="sck bobp"></i>Book pace <em>'+fu(v.should)+'</em></span>'+(v.past?'<span><i class="sck cl"></i>Closed on POs <em>'+fu(v.closed)+'</em></span>':'')+
      '<span><i class="sck clp"></i>Closed pace <em>'+fu(v.closeShould)+'</em></span>';
-    tip.hidden=false;const tw=tip.offsetWidth,left=x+14+tw>g.W?x-14-tw:x+14;tip.style.left=Math.max(0,left)+"px";tip.style.top="6px";};
+    tip.hidden=false;const tw=tip.offsetWidth,left=x+14+tw>g.W?x-14-tw:x+14;tip.style.left=Math.max(0,left)+"px";tip.style.top="40px";};
   const hide=()=>{hov.style.display="none";tip.hidden=true;};
-  const fOf=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(g.W/r.width);return Math.max(0,Math.min(1,(x-g.L)/(g.W-g.L-g.Rm)));};
+  const fOf=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*(g.W/r.width);return g.fz*Math.max(0,Math.min(1,(x-g.L)/(g.W-g.L-g.Rm)));};
   let cur=q.x;hit.addEventListener("pointermove",e=>{cur=fOf(e);show(cur);});hit.addEventListener("pointerdown",e=>{cur=fOf(e);show(cur);});hit.addEventListener("pointerleave",hide);
   svg.setAttribute("tabindex","0");svg.addEventListener("focus",()=>show(cur));svg.addEventListener("blur",hide);
-  svg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopPropagation();cur=Math.max(0,Math.min(1,cur+(e.key==="ArrowRight"?7:-7)/365));show(cur);}else if(e.key==="Escape"){svg.blur();}});}
-function scPaceDraw(){document.querySelectorAll(".scpch[data-u]").forEach(el=>{const W=Math.max(260,Math.floor(el.clientWidth));if(el.dataset.w===String(W)&&el.firstChild)return;
-  const q=scQuota(el.dataset.u);if(!q)return;el.dataset.w=W;const g=scPaceChart(q,W);el.innerHTML=g.svg+'<div class="scctip" hidden></div>';scPaceHover(el,q,g);});}
+  svg.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.stopPropagation();cur=Math.max(0,Math.min(g.fz,cur+(e.key==="ArrowRight"?7:-7)/q.len));show(cur);}else if(e.key==="Escape"){svg.blur();}});}
+function scPaceDraw(){document.querySelectorAll(".scpch[data-u]").forEach(el=>{const W=Math.max(260,Math.floor(el.clientWidth)),key=W+SC_ZOOM;if(el.dataset.w===key&&el.firstChild)return;
+  const q=scQuota(el.dataset.u);if(!q)return;el.dataset.w=key;const g=scPaceChart(q,W);
+  el.innerHTML='<div class="sczt" role="group" aria-label="Chart range"><button type="button" class="'+(SC_ZOOM!=="all"?"on":"")+'" data-act="sczoom" data-z="close">This month</button><button type="button" class="'+(SC_ZOOM==="all"?"on":"")+'" data-act="sczoom" data-z="all">Whole quota</button></div>'+g.svg+'<div class="scctip" hidden></div>';scPaceHover(el,q,g);});}
 let scPaceRT=0;window.addEventListener("resize",()=>{clearTimeout(scPaceRT);scPaceRT=setTimeout(()=>{try{scPaceDraw();}catch(e){}},150);});
 function scHelpSheet(u){if(!(scAccess()||u===USER))return;
   const T=todayStr(),reg=userRegion(u),q=scQuota(u),ago=d=>{if(!d)return "never";const n=Math.round((new Date(T+"T12:00:00")-new Date(d+"T12:00:00"))/86400000);return n<=0?"today":n===1?"yesterday":n+" days ago";};
@@ -3835,14 +3948,14 @@ function scHelpSheet(u){if(!(scAccess()||u===USER))return;
   const deals=myOpps().filter(o=>o&&oppIsOpen(o)&&oppGhRep(o)===u).map(o=>({o:o,lt:oppLastTouch(o)})).sort((a,b)=>(+b.o.amount||0)-(+a.o.amount||0)).slice(0,8);
   const touchedP={},touchedC={};(DB.activities||[]).forEach(a=>{if(!a)return;if(a.pid){touchedP[a.pid]=1;const p=person(a.pid);if(p&&p.cid)touchedC[p.cid]=1;}if(a.cid)touchedC[a.cid]=1;});
   (DB.opps||[]).forEach(o=>{if(o&&o.accountId)touchedC[o.accountId]=1;});(DB.orders||[]).forEach(o=>{const c=o&&orderCompany(o);if(c)touchedC[c.id]=1;});
-  const recent=calActs(u,ymd(new Date(Date.now()-21*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!a.vm).sort((a,b)=>String(b.date).localeCompare(String(a.date))),seenP={},rec=[];
+  const recent=calActs(u,ymd(new Date(Date.now()-21*86400000)),T).filter(a=>a.pid&&person(a.pid)&&!a.vm&&!scInternal(a.pid)).sort((a,b)=>String(b.date).localeCompare(String(a.date))),seenP={},rec=[];
   recent.forEach(a=>{if(seenP[a.pid])return;seenP[a.pid]=1;const open=(DB.tasks||[]).some(t=>t&&!t.done&&!t.removed&&t.pid===a.pid&&String(t.due||"")>=T);if(!open)rec.push(a);});
   const ppl={};(DB.people||[]).forEach(p=>{if(p&&p.cid&&(p.email||p.phone))ppl[p.cid]=(ppl[p.cid]||0)+1;});
   const fresh=(DB.companies||[]).filter(c=>c&&!c.deleted&&!touchedC[c.id]&&ppl[c.id]&&companyRegion(c)===reg).sort((a,b)=>(ppl[b.id]||0)-(ppl[a.id]||0)).slice(0,10);
   const W2={visit:"Visited",demo:"Demo",training:"Trained",quote:"Quoted",call:"Talked",email:"Emailed"};
   openSheet('<button class="btn sm" data-act="scopen" data-id="'+u+'" style="margin-bottom:8px">'+svg("chevL")+' The week</button>'+
-   '<h2>'+(u===USER?"Get to my goal":"Get "+esc(shortName(u))+" to goal")+'</h2>'+
-   (q?'<p class="t2" style="margin:0 0 14px">'+Math.round(q.units).toLocaleString()+' units in the book of business, '+Math.round(q.should).toLocaleString()+' by today. '+Math.round(Math.max(0,q.should-q.units)).toLocaleString()+' units to reach pace.</p>':'')+
+   '<h2>'+(u===USER?"Close more units":"Help "+esc(shortName(u))+" close more units")+'</h2>'+
+   (q?'<p class="t2" style="margin:0 0 14px">'+Math.round(q.units).toLocaleString()+' units in the book of business, '+Math.round(q.should).toLocaleString()+' by today. '+(q.units>=q.should?Math.round(q.units-q.should).toLocaleString()+' units ahead of pace. Keep it growing: '+SC_GOAL.units+' a week.':Math.round(q.should-q.units).toLocaleString()+' units to reach pace.')+'</p>':'')+
    '<div class="sectlabel">Move your biggest deals</div><div class="list">'+(deals.length?deals.map(x=>row("editopp",x.o.id,x.o.name||oppAcctLabel(x.o),fmtK(+x.o.amount||0)+" · "+(OPP_SHORT[x.o.stage]||x.o.stage)+" · last touch "+ago(x.lt)+(x.o.nextAction?" · next: "+x.o.nextAction:" · no next step"),["Deal","warn"])).join(""):'<div class="empty">No open deals.</div>')+'</div>'+
    '<div class="sectlabel" style="margin-top:16px">Talked to lately, nothing set yet</div><div class="list">'+(rec.length?rec.slice(0,8).map(a=>{const p=person(a.pid),c=p.cid&&company(p.cid);return row("personpeek",a.pid,p.name+(c?" · "+c.name:""),(W2[a.type]||"Logged")+" "+ago(localDay(a.date))+" · set a next step",["Follow up","info"]);}).join(""):'<div class="empty">Everyone you talked to has a next step.</div>')+'</div>'+
    '<div class="sectlabel" style="margin-top:16px">Never contacted'+(reg?" · "+esc(reg):"")+'</div><div class="list">'+(fresh.length?fresh.map(c=>row("roster",c.id,c.name,[c.type,[c.city,c.state].filter(Boolean).join(", "),ppl[c.id]+" contact"+(ppl[c.id]===1?"":"s")+" on file"].filter(Boolean).join(" · "),["First call","ok"])).join(""):'<div class="empty">No untouched accounts in the territory.</div>')+'</div>');}
@@ -3923,6 +4036,17 @@ function td18Act(a,t){
     r.lockedAt=new Date().toISOString();r.lockedBy=USER;r.updatedAt=r.lockedAt;save();render();toast("Locked in. Due December 18.");return;}
   if(a==="td18unlock"){if(!scAccess())return;const r=td18Rec(t.dataset.u,false);if(!r)return;r.lockedAt=null;r.unlockedBy=USER;r.updatedAt=new Date().toISOString();save();render();toast(shortName(t.dataset.u)+" can edit again");return;}
 }
+/* Hannah, 2026-12-09: "letting them see each others' pipelines is good ... give them a summary of the other pipeline too". Under a
+   rep's own card: one row per other rep — units added this week (green at 50+), book and closed since the clean start, total open
+   pipeline and what closes in 30 days. Tap a row for that rep's deals in the Pipeline. */
+function scPeersHTML(mon){const others=scReps(mon).filter(u=>!vacant(u)&&u!==USER);if(!others.length)return "";
+  const fu=n=>Math.round(n||0).toLocaleString(),amt=l=>fmtK(l.reduce((a,o)=>a+(+o.amount||0),0)),cur=mon===goalMonday();
+  return '<div class="scteam"><div class="sectlabel" style="margin:6px 0 8px">The team '+(cur?"this week":"that week")+'</div>'+others.map(u=>{const t=teamById(u),st=scState(u,mon),f=st.four||{units:0},q=scQuota(u),p=scPipe(u,mon),hit=f.units>=SC_GOAL.units;
+    const c=(lbl,v,sub)=>'<span class="sctc"><span>'+lbl+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
+    return '<button class="sctr" data-act="pipef" data-k="rep" data-v="'+u+'" title="Open '+esc(t.name)+'’s deals in the Pipeline">'+faceHTML(u)+'<span class="sctn"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+'</small></span>'+
+     '<span class="sctc sctu"><span>Units added</span><b>'+f.units+'<small> / '+SC_GOAL.units+'</small></b><span class="gtrk'+(hit?" g":"")+'"><i style="width:'+Math.min(100,f.units/SC_GOAL.units*100)+'%"></i></span></span>'+
+     (q?c("Book of business",fu(q.units),"pace "+fu(q.should))+c("Closed on POs",fu(q.closedU),"pace "+fu(q.closeShould)):"")+
+     c("Total pipeline",amt(p.open),p.open.length+" open")+c("To close · 30 days",amt(p.c30),p.c30.length+" deal"+(p.c30.length===1?"":"s"))+chev()+'</button>';}).join("")+'</div>';}
 function scHomeHTML(){
   const me=!scAccess();if(me&&!scSelf(USER))return "";
   const mon=logState.scWeek||goalMonday();
@@ -3933,8 +4057,8 @@ function scHomeHTML(){
      '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+(s.dial?'':esc(userRegion(u)||"")+' · ')+esc(s.mix)+'</small><small class="sclogd">'+(s.line?esc(s.line):s.inbox?(s.mail?'Inbox · '+s.mail.recv+' in · '+s.mail.sent+' out '+(mon===goalMonday()?'this week':'that week'):'Inbox loading…'):s.logged+' logged '+(mon===goalMonday()?'this week · '+s.loggedT+' today':'that week'))+'</small>'+(s.status?'<span class="gst '+GB[s.status]+'">'+GOAL_STATUS[s.status]+'</span>':'')+'</span>'+
      '<span class="scgo">'+(me?"My week":"The week")+' '+chev()+'</span></button>'+scBigBtn(u)+'</div>'+('<div class="sctiles'+(s.inbox||s.dial?(s.tiles.length===7?' fu7':''):' fu7')+'">'+s.tiles.map(x=>scTileHTML(x,s.live)).join("")+(s.inbox||s.dial?'':fuTileHTML(u,s.today))+'</div>'+scPipeHTML(u,mon))+'</div>';}).join("")+
    (me?[]:RA_REPS.filter(u=>!SC_REPS.includes(u))).map(u=>{const t=teamById(u);
-    return '<div class="raentry">'+faceHTML(u,"lg")+'<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(t.role)+' · every email and everything in the CRM</small></span>'+raBigBtn(u)+'</div>';}).join("")+'</div>'+
-   '<p class="glegend2"><span style="--c:var(--st-ok)">Green: 85%+ of the pace</span><span style="--c:var(--sc-pace)">Amber: under 85%</span><span style="--c:var(--faint)">Grey: nothing logged yet today</span><span>Judged on the days that are over · tap a name for the week · View analysis for every email and CRM entry</span></p></section>';
+    return '<div class="raentry">'+faceHTML(u,"lg")+'<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(t.role)+' · every email and everything in the CRM</small></span>'+raBigBtn(u)+'</div>';}).join("")+(me?scPeersHTML(mon):"")+'</div>'+
+   '<p class="glegend2"><span style="--c:var(--st-ok)">Green: 50+ AutoTQ units added this week</span><span style="--c:var(--faint)">Grey: everything else</span><span>Judged on the days that are over · tap a name for the week · View analysis for every email and CRM entry</span></p></section>';
 }
 /* the Analysis page: one rep's week, email and CRM side by side, day by day (mirrors the Tim Ford report) */
 function scTime(iso){const s=String(iso||"");if(s.length<=10)return "";const d=new Date(s);return isNaN(d)?"":d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}).replace(/\s?([AP])M/i,(m,x)=>x.toLowerCase());}
@@ -11025,7 +11149,9 @@ function listCall(lid,i){const x=listItem(lid,i);if(!x||!x.it.phone)return;const
 function listCallHook(c){const L=LIST_CALL;if(!L||!c||String(c.phone)!==L.d||Date.now()-L.t>6*3600e3)return;LIST_CALL=null;
   const x=listItem(L.lid,L.i);if(!x)return;const it=x.it,at=c.at||new Date().toISOString(),out=c.out||"noout";
   it.calls=(it.calls||0)+1;it.lastCallAt=at;it.lastOut=out;listStart(x.l);
-  if(out==="vm")it.vmAt=it.vmAt||at;
+  if(out==="vm"){it.vmAt=it.vmAt||at;it.vms=(it.vms||0)+1;}
+  if(c.secs>0&&["talked","interested","callback","notint"].includes(out)){it.talk=(it.talk||0)+c.secs;it.conn=(it.conn||0)+1;}
+  if(out==="notint")it.stop=true;
   if(["talked","interested","callback","notint","wrong"].includes(out)){it.done=true;it.calledAt=it.calledAt||at;if(out!=="wrong")it.spokeAt=it.spokeAt||at;}
   if(c.note&&!it.note)it.note=c.note;
   const a=c.actId&&(DB.activities||[]).find(y=>y.id===c.actId);
@@ -11068,6 +11194,337 @@ function listMailLog(l,it,to,sub,body,via){const now=new Date().toISOString(),e=
   else{a=Object.assign({id:uid(),type:"email",pid:null,name:it.name||"",company:it.company||"",note:note},extra);DB.activities.unshift(a);}
   it.emailedAt=now;it.emails=(it.emails||0)+1;it.mailSub=sub;if(!it.email&&to)it.email=to;listStart(l);
   save();return a;}
+/* ---- The list portal (Max, 2026-12-08: "the lists should be like my dialer; they dial then they have the choice of sending an email
+   with their attached literature; based on whether they select left voicemail, bad #, or talked to then the email is drafted off
+   that… a progress dashboard on the top that shows amount of calls left to make, average talk time, # of voicemails, # of people
+   talked to and # of emails sent; it's like their own little list portal… they need to know for each of these lists WHERE THEY COME
+   FROM (conference name), their name and what region they are in and what organization they work for").
+   Every call list opens here: the five numbers on top, the queue on the left (To call · Try again · No number · Done, + search), the
+   person on the right. Call = the CRM's own call (callAccess seats; the phone for everyone else). When it ends the result is picked
+   here, not in the call sheet (lpTakes in tqcEnded). Save logs the call like any CRM call (tqcLog → dialPushCall, listCallHook marks
+   the row) and, when ticked, sends the email drafted from the result (lpDraft: Fastenal reps / distributor reps / end users) from the
+   rep's own mailbox with the piece attached (team copies in the `resources` bucket, lit/…), logged like any list email
+   (listMailLog). People with no number: Apollo (phone-lookup, one tap) or Email only. ---- */
+const LP_OUTS=[["talked","Talked"],["vm","Left voicemail"],["noanswer","No answer"],["wrong","Bad number"],["callback","Call back"],["notint","Not interested"]];
+const LP_MAIL_OUTS=["talked","vm","noanswer","wrong","callback","email"]; /* the results that draft an email */
+const LP_MAIL_ON=["talked","vm","wrong","callback","email"];              /* ticked to send without asking (no answer: drafted, not ticked) */
+const LP_REG_TXT={East:"the East Coast",Central:"the central US",West:"the West"};
+const LP_FASTENAL_KIT="927403964";
+const LP_ATTENDEE=/^(texas emergency management|nasn|iaclea)/i; /* pre-show / attendee lists: nobody met them (IACLEA rows marked "Booth scan" did) */
+const LP_TABS=[["call","To call"],["tried","Try again"],["nonum","No number"],["done","Done"]];
+const LPLOOK={};let LPLOOK_T=0;
+let LPIX={sig:""};
+function lpIx(){const sig=(DB.confLeads||[]).length+"|"+(DB.leads||[]).length+"|"+(DB.people||[]).length;
+  if(LPIX.sig!==sig){const m=a=>{const x=new Map();(a||[]).forEach(r=>{if(r&&r.id)x.set(r.id,r);});return x;};LPIX={sig:sig,cl:m(DB.confLeads),ld:m(DB.leads),p:m(DB.people)};}
+  return LPIX;}
+function lpEnt(it){const X=lpIx();
+  const p=it.pid&&X.p.get(it.pid);if(p&&!p.removed)return dialEntry("p",p);
+  const ld=it.leadId&&X.ld.get(it.leadId);if(ld&&!ld.removed)return dialEntry("lead",ld);
+  const cl=it.refId&&X.cl.get(it.refId);if(cl)return dialEntry("cl",cl);
+  return null;}
+function lpS(lid){let S=logState.lp;if(!S||S.lid!==lid)S=logState.lp={lid:lid,cur:-1,tab:"call",q:"",out:"",note:"",cb:"",mail:null,show:60,skip:[],secs:0,calling:null,logged:-1};return S;}
+function lpList(){const S=logState.lp;return S?(DB.lists||[]).find(x=>x.id===S.lid&&!x.removed)||null:null;}
+function lpPhone(it,e){return (e&&e.raw)||it.phone||"";}
+function lpDial(it,e){return dialDigits(lpPhone(it,e));}
+function lpEmail(it,e){return String((e&&e.rec&&e.rec.email)||it.email||"").trim();}
+function lpState(it,e){
+  if(it.done||it.stop||it.spokeAt||(it.emailedAt&&!lpDial(it,e)))return "done";
+  if(it.calls||it.vmAt)return "tried";
+  return lpDial(it,e)?"call":"nonum";}
+function lpRegion(it,e,l){return it.region||regionFromState(String(it.state||(e&&e.state)||"").toUpperCase().slice(0,2))||(l&&l.region)||"";}
+function lpKind(it,e,l){if((l&&l.kind==="fastenal")||it.fsr)return "fastenal";if(it.kind==="distributor"||(e&&dialIsDistRep(e)))return "dist";return "eu";}
+/* where they come from, in honest words: our booth (Fastenal Show, NSC / EMS World / ASSP 2026 scans, IACLEA rows marked Booth scan),
+   an attendee list (never met), or another lead list */
+function lpWhere(it,e){const X=lpIx(),cl=it.refId?X.cl.get(it.refId):(e&&e.k==="cl"?e.rec:null),conf=String(it.why||(cl&&cl.conf)||(e&&e.rec&&e.rec.conf)||"").trim();
+  if(/fastenal show/i.test(conf))return {tag:"Fastenal Show 2026",how:"Stopped by our booth",kind:"booth",show:"the Fastenal Show"};
+  if(DIAL_BOOTH[conf]||(/^iaclea/i.test(conf)&&cl&&/^booth scan/i.test(String(cl.notes||""))))return {tag:conf,how:"Booth scan",kind:"booth",show:DIAL_BOOTH[conf]||conf};
+  if(LP_ATTENDEE.test(conf))return {tag:conf,how:"Attendee list · never met",kind:"attendee"};
+  if(conf)return {tag:conf,how:"Lead list",kind:"list"};
+  return {tag:e?dialSrcTag(e):"",how:"",kind:""};}
+function lpConfName(c){return String(c||"").replace(/^Texas Emergency Management/i,"the Texas Emergency Management Conference").replace(/^Mid Atlantic Safety/i,"the Mid Atlantic Safety Conference");}
+function lpMet(it,e){const w=lpWhere(it,e);
+  if(w.kind==="booth")return /fastenal/i.test(w.tag)?"Thanks again for stopping by AutoTQ at the Fastenal Show.":"Thanks again for stopping by our booth at "+w.show+".";
+  if(w.kind==="attendee")return "I saw you were registered for "+lpConfName(w.tag)+".";
+  if(w.kind==="list")return "I'm following up from "+lpConfName(w.tag)+".";
+  return "";}
+/* the pieces: team copies of the Dialer's literature (resources/lit/<file>), and each Fastenal Show rep's own sheet (it.lit) */
+function lpLitById(id){const d=DIAL_LIT.find(x=>x.id===id);return d?{id:d.id,title:d.title,path:"lit/"+d.path.split("/").pop()}:null;}
+/* the pieces for one person: the ones that fit them first (sug), then the whole literature bank, so a rep can send any of them
+   (Max: "the conference lists should allow the reps to choose between the literature bank"; a Fastenal rep's own sheet leads) */
+function lpLits(it,e,k){
+  let top;
+  if(k==="fastenal")top=[it.lit?Object.assign({id:"own"},it.lit):null,lpLitById("sell")];
+  else{const m=dialLitFor(e||{rec:{},co:it.company}).map(d=>lpLitById(d.id));top=k==="dist"?[lpLitById("sell")].concat(m):m;}
+  const seen=new Set(),out=[];
+  top.filter(Boolean).forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);out.push(Object.assign({sug:true},x));}});
+  DIAL_LIT.forEach(d=>{if(seen.has(d.id))return;const x=lpLitById(d.id);if(x){seen.add(x.id);out.push(x);}});
+  return out;}
+function lpLitBest(it,e,k,lits){const sug=lits.filter(x=>x.sug);if(k!=="eu")return sug[0]||null;
+  const best=e?dialLitBest(e,DIAL_LIT.filter(d=>sug.some(x=>x.id===d.id))):null;return (best&&sug.find(x=>x.id===best.id))||sug[0]||null;}
+/* the email, written from the result (Max: "left voicemail, bad #, or talked to… was great having a conversation, I missed you but
+   wanted to introduce myself…"). One person to another, the question before the product, the approved story line; nothing invented. */
+/* what the email calls the piece the rep picked ("I attached a one-pager") */
+function lpLitNoun(lit){const id=lit&&lit.id||"";
+  if(id==="sell")return "our sell sheet";if(id==="brochure")return "our brochure";if(id==="ieee")return "a research paper on AutoTQ";
+  if(id==="le"||id==="panthers")return "a deployment brief";if(id==="arena")return "a flyer";if(id==="ballard")return "a one-pager";
+  return "a one-pager";}
+function lpDraft(it,e,l,out,cb,litId){
+  const k=lpKind(it,e,l),lits=lpLits(it,e,k),lit=litId!==undefined?(lits.find(x=>x.id===litId)||null):lpLitBest(it,e,k,lits);
+  const first=dialFirstName(it.name||(e&&e.name))||"there",co=String(it.company||(e&&e.co)||"").trim(),site=co||"your site";
+  const me=(((teamById(USER)||{}).name)||"").split(" ")[0],reg=LP_REG_TXT[l.region||userRegion(USER)]||"";
+  const intro="I'm "+me+" with AutoTQ"+(reg?", covering "+reg:"")+".",met=lpMet(it,e),hi="Hi "+first+",\n\n",bye="\n\nBest,";
+  const day=cb?dialDayTxt(cb,todayStr()):"soon",cbTxt=out==="callback"?" I'll call you back "+day+".":"";
+  const tried={vm:"I just tried calling and left you a voicemail. Sorry I missed you, but I wanted to introduce myself.",
+    noanswer:"I just tried calling. Sorry I missed you, but I wanted to introduce myself.",
+    wrong:"I tried calling, but the number I have for you didn't go through, so I wanted to introduce myself here.",
+    email:"I wanted to introduce myself."}[out]||"";
+  const ask=out==="wrong"||out==="email"?" What's the best number to reach you?":"";
+  const talked=out==="talked"||out==="callback";
+  let sub,body;
+  if(k==="fastenal"){
+    const sheet=lit&&lit.id==="own"?"I attached a sheet made for you. It has the Fastenal part numbers for AutoTQ and your name and number on it, so you can hand it straight to customers."
+      :(lit?"I attached "+lpLitNoun(lit)+". ":"")+"The AutoTQ kit is Fastenal part "+LP_FASTENAL_KIT+".";
+    const help="Happy to help with anything: a customer call, a demo, or a quick training for your branch.";
+    if(talked){sub="Your AutoTQ sheet";body=hi+"Great having a conversation with you today."+cbTxt+" Thanks again for stopping by AutoTQ at the Fastenal Show.\n\n"+sheet+"\n\n"+help+" What works for you?"+bye;}
+    else{sub=out==="vm"||out==="noanswer"?"Sorry I missed you":"Your AutoTQ sheet";
+      body=hi+tried+" "+intro+" Thanks again for stopping by AutoTQ at the Fastenal Show.\n\n"+sheet+"\n\n"+help+(ask||" Is there a good time this week for a quick call?")+bye;}}
+  else if(k==="dist"){
+    const att=lit?"\n\nI attached "+lpLitNoun(lit)+".":"";
+    if(talked){sub=out==="callback"?"Talk "+day:"Good talking today";body=hi+"Great having a conversation with you today."+cbTxt+(met?" "+met:"")+" "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+" What works for you?"+att+bye;}
+    else{sub=out==="vm"||out==="noanswer"?"Sorry I missed you":"Introducing AutoTQ";
+      body=hi+tried+" "+intro+(met?" "+met:"")+" "+DIAL_DIST_HELP+"\n\n"+DIAL_DIST_TRAIN+(ask||" Is there a good time to set that up?")+att+bye;}}
+  else{
+    const camp=e&&dialIsCampus(e)?"\n\n"+DIAL_CAMPUS_LINE:"";
+    const Q="Quick question: if someone at "+site+" got badly hurt and started bleeding, would the person next to them know what to do?";
+    const STORY="Five years ago, our team at Golden Hour Medical couldn't answer that confidently. So we built AutoTQ: an automatic tourniquet that tells you what to do, step by step, and applies pressure at the push of a button.";
+    if(out==="callback"){sub="Talk "+day;body=hi+"Thanks for picking up today."+cbTxt+(lit?" I attached "+lpLitNoun(lit)+" in the meantime.":"")+camp+bye;}
+    else if(out==="talked"){sub="Good talking today";body=hi+"Great having a conversation with you today."+(met?" "+met:"")+"\n\n"+(lit?"I attached "+lpLitNoun(lit)+" so you have it handy. ":"")+
+      "AutoTQ is an automatic tourniquet that tells you what to do, step by step, and applies pressure at the push of a button."+camp+"\n\nWant me to sketch out where they'd go at "+site+"?"+bye;}
+    else{sub=out==="vm"||out==="noanswer"?"Sorry I missed you":out==="wrong"?"Trying to reach you":(co?"AutoTQ for "+co:"Quick question");
+      body=hi+tried+" "+intro+(met?" "+met:"")+"\n\n"+Q+"\n\n"+STORY+camp+(lit?"\n\nI attached "+lpLitNoun(lit)+".":"")+(ask||" Is there a good time for a quick call this week?").replace(/^ /,lit?" ":"\n\n")+bye;}}
+  return {sub:sub,body:body,lit:lit?lit.id:"",lits:lits};}
+/* the email box follows the result until the rep changes the words */
+function lpMailFor(S,l,it,e){const out=S.out,to=lpEmail(it,e);
+  if(!LP_MAIL_OUTS.includes(out)){return null;}
+  const m=S.mail&&S.mail.i===S.cur?S.mail:null;
+  if(m&&(m.edited||(m.out===out&&m.cb===S.cb)))return m;
+  const d=lpDraft(it,e,l,out,S.cb,m&&m.litPicked?m.lit:undefined),too=(m&&m.to)||to;
+  S.mail={i:S.cur,out:out,cb:S.cb,to:too,sub:d.sub,body:d.body,lit:d.lit,litPicked:!!(m&&m.litPicked),send:LP_MAIL_ON.includes(out)&&!!too,edited:false};
+  return S.mail;}
+function lpMailOn(S){return !!(S.mail&&LP_MAIL_OUTS.includes(S.out)&&S.mail.send);}
+function lpStats(l){const s={n:0,call:0,tried:0,nonum:0,done:0,talk:0,conn:0,vms:0,spoke:0,emails:0};
+  (l.items||[]).forEach(it=>{const e=lpEnt(it);s.n++;s[lpState(it,e)]++;s.talk+=it.talk||0;s.conn+=it.conn||0;s.vms+=it.vms||(it.vmAt?1:0);if(it.spokeAt)s.spoke++;s.emails+=it.emails||0;});
+  return s;}
+function lpOrder(l,tab,q){const out=[],qq=String(q||"").trim().toLowerCase();
+  (l.items||[]).forEach((it,i)=>{const e=lpEnt(it);
+    if(qq){const hay=[it.name,it.company,it.email,it.why,it.state,it.city,it.role].join(" ").toLowerCase();if(hay.indexOf(qq)<0)return;}
+    else if(lpState(it,e)!==tab)return;
+    out.push(i);});
+  if(tab==="tried"&&!qq)out.sort((a,b)=>String(l.items[a].lastCallAt||"").localeCompare(String(l.items[b].lastCallAt||"")));
+  return out;}
+function lpPickCur(l,S){
+  if(S.cur>-1&&l.items[S.cur])return S.cur;
+  for(const t of [S.tab,"call","tried","nonum"]){const o=lpOrder(l,t,"").filter(i=>!S.skip.includes(i));if(o.length)return o[0];}
+  return l.items.length?0:-1;}
+function lpNext(l,S,from){const o=lpOrder(l,S.tab,"").filter(i=>i!==from&&!S.skip.includes(i));
+  if(o.length){const after=o.find(i=>i>from);return after!==undefined?after:o[0];}
+  for(const t of ["call","tried","nonum"]){const x=lpOrder(l,t,"").filter(i=>i!==from&&!S.skip.includes(i));if(x.length){S.tab=t;return x[0];}}
+  return -1;}
+function lpGo(i){const S=logState.lp;if(!S)return;if(S.cur!==i){S.cur=i;S.out="";S.note="";S.cb="";S.mail=null;S.secs=0;S.dialed=false;S.logged=-1;delete S.mailErr;}render();
+  const c=document.getElementById("lpCard");if(c&&window.innerWidth<1000)c.scrollIntoView({block:"start"});}
+function lpView(l){
+  const S=lpS(l.id),st=lpStats(l);S.cur=lpPickCur(l,S);
+  const reg=l.region||(l.assignee?userRegion(l.assignee):"")||"",who=l.assignee?shortName(l.assignee):shortName(l.by);
+  const confs={};(l.items||[]).forEach(it=>{const w=it.why||"";if(w)confs[w]=(confs[w]||0)+1;});
+  const confChips=Object.keys(confs).sort((a,b)=>confs[b]-confs[a]).map(c=>'<span class="lpsrc">'+esc(c)+' <b>'+confs[c]+'</b></span>').join("");
+  const canPush=!ownOnly(),worked=st.n-st.call-st.nonum,pct=st.n?Math.round(worked/st.n*100):0;
+  let h='<div class="reccard lphead"><div class="row" style="align-items:flex-start;gap:12px"><div class="grow" style="min-width:0">'+
+    '<p class="t1" style="font-size:19px">'+esc(l.name)+'</p>'+
+    '<p class="t2" style="white-space:normal">'+st.n+' people · for '+esc(who)+(reg?' · '+esc(reg):'')+(l.createdAt?' · made '+esc(String(l.createdAt).slice(0,10)):'')+'</p></div>'+
+    (botAccess()&&(l.items||[]).some(x=>x.email)?'<button class="btn sm" data-act="listcamp" data-id="'+l.id+'">'+svg("mail")+' Email everyone</button>':'')+
+    (l.by===USER||admin()?'<button class="tkdel" data-act="listdel" data-id="'+l.id+'" aria-label="Delete list" title="Delete list">'+svg("x")+'</button>':'')+'</div>'+
+    (confChips?'<div class="lpsrcs">'+confChips+'</div>':'')+
+    (canPush?'<details class="lppush"><summary>Push to'+(l.assignee?' · '+esc(shortName(l.assignee)):'')+'</summary><div class="qa-types" style="margin-top:8px">'+
+      TEAM.filter(t=>t.id!==USER&&t.id!=="laresa"&&(!t.vacant||l.assignee===t.id)).map(t=>{const r=userRegion(t.id);
+        return '<span class="qchip'+(l.assignee===t.id?" on":"")+'" data-act="listpush" data-id="'+l.id+'" data-v="'+t.id+'">'+esc(shortName(t.id))+(r?' ('+r+')':'')+'</span>';}).join("")+'</div></details>':'')+
+    '</div>';
+  const avg=st.conn?dialClock(Math.round(st.talk/st.conn)):"—";
+  h+='<div class="kpis lpkpis">'+
+    '<div class="kpi"><b>Calls left</b><span>'+st.call+'</span><small>'+(st.tried?st.tried+' to try again':'')+(st.tried&&st.nonum?' · ':'')+(st.nonum?st.nonum+' no number':'')+(!st.tried&&!st.nonum?'&nbsp;':'')+'</small></div>'+
+    '<div class="kpi"><b>Avg talk time</b><span>'+avg+'</span><small>'+(st.conn?'over '+st.conn+' conversation'+(st.conn===1?'':'s'):'from calls made in the CRM')+'</small></div>'+
+    '<div class="kpi"><b>Voicemails</b><span>'+st.vms+'</span><small>left</small></div>'+
+    '<div class="kpi"><b>Talked to</b><span>'+st.spoke+'</span><small>'+(st.n?Math.round(st.spoke/st.n*100):0)+'% of the list</small></div>'+
+    '<div class="kpi"><b>Emails sent</b><span>'+st.emails+'</span><small>from this list</small></div></div>'+
+    '<div class="lpbar" title="'+worked+' of '+st.n+' worked"><i style="width:'+pct+'%"></i></div>';
+  h+='<div class="lpwrap"><div class="lpq">'+lpQueueHTML(l,S,st)+'</div><div id="lpCard">'+lpCardHTML(l,S)+'</div></div>';
+  return h;}
+function lpQueueHTML(l,S,st){st=st||lpStats(l);
+  let h='<div class="lpqtop"><div class="lptabs" role="tablist">'+LP_TABS.map(t=>'<button role="tab" class="'+(S.tab===t[0]&&!S.q?"on":"")+'" data-act="lptab" data-v="'+t[0]+'">'+t[1]+' <em>'+st[t[0]]+'</em></button>').join("")+'</div>'+
+    '<input class="f lpqs" data-lpf="q" value="'+esc(S.q||"")+'" placeholder="Find a name, company, conference…" autocomplete="off"></div>';
+  h+='<div class="lpqlist" id="lpQueue">'+lpRowsHTML(l,S)+'</div>';
+  if(S.tab==="nonum"&&!S.q&&st.nonum)h+='<div class="lpqfoot"><button class="btn sm block" data-act="lplookmany">'+svg("search")+' Find numbers for the next 10</button></div>';
+  return h;}
+function lpRowsHTML(l,S){const o=lpOrder(l,S.tab,S.q),show=o.slice(0,S.show||60);
+  if(!o.length)return '<div class="empty" style="padding:18px 14px">'+(S.q?'Nobody matches "'+esc(S.q)+'".':S.tab==="call"?'Everyone with a number has been called.':S.tab==="tried"?'Nobody to try again.':S.tab==="nonum"?'Everyone has a number.':'Nobody done yet.')+'</div>';
+  return show.map(i=>{const it=l.items[i],e=lpEnt(it),s=lpState(it,e),r=lpRegion(it,e,l),w=lpWhere(it,e);
+    const last=it.lastOut?LIST_OUT[it.lastOut]||"":it.emailedAt?"Emailed":"";
+    return '<button class="lpqrow'+(i===S.cur?" on":"")+'" data-act="lpgo" data-i="'+i+'"><span class="lpdot '+s+'" aria-hidden="true"></span>'+
+      '<span class="lpqm"><b>'+esc(it.name||(e&&e.name)||"(no name)")+'</b><small>'+esc([it.company||(e&&e.co),[it.city,(it.state||"").split(" ")[0]].filter(Boolean).join(", ")].filter(Boolean).join(" · "))+'</small>'+
+      '<small class="lpqw">'+esc(w.tag||"")+(r?' · '+esc(r):'')+(last?' · '+esc(last):'')+'</small></span></button>';}).join("")+
+    (o.length>show.length?'<button class="btn sm block lpmore" data-act="lpmore">Show '+Math.min(60,o.length-show.length)+' more of '+(o.length-show.length)+'</button>':'');}
+function lpQueuePaint(){const l=lpList(),S=logState.lp,b=document.getElementById("lpQueue");if(!l||!S||!b)return;b.innerHTML=lpRowsHTML(l,S);
+  document.querySelectorAll(".lptabs button").forEach(x=>x.classList.toggle("on",!S.q&&x.dataset.v===S.tab));}
+function lpCardHTML(l,S){
+  const i=S.cur,it=l.items[i];
+  if(!it)return '<div class="lpcard"><p class="t1">Nobody left on this list.</p><p class="t2">Every call and email from it is logged on the people themselves.</p></div>';
+  const e=lpEnt(it),d=lpDial(it,e),k=lpKind(it,e,l),w=lpWhere(it,e),r=lpRegion(it,e,l),em=lpEmail(it,e),stt=lpState(it,e);
+  const onCall=TQC.call&&TQC.ent&&e&&TQC.ent.key===e.key,pend=TQC.pend&&TQC.pend.ent&&e&&TQC.pend.ent.key===e.key;
+  const name=it.name||(e&&e.name)||"(no name)",title=it.role||(e&&e.title)||"",co=it.company||(e&&e.co)||"";
+  const place=[it.city||(e&&e.city),(it.state||(e&&e.state)||"").split(" ")[0]].filter(Boolean).join(", ");
+  const lt=e&&e.state?dialLocalTime(e):null,hist=e?dialHist(e,3):[];
+  let h='<div class="lpcard">';
+  h+='<div class="lptop"><div class="grow" style="min-width:0"><p class="lpname">'+(e&&e.k==="p"?'<a href="#" data-act="personpeek" data-id="'+esc(e.id)+'">'+esc(name)+'</a>':esc(name))+'</p>'+
+    '<p class="lptitle">'+esc([title,co].filter(Boolean).join(" · ")||"—")+'</p></div>'+
+    '<span class="pill '+(k==="eu"?"gray":"info")+'">'+(k==="fastenal"?"Fastenal rep":k==="dist"?"Distributor":"End user")+'</span></div>';
+  h+='<div class="lpfacts">'+
+    '<div><b>Where from</b><span>'+esc(w.tag||"—")+'</span>'+(w.how?'<small>'+esc(w.how)+'</small>':'')+'</div>'+
+    '<div><b>Organization</b><span>'+esc(co||"—")+'</span>'+(title?'<small>'+esc(title)+'</small>':'')+'</div>'+
+    '<div><b>Region</b><span>'+(r?regionTag(r):"—")+'</span>'+(place?'<small>'+esc(place)+'</small>':'')+'</div>'+
+    '<div><b>Their time</b><span>'+(lt?esc(lt.t):"—")+'</span>'+(lt?'<small'+(lt.late?' class="lplate"':'')+'>'+esc(lt.z)+(lt.late?' · after hours':'')+'</small>':'')+'</div></div>';
+  if(it.ctx)h+='<p class="lpctx">'+esc(it.ctx)+'</p>';
+  if(it.note)h+='<p class="lpctx">Note on this list: '+esc(it.note)+'</p>';
+  if(hist.length)h+='<div class="lphist">'+hist.map(x=>'<div><b>'+esc(mdStamp(x.at))+'</b> '+esc(x.t||"")+(x.by?' · '+esc(shortName(x.by)):'')+(x.note?'<span> — '+esc(String(x.note).replace(/\s+/g," ").slice(0,140))+'</span>':'')+'</div>').join("")+'</div>';
+  /* the phone */
+  h+='<div class="lpphone">';
+  if(d){h+='<div class="grow" style="min-width:0"><p class="lpnum">'+esc(dialFmt(d))+(e&&e.ext?' <small>x'+esc(e.ext)+'</small>':'')+'</p>'+
+      (em?'<p class="t2">'+esc(em)+'</p>':'<p class="t2">No email on file</p>')+'</div>';
+    if(onCall)h+='<span class="pill coral">On the call</span><button class="btn sm" data-act="tqcmute">'+(TQC.muted?"Unmute":"Mute")+'</button><button class="btn sm dlhang" data-act="tqchang">Hang up</button>';
+    else if(pend)h+='<span class="pill gray">Call ended'+(TQC.pend.secs?' · '+dialClock(TQC.pend.secs):'')+'</span>';
+    else h+='<button class="btn coral lpcall" data-act="lpcall">'+svg("phone")+' Call '+esc(dialFirstName(name)||"")+'</button>';}
+  else{const lk=e&&LPLOOK[e.key];
+    h+='<div class="grow" style="min-width:0"><p class="lpnum lpnone">No number yet</p>'+(em?'<p class="t2">'+esc(em)+'</p>':'<p class="t2">No email on file either</p>')+'</div>'+
+      (e?(lk&&(lk.status==="asking"||lk.status==="waiting")?'<span class="pill gray">Looking it up…</span>':lk&&lk.status==="none"?'<span class="pill gray">Apollo has no number</span>':
+        '<button class="btn sm" data-act="lplook">'+svg("search")+' Find their number</button>'):'');}
+  h+='</div>';
+  /* how it went */
+  const outs=LP_OUTS.filter(o=>d||o[0]==="notint").concat(em||!d?[["email","Email only"]]:[]);
+  h+='<p class="lplabel">How did it go?</p><div class="chips lpouts">'+outs.map(o=>'<span class="chip'+(S.out===o[0]?" on":"")+'" data-act="lpout" data-v="'+o[0]+'">'+o[1]+'</span>').join("")+'</div>';
+  if(S.out==="callback")h+='<label class="lplabel" for="lpCb">Call back on</label><input class="f" type="date" id="lpCb" data-lpf="cb" value="'+esc(S.cb||dAdd(todayStr(),1))+'" style="max-width:200px">';
+  if(S.out!=="email")h+='<label class="lplabel" for="lpNote">Note</label><textarea class="f" id="lpNote" data-lpf="note" rows="2" placeholder="What did you learn?">'+esc(S.note||"")+'</textarea>';
+  /* the email */
+  const M=S.out?lpMailFor(S,l,it,e):null;
+  if(M){const lits=lpLits(it,e,k);
+    h+='<div class="lpmail"><label class="lpsend"><input type="checkbox" data-lpf="send"'+(M.send?" checked":"")+'> <b>Send this email</b> <span>from your mailbox, with your signature</span></label>'+
+      '<div class="lpmf"><label class="fl">To</label><input class="f" data-lpf="to" value="'+esc(M.to||"")+'" placeholder="their email" autocomplete="off">'+
+      '<label class="fl">Subject</label><input class="f" data-lpf="sub" value="'+esc(M.sub||"")+'" autocomplete="off">'+
+      '<label class="fl">Message'+(M.edited?' <button class="lplink" data-act="lpredraft">Start over from the result</button>':'')+'</label><textarea class="f" data-lpf="body" rows="11">'+esc(M.body||"")+'</textarea>'+
+      '<label class="fl">Attach literature</label><div class="lpatt"><select class="f" data-lpf="lit"><option value="">Nothing attached</option>'+
+        [[lits.filter(x=>x.sug),"Suggested for "+(dialFirstName(it.name||(e&&e.name))||"them")],[lits.filter(x=>!x.sug),"Literature bank"]].filter(g=>g[0].length).map(g=>'<optgroup label="'+esc(g[1])+'">'+
+          g[0].map(x=>'<option value="'+esc(x.id)+'"'+(x.id===M.lit?" selected":"")+'>'+esc(x.id==="own"?(dialFirstName(it.name)||"Their")+"'s own AutoTQ flyer (contact info + Fastenal part numbers)":x.title)+'</option>').join("")+'</optgroup>').join("")+'</select>'+
+        (M.lit?'<button class="btn sm" data-act="lplitview">Preview</button>':'')+'</div>'+
+      '<div class="dlsig" aria-label="Your signature">'+sendSigHtml(USER)+'</div></div></div>';}
+  if(S.mailErr)h+='<p class="lperr">'+esc(S.mailErr)+'</p>';
+  const sendLbl=S.out==="email"?"Send email & next":lpMailOn(S)?"Save, send email & next":"Save & next";
+  h+='<div class="lpfoot"><button class="btn coral lpsave" data-act="lpsave"'+(S.out&&!S.sending?"":" disabled")+'>'+(S.sending?"Sending…":esc(sendLbl))+'</button>'+
+    '<button class="btn ghost" data-act="lpskip">Skip</button>'+(stt!=="call"&&stt!=="nonum"?'<span class="t2 lpwas">'+esc(stt==="done"?"Done":"Tried before")+(it.lastCallAt?' · last call '+esc(mdStamp(it.lastCallAt)):'')+(it.emailedAt?' · emailed '+esc(mdStamp(it.emailedAt)):'')+'</span>':'')+'</div>';
+  return h+'</div>';}
+function lpCardPaint(){const l=lpList(),S=logState.lp,b=document.getElementById("lpCard");if(!l||!S||!b)return;b.innerHTML=lpCardHTML(l,S);}
+/* calls: in-CRM for callAccess seats (the result is picked here when it ends), the phone for everyone else */
+function lpTakes(){const S=logState.lp,P=TQC.pend;return view==="export"&&!!curList&&!!S&&S.lid===curList&&!!S.calling&&!!P&&!!P.ent&&P.ent.key===S.calling;}
+function lpAfterCall(){const S=logState.lp,P=TQC.pend;S.calling=null;S.secs=P.secs||0;
+  if(!S.out)S.out=P.via!=="phone"&&!P.answered?"noanswer":"";
+  render();setTimeout(()=>{const n=document.getElementById("lpNote");if(n&&S.out!=="noanswer")n.focus();},40);}
+function lpCall(){const S=logState.lp,l=lpList(),it=l&&l.items[S.cur];if(!it)return;const e=lpEnt(it),d=lpDial(it,e);
+  if(!d){toast("No number to call");return;}
+  if(TQC.call){toast("You're already on a call");return;}
+  if(TQC.pend){if(e&&TQC.pend.ent&&TQC.pend.ent.key===e.key){toast("Pick how the call went, then save it");return;}tqcSheet();return;}
+  listStart(l);
+  if(!callAccess()){S.dialed=true;location.href="tel:+1"+d;setTimeout(()=>{if(!S.out){S.out="";}lpCardPaint();},400);return;}
+  S.calling=e?e.key:null;S.out="";S.mail=null;LIST_CALL={lid:l.id,i:S.cur,d:d,t:Date.now()};
+  tqcStart(lpPhone(it,e),e);setTimeout(lpCardPaint,300);}
+async function lpLitAtt(lit,it){
+  const r=await supa("/storage/v1/object/authenticated/resources/"+lit.path.split("/").map(encodeURIComponent).join("/"));
+  if(!r.ok)throw new Error("couldn't load "+(lit.id==="own"?"their sheet":lit.title)+" (HTTP "+r.status+")");
+  const nm=lit.id==="own"?String(it.name||"AutoTQ").replace(/[^\w &().'-]+/g,"").trim()+" - AutoTQ.pdf":"AutoTQ - "+lit.title.replace(/ · /g," - ").replace(/[^\w &().-]+/g,"")+".pdf";
+  return {name:nm,contentType:"application/pdf",b64:dialB64(await (await r.blob()).arrayBuffer())};}
+async function lpLitView(){const S=logState.lp,l=lpList(),it=l&&l.items[S.cur];if(!it||!S.mail||!S.mail.lit)return;const e=lpEnt(it);
+  const lit=lpLits(it,e,lpKind(it,e,l)).find(x=>x.id===S.mail.lit);if(!lit)return;const t=lit.id==="own"?(it.name||"")+"'s AutoTQ sheet":lit.title;
+  raSheet('<h2>'+esc(t)+'</h2><div id="dlpv"><p class="t2">Loading…</p></div>');document.getElementById("sheet").classList.add("dlpvsheet");
+  try{const r=await supa("/storage/v1/object/authenticated/resources/"+lit.path.split("/").map(encodeURIComponent).join("/"));if(!r.ok)throw new Error("HTTP "+r.status);
+    const url=URL.createObjectURL(new Blob([await r.blob()],{type:"application/pdf"})),box=document.getElementById("dlpv");if(!box){URL.revokeObjectURL(url);return;}
+    box.innerHTML='<iframe class="dlpvf" src="'+url+'#view=FitH" title="'+esc(t)+'"></iframe><p class="t2" style="margin-top:6px"><a href="'+url+'" target="_blank" rel="noopener">Open in a new tab</a></p>';}
+  catch(err){const box=document.getElementById("dlpv");if(box)box.innerHTML='<p class="t2">Couldn’t load it ('+esc(String((err&&err.message)||err).slice(0,80))+').</p>';}}
+async function lpSave(){const S=logState.lp,l=lpList();if(!S||!l||S.sending)return;const i=S.cur,it=l.items[i];if(!it)return;
+  const e=lpEnt(it),out=S.out;if(!out){toast("Pick how it went");return;}
+  const M=lpMailOn(S)?S.mail:null;
+  if(out==="email"&&!M){toast("Tick Send this email, or pick a call result");return;}
+  if(M){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(M.to||"").trim())){toast("Check the email address");return;}
+    if(!String(M.sub||"").trim()){toast("Add a subject");return;}if(String(M.body||"").trim().length<20){toast("Write the message first");return;}}
+  /* 1. the call (once, even if the email has to be tried again) */
+  if(out!=="email"&&S.logged!==i){const P=TQC.pend&&e&&TQC.pend.ent&&TQC.pend.ent.key===e.key?TQC.pend:null,d=lpDial(it,e);
+    if(!e){listLog(l,it,"call",(LIST_OUT[out]||"Called")+(S.note?" · "+S.note:""));it.calls=(it.calls||0)+1;it.lastCallAt=new Date().toISOString();it.lastOut=out;
+      if(out==="vm"){it.vmAt=it.vmAt||it.lastCallAt;it.vms=(it.vms||0)+1;}if(["talked","callback","notint","wrong"].includes(out))it.done=true;if(out==="talked"||out==="callback")it.spokeAt=it.spokeAt||it.lastCallAt;if(out==="notint")it.stop=true;listStart(l);}
+    else{const PP=P||{ent:e,d:d,secs:S.secs||0,at:new Date().toISOString(),via:S.dialed||!callAccess()?"phone":"list"};
+      LIST_CALL={lid:l.id,i:i,d:String(PP.d||""),t:Date.now()};
+      tqcLog(PP,out,S.note,out==="callback"?(S.cb||dAdd(todayStr(),1)):"");}
+    if(P)TQC.pend=null;S.logged=i;save();}
+  /* 2. the email */
+  if(M){const me=listMyEmail();S.sending=true;delete S.mailErr;lpCardPaint();
+    try{if(!me)throw new Error("no mailbox on file for your seat");
+      const lit=lpLits(it,e,lpKind(it,e,l)).find(x=>x.id===M.lit),att=lit?[await lpLitAtt(lit,it)]:[];
+      await notifyReady();
+      await sendHtmlMail({from:me,to:String(M.to).trim(),subject:String(M.sub).trim(),html:botEmailHtml(M.body,USER),attachments:att});
+      listMailLog(l,it,String(M.to).trim(),String(M.sub).trim(),String(M.body)+(lit?"\n\nAttached: "+(lit.id==="own"?(it.name||"")+"'s AutoTQ sheet":lit.title):""),"crm");
+      if(out==="email"&&S.note)it.note=S.note;}
+    catch(err){S.sending=false;S.mailErr=(out==="email"?"":"The call is saved. ")+"The email didn't send: "+String((err&&err.message)||err).slice(0,160)+". Try again, or untick it to move on.";save();lpCardPaint();return;}}
+  /* 3. next */
+  const nm=it.name||(e&&e.name)||"";
+  S.sending=false;delete S.mailErr;S.logged=-1;S.out="";S.note="";S.cb="";S.mail=null;S.secs=0;S.dialed=false;S.cur=lpNext(l,S,i);
+  save();render();toast((out==="email"?"Emailed ":(LIST_OUT[out]||"Logged")+" · ")+nm+(M&&out!=="email"?" · email sent":"")+" — logged");}
+/* Apollo numbers for people with none: one tap on the card, or the next 10 on the No number tab; found numbers land on the record */
+async function lpLookup(idxs){const l=lpList();if(!l)return;
+  const free=/@(gmail|yahoo|hotmail|outlook|aol|icloud|me|live|msn|comcast|att|verizon)\./i,people=[];
+  idxs.forEach(i=>{const it=l.items[i],e=it&&lpEnt(it);if(!e||e.d||LPLOOK[e.key])return;const r=e.rec,nm=String(e.name||"").replace(/\(.*?\)/g," ").trim().split(/\s+/),em=String(r.email||"").trim();
+    const c=e.k==="p"&&r.cid?company(r.cid):null,web=String((c&&c.website)||"").replace(/^https?:\/\//i,"").replace(/^www\./i,"").split("/")[0];
+    people.push({key:e.key,name:e.name,first:nm[0]||"",last:nm.length>1?nm[nm.length-1]:"",org:e.co||it.company||"",domain:web||(em.includes("@")&&!free.test(em)?em.split("@")[1]:""),email:em,linkedin:r.linkedin||""});});
+  if(!people.length){toast("Nobody here to look up");return;}
+  people.forEach(p=>{LPLOOK[p.key]={status:"asking"};});lpCardPaint();
+  try{const r=await supa("/functions/v1/phone-lookup",{method:"POST",body:JSON.stringify({action:"lookup",people:people})});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||("HTTP "+r.status));(j.rows||[]).forEach(lpLookRow);
+    toast("Looking up "+people.length+(people.length===1?" number":" numbers")+" in Apollo — they show here when found");}
+  catch(err){people.forEach(p=>{LPLOOK[p.key]={status:"error"};});toast("Couldn't look up numbers: "+String((err&&err.message)||err).slice(0,120));}
+  lpSoft();lpLookPoll();}
+function lpLookRow(x){if(!x||!x.key)return;LPLOOK[x.key]={id:x.id,status:x.status,phone:x.phone||""};
+  if(x.status!=="found"||!x.phone)return;const e=dialRecByKey(x.key);if(!e||e.d)return;
+  const dg=String(x.phone).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,""),ph=dg.length===10?dialFmt(dg):"+"+dg,r=e.rec;
+  if(e.k==="p"){if(!dialDigits(r.phone))r.phone=ph;else r.mobile=ph;}else r.phone=ph;r.phoneSrc="Apollo "+todayStr();
+  (DB.lists||[]).forEach(L=>(L.items||[]).forEach(it=>{const ee=lpEnt(it);if(ee&&ee.key===x.key&&!dialDigits(it.phone))it.phone=ph;}));
+  save();toast("Apollo found "+e.name+"'s number");}
+function lpLookPoll(){clearTimeout(LPLOOK_T);const ids=Object.values(LPLOOK).filter(x=>x.status==="waiting"&&x.id).map(x=>x.id);if(!ids.length)return;
+  LPLOOK_T=setTimeout(async()=>{try{const r=await supa("/functions/v1/phone-lookup",{method:"POST",body:JSON.stringify({action:"status",ids:ids})});const j=await r.json().catch(()=>({}));
+    (j.rows||[]).forEach(lpLookRow);}catch(e){}lpSoft();lpLookPoll();},20000);}
+function lpSoft(){if(view!=="export"||!curList)return;const ae=document.activeElement;if(!ae||!/INPUT|TEXTAREA|SELECT/.test(ae.tagName))render();else lpQueuePaint();}
+function lpAct(a,t){const S=logState.lp,l=lpList();if(!S||!l)return false;
+  if(a==="lpgo"){lpGo(+t.dataset.i);return true;}
+  if(a==="lptab"){S.tab=t.dataset.v;S.q="";S.show=60;const o=lpOrder(l,S.tab,"");if(o.length&&!o.includes(S.cur)){S.cur=o[0];S.out="";S.note="";S.cb="";S.mail=null;}render();return true;}
+  if(a==="lpmore"){S.show=(S.show||60)+60;lpQueuePaint();return true;}
+  if(a==="lpout"){S.out=S.out===t.dataset.v?"":t.dataset.v;if(S.out==="callback"&&!S.cb)S.cb=dAdd(todayStr(),1);delete S.mailErr;lpCardPaint();return true;}
+  if(a==="lpcall"){lpCall();return true;}
+  if(a==="lpsave"){lpSave();return true;}
+  if(a==="lpskip"){if(!S.skip.includes(S.cur))S.skip.push(S.cur);const n=lpNext(l,S,S.cur);S.cur=n;S.out="";S.note="";S.cb="";S.mail=null;S.secs=0;S.logged=-1;delete S.mailErr;render();return true;}
+  if(a==="lpredraft"){if(S.mail){S.mail.edited=false;S.mail.out="";}lpCardPaint();return true;}
+  if(a==="lplitview"){lpLitView();return true;}
+  if(a==="lplook"){lpLookup([S.cur]);return true;}
+  if(a==="lplookmany"){lpLookup(lpOrder(l,"nonum","").slice(0,10));return true;}
+  return false;}
+document.addEventListener("input",e=>{const el=e.target;if(!el||!el.dataset||el.dataset.lpf==null)return;const S=logState.lp;if(!S)return;const f=el.dataset.lpf;
+  if(f==="note"){S.note=el.value;return;}
+  if(f==="cb"){S.cb=el.value;if(S.mail&&!S.mail.edited)lpCardPaint();return;}
+  if(f==="q"){S.q=el.value;S.show=60;lpQueuePaint();return;}
+  if(!S.mail)return;
+  if(f==="send"){S.mail.send=el.checked;const b=document.querySelector(".lpsave");if(b)b.textContent=S.out==="email"?"Send email & next":lpMailOn(S)?"Save, send email & next":"Save & next";return;}
+  if(f==="lit"){S.mail.lit=el.value;S.mail.litPicked=true;if(!S.mail.edited){const l=lpList(),it=l&&l.items[S.cur];if(it){const d=lpDraft(it,lpEnt(it),l,S.out,S.cb,el.value);S.mail.sub=d.sub;S.mail.body=d.body;}}lpCardPaint();return;}
+  S.mail[f]=el.value;if(f==="body"||f==="sub")S.mail.edited=true;});
 function personSheetHTML(pid){pendingSheetCtx="p:"+pid;
   const p=person(pid);if(!p)return'<div class="empty">Not found.</div>';
   const c=company(p.cid);
@@ -11245,48 +11702,7 @@ function viewList(id){
   ensureLists();const l=DB.lists.find(x=>x.id===id&&!x.removed);
   if(!l){curList=null;return viewLists();}
   if(listMine(l))setTimeout(()=>listMailSync(l.id),0);
-  const K=listCounts(l),done=K.done,pct=K.n?Math.round(done/K.n*100):0;
-  const F=new Set(l.fields);
-  let h='';
-  h+='<div class="reccard"><div class="row"><div class="grow"><p class="t1" style="font-size:18px">'+esc(l.name)+'</p>'+
-   '<p class="t2">'+done+' / '+K.n+' reached · '+K.called+' called · '+K.emailed+' emailed'+(K.read?' · '+K.read+' read':'')+' · '+K.replied+' replied · by '+esc(shortName(l.by))+'</p></div>'+
-   '<button class="tkdel" data-act="listdel" data-id="'+l.id+'" aria-label="Delete list" title="Delete list">'+svg("x")+'</button></div>'+
-   '<div class="bar" style="margin-top:10px"><i style="width:'+pct+'%"></i></div>'+
-   '<div class="qa-types" style="margin-top:12px"><span class="t2" style="align-self:center">Push to</span>'+
-    TEAM.filter(t=>t.id!==USER&&t.id!=="laresa"&&(!t.vacant||l.assignee===t.id)).map(t=>{const r=userRegion(t.id);
-     return '<span class="qchip'+(l.assignee===t.id?" on":"")+'" data-act="listpush" data-id="'+l.id+'" data-v="'+t.id+'">'+esc(t.name.split(" ")[0]+(t.id==="johnm"?" M.":t.id==="john"?" C.":""))+(r?' ('+r+')':'')+'</span>';}).join("")+'</div>'+
-   (botAccess()&&l.items.some(x=>x.email)?'<div class="lacts" style="margin-top:12px"><button class="btn sm coral" data-act="listcamp" data-id="'+l.id+'">'+svg("mail")+' Email everyone on this list</button>'+
-    '</div>':'')+
-   '</div>';
-  h+='<div class="list">'+l.items.map((it,i)=>{
-    const bits=[];
-    if(F.has("company")&&it.company)bits.push(esc(it.company));
-    if(F.has("role")&&it.role)bits.push(esc(it.role));
-    if(F.has("city")&&it.city)bits.push(esc(it.city));
-    if(F.has("state")&&it.state)bits.push(esc(it.state));
-    const noPhone=!it.phone;
-    if(F.has("phone")&&it.phone)bits.push(esc(it.phone));
-    if(F.has("phone")&&noPhone)bits.push('<span style="color:var(--dang-t)">(no number found)</span>');
-    if(F.has("email")&&it.email)bits.push(esc(it.email));
-    const st=listRowStatus(it);
-    return '<div class="card" style="padding:12px 14px'+(it.done?';opacity:.6':'')+'"><div class="row" style="align-items:flex-start">'+
-     '<button class="chk'+(it.done?" on":"")+'" data-act="listdone" data-id="'+l.id+'" data-i="'+i+'" style="margin-top:2px">'+(it.done?svg("check"):"")+'</button>'+
-     '<div class="grow" style="min-width:0"><p class="t1" style="font-size:14.5px'+(it.done?';text-decoration:line-through':'')+'">'+(it.pid?'<a href="#" data-act="personpeek" data-id="'+esc(it.pid)+'" style="color:inherit">'+esc(it.name)+'</a>':esc(it.name))+'</p>'+
-     (bits.length?'<p class="t2" style="white-space:normal">'+bits.join(" · ")+'</p>':'')+
-     (st?'<p class="t2 lstat" style="white-space:normal">'+st+'</p>':'')+
-     '<div class="lacts">'+
-      (it.phone?'<button class="btn sm" data-act="listcall" data-id="'+l.id+'" data-i="'+i+'">'+svg("phone")+' Call</button>':'')+
-      (it.email?'<button class="btn sm" data-act="listemail" data-id="'+l.id+'" data-i="'+i+'">'+svg("mail")+' Email</button>':'')+
-     '</div>'+
-     '<div style="display:flex;gap:8px;margin-top:8px">'+
-      (noPhone?'<input class="f" id="lphone_'+l.id+'_'+i+'" inputmode="tel" placeholder="Enter number…" autocomplete="off" style="margin:0;padding:9px 12px;font-size:13.5px;width:150px;flex:none">':'')+
-      '<input class="f" id="lnote_'+l.id+'_'+i+'" value="'+esc(it.note||"")+'" placeholder="Note after the call…" autocomplete="off" style="margin:0;padding:9px 12px;font-size:13.5px;flex:1;min-width:0">'+
-     '</div></div>'+
-     '<div style="flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-left:4px">'+
-      '<span class="qchip'+(it.vmAt?" on":"")+'" data-act="listvm" data-id="'+l.id+'" data-i="'+i+'">Left VM'+(it.vmAt?' · '+mdStamp(it.vmAt):'')+'</span>'+
-      '<span class="qchip'+(it.spokeAt?" on":"")+'" data-act="listspoke" data-id="'+l.id+'" data-i="'+i+'">Spoke'+(it.spokeAt?' · '+mdStamp(it.spokeAt):'')+'</span>'+
-     '</div></div></div>';}).join("")+'</div>';
-  return h;
+  return lpView(l);
 }
 function exportCSV(){
   const rows=[["Distributor","Region","State","Units","Revenue","Orders","Last order","Demo units out"]];
@@ -12820,7 +13236,7 @@ function orderConfirmPreview(oid){const o=orderById(oid);if(!o)return;const w=wi
 async function sendHtmlMail(p){
   const r=await fetch(SUPA_URL+"/functions/v1/send-invoice",{method:"POST",
     headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SESSION.access_token,"Content-Type":"application/json"},
-    body:JSON.stringify({action:"notify",from:p.from||"",to:p.to,cc:p.cc||[],subject:p.subject,html:p.html})});
+    body:JSON.stringify(Object.assign({action:"notify",from:p.from||"",to:p.to,cc:p.cc||[],subject:p.subject,html:p.html},p.attachments&&p.attachments.length?{attachments:p.attachments}:{}))});
   const b=await r.json().catch(()=>({}));
   if(!r.ok||!b.ok)throw new Error(b.error||("HTTP "+r.status));
   return b;
@@ -14094,7 +14510,7 @@ function setPrinterEmail(v){DB.settings=DB.settings||[];let r=DB.settings.find(x
   if(r.email===v)return;r.email=v;r.by=USER;r.at=new Date().toISOString();save();}
 /* html → letter-page JPEGs: a page that has .page boxes (the slips) gives one image per box; anything else (the queue) is cut into
    pages between its top-level blocks, never through one */
-async function htmlToPages(html){
+async function htmlToPages(html,scale){
   await loadScriptOnce(H2C_URL);
   const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");
   f.style.cssText="position:fixed;left:-12000px;top:0;width:816px;height:1056px;border:0";
@@ -14105,7 +14521,7 @@ async function htmlToPages(html){
     const d=f.contentDocument;if(d.fonts&&d.fonts.ready)await d.fonts.ready;
     await Promise.all([...d.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
     d.querySelectorAll(".bar").forEach(x=>x.remove());d.body.style.background="#fff";
-    const shot=el=>window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:816});
+    const shot=el=>window.html2canvas(el,{scale:scale||2,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:816});
     const pages=[...d.querySelectorAll(".page")];
     if(pages.length){const out=[];for(const pg of pages){pg.style.margin="0";pg.style.boxShadow="none";out.push((await shot(pg)).toDataURL("image/jpeg",0.88));}return out;}
     const root=d.querySelector(".wrap")||d.body;root.style.padding="0";root.style.maxWidth="720px";root.style.margin="0";
@@ -15343,7 +15759,7 @@ document.addEventListener("change",e=>{
    New opportunity form checked by oppMissing() and saved by saveOpp(), and listMake (= Save list). Nothing saves with a blank
    required value; optional blanks show as "none". The conversation is kept per seat on this device (autotq_bot_v1:<seat>). */
 const BOT_FN="/functions/v1/crm-bot",BOT_STORE="autotq_bot_v1";
-const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity","propose_opportunity","propose_email_batch","propose_email","propose_quote"]);
+const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity","propose_opportunity","propose_email_batch","propose_email","propose_quote","propose_flyer"]);
 const BOT={open:false,busy:false,msgs:[],ui:[],cards:{},held:null,notes:[],off:"",user:"",n:0};
 function botAccess(u){u=u||USER;return !!u&&!vacant(u)&&!DIALER_HUB;}
 function botStoreKey(){return BOT_STORE+":"+USER;}
@@ -15655,7 +16071,7 @@ function botCtx(){
   const terr=r=>{const id=repForRegion(r);return id&&!vacant(id)?teamById(id).name:"Open seat";};
   const all=Object.values(STATE_NAMES);
   /* kept the same all day (no clock, no page) so the cached conversation isn't thrown away; where the rep is rides with their message */
-  return {today:todayStr(),weekday:new Date().toLocaleDateString("en-US",{weekday:"long"}),
+  return {today:todayStr(),weekday:new Date().toLocaleDateString("en-US",{weekday:"long"}),caps:["flyer"],
     user:{id:USER,name:me.name,role:me.role,profile:profile(),territory:userRegion(USER)||"",sees_only_own_numbers:ownOnly()},
     team:TEAM.filter(t=>!t.vacant).map(t=>({id:t.id,name:t.name,role:t.role})),
     price_list:QUOTE_CAT.map(r=>({part:r[0],name:r[1],what:r[2],msrp:r[3],distributor_price:r[4]})),
@@ -15676,7 +16092,8 @@ async function botSend(text,img){
     BOT.msgs.pop();(typeof last.content==="string"?[{type:"text",text:last.content}]:last.content).forEach(b=>content.push(b));}
   if(BOT.held){ /* cards still on screen: the model gets the reads it asked for plus "still open" for each card */
     BOT.held.results.forEach(r=>content.push(r));
-    BOT.held.ids.forEach(id=>{const c=BOT.cards[id];if(c&&c.state==="open"){c.leftOpen=true;content.push({type:"tool_result",tool_use_id:c.tuid,content:JSON.stringify({status:"still_open",note:"The rep typed a new message instead of saving this card. It stays on screen; they may still save it."})});}});
+    botHeldResults(BOT.held.ids,BOT.cards,c=>{c.leftOpen=true;return Object.assign({status:"still_open",note:"The rep typed a new message instead of saving this card. It stays on screen; they may still save it."},
+      c.tool==="propose_flyer"?{flyer_now:flyerForModel(c.v),how_to_change:"Call propose_flyer again with flyer_id "+c.v.id+" and every field (the values above, with the change)."}:{});}).forEach(r=>content.push(r));
     BOT.held=null;}
   if(BOT.notes.length){content.push({type:"text",text:"(Since my last message: "+BOT.notes.join(" ")+")"});BOT.notes=[];}
   const w=botWhere();if(w&&w!==BOT.where){content.push({type:"text",text:"("+w+")"});}BOT.where=w;
@@ -15707,7 +16124,11 @@ async function botRun(){
       let mergeCards=false;
       for(const u of uses){
         if(u.name==="propose_email_batch"){const c=mergeAddCard({id:String((u.input||{}).job_id||"")},u.id);c.state="open";ids.push(c.id);mergeCards=true;continue;}
-        if(BOT_WRITES.has(u.name)){const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:u.id,tool:u.name,v:botCardInit(u.name,u.input||{}),state:"open"};BOT.ui.push({k:"card",id:id});ids.push(id);continue;}
+        if(u.name==="propose_flyer"){const fv=flyerFromInput(u.input||{}),ask=flyerNeedsInfo(fv,todayStr(),!!flyerCards(fv.id).length||!!flyerLogFind(botLogs(),fv.id));
+          if(ask){results.push({type:"tool_result",tool_use_id:u.id,content:JSON.stringify(ask)});continue;}
+          const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:u.id,tool:u.name,v:fv,state:"open"};BOT.ui.push({k:"card",id:id});ids.push(id);flyerCardMade(BOT.cards[id]);continue;}
+        if(BOT_WRITES.has(u.name)){const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:u.id,tool:u.name,v:botCardInit(u.name,u.input||{}),state:"open"};BOT.ui.push({k:"card",id:id});ids.push(id);
+          continue;}
         let out;try{out=await botTool(u.name,u.input||{});}catch(e){console.warn("TQbot tool",u.name,e);out={error:"That lookup failed: "+String(e&&e.message||e).slice(0,120)};}
         let s=JSON.stringify(out);if(s.length>14000)s=s.slice(0,14000)+"…(cut)";
         results.push({type:"tool_result",tool_use_id:u.id,content:s,is_error:!!(out&&out.error)});}
@@ -15717,7 +16138,7 @@ async function botRun(){
       BOT.msgs.push({role:"user",content:results});botPaint();}
   }finally{BOT.busy=false;botDropImages();botSave();BOT.scrollEnd=true;botPaint();}}
 function botDropImages(){const last=BOT.msgs.length-1;BOT.msgs.forEach((m,i)=>{if(m.role!=="user"||!Array.isArray(m.content)||(i===last))return;
-  m.content=m.content.map(b=>b&&b.type==="image"?{type:"text",text:"[business card photo]"}:b);});}
+  m.content=m.content.map(b=>b&&b.type==="image"?{type:"text",text:"[photo]"}:b);});}
 /* a business-card photo (Max, 2026-12-01: "accept picture of business cards via a camera tool or upload tool"): shrunk to 1600 px,
    sent with the message; TQbot reads it and puts up the New contact card; the photo is kept with the contact it saves (p.cardPath) */
 async function botPhoto(file){if(!file||BOT.busy)return;
@@ -15740,9 +16161,9 @@ function botCardDone(c,result){
   const open=H.ids.filter(id=>BOT.cards[id]&&BOT.cards[id].state==="open");
   botSave();botPaint();if(open.length)return;
   const content=H.results.slice();
-  H.ids.forEach(id=>{const x=BOT.cards[id];content.push({type:"tool_result",tool_use_id:x.tuid,content:JSON.stringify(x.result||{ok:false})});});
+  botHeldResults(H.ids,BOT.cards,()=>({status:"still_open"})).forEach(r=>content.push(r));
   BOT.held=null;BOT.msgs.push({role:"user",content:content});botRun();}
-function botCardName(t){return {propose_quote:"quote",propose_email:"email",propose_contact:"contact",propose_account:"account",propose_activity:"activity",propose_opportunity:"deal",mail_merge:"email batch"}[t]||"card";}
+function botCardName(t){return {propose_flyer:"flyer",propose_quote:"quote",propose_email:"email",propose_contact:"contact",propose_account:"account",propose_activity:"activity",propose_opportunity:"deal",mail_merge:"email batch"}[t]||"card";}
 /* ---------- read tools ---------- */
 function botTool(name,x){
   if(name==="search_crm")return botSearch(x.query,x.kinds);
@@ -16005,9 +16426,13 @@ function botLogCard(c,r){const v=c.v||{};
   else if(c.tool==="propose_activity"){const p=person(v.person_id);botLogAdd("activity",{sub:v.type,names:[p?p.name:""],extra:botVal(v,"follow_up_date")?"follow-up "+new Date(botVal(v,"follow_up_date")+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):""});}
   else if(c.tool==="propose_opportunity"){const o=(DB.opps||[]).find(x=>x.id===r.id);botLogAdd("deal",{names:[o?o.name:v.name],extra:o?(o.units||0)+" kits · "+money(o.amount||0):""});}}
 const BOT_LOG_WORDS={contact:["Added","contact","contacts"],account:["Added","account","accounts"],deal:["Started","deal","deals"],list:["Built","call list","call lists"],
-  onepager:["Made","one-pager","one-pagers"],email_draft:["Wrote","email","emails"],email_sent:["Sent","email","emails"]};
+  onepager:["Made","one-pager","one-pagers"],flyer:["Made","flyer","flyers"],email_draft:["Wrote","email","emails"],email_sent:["Sent","email","emails"]};
 const BOT_LOG_ACTS={call:["call","calls"],email:["email","emails"],visit:["visit","visits"],training:["training","trainings"],demo:["demo","demos"],note:["note","notes"]};
-function botLogLine(g){
+function botLogLine(g,who){
+  if(g.kind==="flyer"&&g.rec){const r=g.rec,f=r.flyer||{};
+    return '<div class="tqlog"><span class="tqlk">Made a flyer</span> · '+esc(f.title||g.names[0]||"")+(g.extra.length?' <span class="t2" style="display:inline">· '+esc(g.extra[0])+'</span>':'')+
+      '<span class="tqlogb"><button class="btn sm" data-act="flyeropen" data-id="'+esc(r.id)+'">Open</button>'+
+      (who===USER&&r.by===USER&&botAccess()?'<button class="btn sm ghost" data-act="flyeredit" data-id="'+esc(r.id)+'">Change it</button>':'')+'</span></div>';}
   let verb,one,many;
   if(g.kind==="activity"){const a=BOT_LOG_ACTS[g.sub]||["activity","activities"];verb="Logged";one=a[0];many=a[1];}
   else{const w=BOT_LOG_WORDS[g.kind]||["Did","thing","things"];verb=w[0];one=w[1];many=w[2];}
@@ -16031,9 +16456,9 @@ function botWeekHTML(who){
   const byDay={};mine.forEach(r=>{(byDay[r.day]=byDay[r.day]||[]).push(r);});
   h+='<div class="card tqlogs">'+days.slice().reverse().filter(d=>byDay[d]).map(d=>{
     const groups={},order=[];
-    byDay[d].slice().reverse().forEach(r=>{const k=r.kind+(r.sub?":"+r.sub:"");let g=groups[k];if(!g){g=groups[k]={kind:r.kind,sub:r.sub,n:0,names:[],extra:[]};order.push(k);}
+    byDay[d].slice().reverse().forEach(r=>{const k=r.kind+(r.sub?":"+r.sub:"")+(r.kind==="flyer"?":"+r.id:"");let g=groups[k];if(!g){g=groups[k]={kind:r.kind,sub:r.sub,n:0,names:[],extra:[],rec:r.kind==="flyer"?r:null};order.push(k);}
       g.n+=(+r.n||1);(r.names||[]).forEach(x=>{if(!g.names.includes(x))g.names.push(x);});if(r.extra)g.extra.push(r.extra);});
-    return '<div class="tqday"><p class="tqdh">'+esc(d===todayStr()?"Today":lbl(d))+'</p>'+order.map(k=>botLogLine(groups[k])).join("")+'</div>';}).join("")+'</div>';
+    return '<div class="tqday"><p class="tqdh">'+esc(d===todayStr()?"Today":lbl(d))+'</p>'+order.map(k=>botLogLine(groups[k],who)).join("")+'</div>';}).join("")+'</div>';
   return h;}
 /*SEND-CORE*/
 /* TQbot email (Max, 2026-12-01: "Preview first / Send now / Save to Outlook drafts", "Yes, copy them"): every email TQbot writes goes
@@ -16174,6 +16599,193 @@ function dqSayDay(day,today){if(!day)return "";const n=Math.round((new Date(day+
   if(n>1&&n<7)return t.toLocaleDateString("en-US",{weekday:"long",timeZone:"UTC"});
   return t.toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});}
 /*SEND-CORE-END*/
+/*FLYER-CORE*/
+/* TQbot demo-day flyers (Max, 2026-12-09: "A: templates"; "Email it" asks TQbot; demo days only). A flyer is one record, filled from the
+   rep's words (date, times, place, address, perk) and the CRM (the distributor's part numbers, the contact's name / title / cell / email
+   from their signature); the layout is the approved Grainger Rockford demo-day flyer (2026-12-08). Nothing a model writes reaches the page
+   except the place, address and perk the rep dictated: headlines and photos are picked from the lists below, part numbers come from the
+   account, there is no price or stat slot. Pure — no DB, no DOM. Tested by AutoTQ_CRM_scripts/crm-bot/flyer_core_test.ts. */
+const FLYER_HEADLINES=[{id:"stop",text:"Would you know how to stop a bleed?"},
+  {id:"badly",text:"If someone started bleeding badly in front of you, would you know what to do?"}];
+const FLYER_PHOTOS=[{id:"arm",label:"AutoTQ on an arm",file:"flyer_arm.jpg"},{id:"kit",label:"The kit, open",file:"flyer_kit.jpg"},
+  {id:"gloved",label:"Gloved hands",file:"flyer_gloved.jpg"}];
+const FLYER_ACC={"7000-WB":"Wall mount","7000-CC":"Hard-shell case","7000-LS-P":"Cuff pair","7000-LS2P":"Cuff 4-pack"};
+/* distributor logos we have as real files (Literature Refresh source/assets/dist_logos, copied to AutoTQ_CRM_assets/dlogo_*); no match =
+   no logo, the name stays as text in the order box */
+const FLYER_LOGOS=[[/grainger/i,"dlogo_grainger.png"],[/fastenal/i,"dlogo_fastenal.png"],[/ritz/i,"dlogo_ritz-safety.png"],[/ballard/i,"dlogo_ballard.png"],
+  [/aed pro/i,"dlogo_aed-professionals.png"],[/aed authority/i,"dlogo_aed-authority.png"],[/advocates/i,"dlogo_advocates4health.png"],
+  [/campbell/i,"dlogo_campbell-supply.png"],[/copper ?state/i,"dlogo_copperstate.png"],[/coro med/i,"dlogo_coro-medical_ink.png"],[/culpeper/i,"dlogo_culpeper-cpr.png"],[/dixie/i,"dlogo_dixie-ems.png"],
+  [/gallaway/i,"dlogo_gallaway-safety.png"],[/immediate response/i,"dlogo_immediate-response-training.png"],[/^industrial supply/i,"dlogo_industrial-supply.png"],
+  [/\bk[- ]?safety/i,"dlogo_k-safety.png"],[/leesar/i,"dlogo_leesar.png"],[/macgill/i,"dlogo_macgill.png"],[/morton safety/i,"dlogo_morton-safety_ink.png"],
+  [/packer/i,"dlogo_packer-fastener.png"],[/rescue one/i,"dlogo_rescue-one.jpg"],[/safety products/i,"dlogo_safety-products-inc.png"]];
+const FLYER_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FLYER_DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function flyerDateParts(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));if(!m)return null;
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12));if(d.getUTCFullYear()!==+m[1]||d.getUTCMonth()!==+m[2]-1||d.getUTCDate()!==+m[3])return null;
+  const n=+m[3],sfx=n%100>=11&&n%100<=13?"th":(["th","st","nd","rd"][n%10]||"th");
+  return {dow:FLYER_DOW[d.getUTCDay()],md:FLYER_MON[+m[2]-1]+" "+n,yr:m[1],ord:n+sfx};}
+function flyerMins(hhmm){const m=/^(\d{1,2}):(\d{2})$/.exec(String(hhmm||"").trim());if(!m||+m[1]>23||+m[2]>59)return -1;return +m[1]*60+ +m[2];}
+function flyerTime(hhmm){const v=flyerMins(hhmm);if(v<0)return "";const h=Math.floor(v/60),mm=v%60;
+  return (h%12||12)+(mm?":"+String(mm).padStart(2,"0"):"")+" "+(h<12?"AM":"PM");}
+function flyerTimeRange(s,e){const a=flyerMins(s),b=flyerMins(e);return a<0||b<=a?"":flyerTime(s)+" – "+flyerTime(e);}
+/* the contact block: name and title from their Outlook signature (the TEAM role when they have none), the first phone number in it, and
+   their sign-in email */
+function flyerContact(seat,sigs,team,emails){const t=(team||[]).find(x=>x.id===seat),s=(sigs||{})[seat],L=s&&s.lines||[];
+  const name=t?t.name:(L[0]||""),title=L[1]?String(L[1]).split("|")[0].trim():(t?t.role:"");
+  let phone="";for(const l of L.slice(1)){const m=/\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})\b/.exec(l);if(m){phone="("+m[1]+") "+m[2]+"-"+m[3];break;}}
+  return {seat:seat,name:name,first:String(name).split(" ")[0]||"",title:title,phone:phone,email:Object.keys(emails||{}).find(e=>emails[e]===seat)||""};}
+/* the distributor's own numbers (botPartNos rows): the kit, then the accessories it carries, in the flyer's order */
+function flyerParts(rows){const by={};(rows||[]).forEach(r=>{const our=String(r&&r.our_part||"").trim(),th=String(r&&r.their_part||"").trim();if(our&&th&&!by[our])by[our]=th;});
+  return {kit:by["1000-0005-TQ"]||"",acc:Object.keys(FLYER_ACC).filter(k=>by[k]).map(k=>({our:k,their:by[k],name:FLYER_ACC[k]}))};}
+/* the distributor's own numbers as the account's part-number grid holds them (first column, c1) — catalog SKUs and the account's own rows,
+   falling back to the older partNos map */
+function flyerGridRows(c,skus){c=c||{};const d=c.pnData||{},pn=c.partNos||{},v=k=>String(((d[k]||{}).c1)||pn[k]||"").trim();
+  return (skus||[]).map(s=>({our_part:s.mpn||"",their_part:v(s.id)})).concat((c.pnRows||[]).map(r=>({our_part:r.mpn||"",their_part:v(r.id)})));}
+/* what still has to be filled before a PDF exists ("every variable accounted for") */
+function flyerMissing(f,today){f=f||{};const t=x=>String(x==null?"":x).trim(),m=[],c=f.contact||{};
+  if(!flyerDateParts(f.date))m.push("the date");else if(today&&f.date<today)m.push("a date that hasn't passed");
+  if(!flyerTimeRange(f.start,f.end))m.push("start and end times");
+  if(!t(f.place))m.push("the place");if(!t(f.street))m.push("the street");if(!t(f.city))m.push("the city");
+  if(!/^[A-Z]{2}$/.test(t(f.state)))m.push("the state (two letters)");if(!/^\d{5}(-\d{4})?$/.test(t(f.zip)))m.push("the ZIP");
+  if(!f.no_dist){if(!t(f.dist_name))m.push("who they order through (or None)");else if(!t(f.kit))m.push("the kit item # at "+t(f.dist_name));}
+  if(!t(c.name))m.push("the AutoTQ contact");if(!t(c.phone))m.push("the contact's cell");if(!t(c.email))m.push("the contact's email");
+  /* longer than the layout holds: asked for again, shorter (the event band would ride up over the photo line) */
+  [["place",40,"place name"],["branch",30,"branch"],["street",40,"street"],["perk",40,"line for what's offered"]].forEach(L=>{if(t(f[L[0]]).length>L[1])m.push("a shorter "+L[2]+" ("+L[1]+" characters at most)");});
+  if(!f.no_dist&&t(f.kit).length>14)m.push("a shorter kit item # (14 characters at most)");
+  return m;}
+/* what TQbot hears about a flyer card still on screen: its id and every field as it stands (kit #, cell and email included),
+   so "change it to Jan 7" changes this flyer and keeps the rest */
+function flyerForModel(v){v=v||{};const c=v.contact||{};
+  return {flyer_id:v.id||"",distributor_name:v.no_dist?"":v.dist_name||"",no_distributor:!!v.no_dist,date:v.date||"",start:v.start||"",end:v.end||"",
+    place:v.place||"",branch:v.branch||"",street:v.street||"",city:v.city||"",state:v.state||"",zip:v.zip||"",perk:v.perk||"",
+    headline:v.headline||"stop",photo:v.photo||"arm",logo:v.logo||"auto",contact:c.seat||"",
+    kit_item:v.kit_src==="rep"?v.kit||"":"",cell:(c.src||{}).phone==="rep"?c.phone||"":"",email:(c.src||{}).email==="rep"?c.email||"":""};}
+/* what the rep said this time (kit_item / cell / email), minus anything left over from the flyer's old distributor or contact:
+   "make it Fastenal" must not keep Grainger's number, "make Hannah the contact" must not keep John's cell */
+function flyerSaidNow(x,pv,dname,seat){x=x||{};const t=v=>String(v==null?"":v).trim(),dig=v=>t(v).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");
+  const o={kit_item:t(x.kit_item),cell:t(x.cell),email:t(x.email)};if(!pv)return o;
+  if(t(pv.dist_name)!==t(dname)&&o.kit_item&&o.kit_item.toUpperCase()===t(pv.kit).toUpperCase())o.kit_item="";
+  const pc=pv.contact||{};
+  if(pc.seat!==seat){if(o.cell&&dig(o.cell)===dig(pc.phone))o.cell="";if(o.email&&o.email.toLowerCase()===t(pc.email).toLowerCase())o.email="";}
+  return o;}
+/* an email card that names a flyer waits until that flyer is saved (the file it attaches is the saved PDF) */
+function flyerEmailNeed(id,logs){return id&&!flyerLogFind(logs,id)?"the flyer saved first (tap Save on its card)":"";}
+/* the cards TQbot is waiting on: each gets exactly one tool_result — open ones via stillOpen(c), done ones their result, and a card that
+   stopped being open some other way (replaced) says so; a missing tool_result makes the Messages API refuse the whole chat */
+function botHeldResults(ids,cards,stillOpen){return (ids||[]).map(id=>cards&&cards[id]).filter(c=>c&&c.tuid).map(c=>({type:"tool_result",tool_use_id:c.tuid,
+  content:JSON.stringify(c.state==="open"?stillOpen(c):(c.result||{ok:false,status:c.state||"gone"}))}));}
+/* Max, 2026-12-09: "it shouldn't be boxes like this, it should just prompt them and ask them for pieces of information". A flyer with
+   gaps never reaches the screen: TQbot hears what's missing and asks in chat (null = complete, show the card) */
+function flyerNeedsInfo(v,today,keepId){const miss=flyerMissing(v,today);if(!miss.length)return null;const so=flyerForModel(v);if(!keepId)so.flyer_id="";
+  return {ok:false,status:"needs_info",missing:miss,flyer_so_far:so,
+    note:"Nothing is on screen yet. Ask the rep for "+miss.join(", ")+" in one short, plain question. When they answer, call propose_flyer again with every field (these values plus what they tell you)."};}
+function flyerPhone(s){s=String(s||"").trim();const d=s.replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):s;}
+/* the kit # on the flyer: the CRM's, unless the rep told TQbot a different one */
+function flyerKitFrom(said,crm){said=String(said||"").trim();crm=String(crm||"").trim();
+  if(said&&said.toUpperCase()!==crm.toUpperCase())return {kit:said,src:"rep"};return {kit:crm,src:crm?"crm":""};}
+/* a saved flyer: its title, the short event day, the record the log keeps (no in-memory picture URL, no card note), its log entry
+   (TQbot log kind "flyer", entry.flyer = {id, path, title, v}) and the mail-merge attachment (resources bucket, flyers/ folder) */
+function flyerTitle(v){return (String((v||{}).place||"").trim()||"Your")+" demo day";}
+function flyerDayShort(iso){const p=flyerDateParts(iso);return p?p.dow.slice(0,3)+" "+p.md:"";}
+function flyerLogRecord(v){const r=Object.assign({},v||{});delete r.img_url;delete r.note;return r;}
+function flyerLogFind(logs,id){id=String(id||"");if(!id)return null;return (logs||[]).find(r=>r&&r.kind==="flyer"&&r.flyer&&r.flyer.id===id)||null;}
+function flyerAttachOf(f){if(!f||!/^[A-Za-z0-9_-]+$/.test(String(f.id||"")))return null;
+  const nm=String(f.title||"AutoTQ demo day").replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()||"AutoTQ demo day";
+  return {path:"resources:flyers/"+f.id+".pdf",name:nm+".pdf"};}
+function flyerHead(seat){return ["john","johnm"].includes(seat)?"head_"+seat+".jpg":"face_"+seat+".jpg";}
+function flyerLogo(name){const n=String(name||"");const hit=FLYER_LOGOS.find(x=>x[0].test(n));return hit?hit[1]:"";}
+/* the approved Rockford flyer (Literature Refresh source/one_offs/grainger_rockford_demo_day/flyer.html), every value from the record.
+   html2canvas draws the PDF, and it can't draw object-fit: photos and the headshot are background images instead. */
+/* fixed-weight copies of Inter (AutoTQ_CRM_assets/flyer_inter_<w>.woff2, made from inter-latin.woff2): Safari's canvas draws a variable font
+   at one weight, so the PDF lost every bold; under their own name so the page's variable Inter can't stand in */
+const FLYER_FONT_WEIGHTS=[400,600,700,800];
+const FLYER_CSS='@page{size:8.5in 11in;margin:0}'+
+ ':root{--red:#D12020;--red-deep:#A8161A;--ink:#16181B;--ink2:#2A2D31;--mist:#F4F3F1;--line:#DEDBD6;--mute:#62656B;--soft:#8D9096}'+
+ '*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{background:#fff}'+
+ 'body{font-family:"InterFlyer","Inter",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}img{display:block}'+
+ '.kick{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'+
+ '.lab{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}'+
+ '.page{width:816px;height:1056px;padding:40px 44px 30px;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#fff}'+
+ '.top{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line)}'+
+ '.brands{display:flex;align-items:center;gap:18px}.brands .lockup{height:42px;width:auto}.brands .sep{width:1px;height:34px;background:var(--line)}'+
+ '.brands .gr{height:auto;width:auto;max-height:28px;max-width:150px}'+
+ '.top .where{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right;line-height:1.5;max-width:300px}'+
+ '.hero{display:grid;grid-template-columns:1fr 236px;gap:28px;margin-top:22px;flex:1;min-height:0}'+
+ '.hero .txt{display:flex;flex-direction:column;justify-content:center;padding:0 0 4px}'+
+ '.hero h1{font-weight:800;letter-spacing:-.035em;line-height:1;font-size:44px;margin-top:14px}.hero h1.long{font-size:38px;line-height:1.04}'+
+ '.hero h1 .r{color:var(--red);display:block;margin-top:8px}'+
+ '.hero .is{font-size:19px;line-height:1.35;font-weight:600;color:var(--ink2);margin-top:18px;max-width:440px}'+
+ '.hero .try{margin-top:28px;padding-top:16px;border-top:2px solid var(--red);display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}'+
+ '.hero .try .t{background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:6px 10px;white-space:nowrap}'+
+ '.photo{position:relative;overflow:hidden;background-color:var(--mist);background-size:cover;background-position:50% 40%;background-repeat:no-repeat}'+
+ '.steps{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:5px}'+
+ '.steps span{flex:1 1 0;min-width:0;justify-content:center;background:rgba(255,255,255,.95);color:var(--ink);font-size:10.5px;font-weight:700;padding:5px 3px;display:flex;align-items:center;gap:6px;white-space:nowrap}'+
+ '.steps span i{font-style:normal;background:var(--ink);color:#fff;width:15px;height:15px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px}'+
+ '.steps span:last-child i{background:var(--red)}'+
+ '.event{margin-top:26px;background:var(--ink);color:#fff;display:grid;grid-template-columns:132px 178px 1fr 150px;min-height:126px}.event.np{grid-template-columns:132px 178px 1fr}'+
+ '.date{background:var(--red);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 10px}'+
+ '.date .dow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}'+
+ '.date .md{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:6px 0 4px;white-space:nowrap}.date .md.sm{font-size:34px}'+
+ '.date .yr{font-size:13px;font-weight:600;opacity:.85}'+
+ '.cell{padding:16px 18px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid rgba(255,255,255,.12);min-width:0}.date + .cell{border-left:0}'+
+ '.cell .lab{color:#9A9DA3;margin-bottom:8px}.cell .big{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.nw{white-space:nowrap}'+
+ '.cell .nm{font-size:16px;font-weight:700;line-height:1.25}.cell .nm.sm{font-size:13.5px}'+
+ '.cell .ad{font-size:14px;line-height:1.4;color:#C9CBCF;margin-top:4px}.cell .ad.sm{font-size:12px}'+
+ '.cell.cof{align-items:flex-start}.cell.cof svg{width:34px;height:34px;margin-bottom:8px}.cell.cof .nm{font-size:17px}.cell.cof .nm.sm{font-size:14px}'+
+ '.order{margin-top:22px;border-top:3px solid var(--ink);padding-top:14px;display:grid;grid-template-columns:180px 1fr 214px;gap:22px;align-items:center}.order.na{grid-template-columns:180px 1fr}'+
+ '.order .kit{width:180px;height:134px;background:#fff center/contain no-repeat}'+
+ '.order .pn .kick{margin-bottom:6px}.order .pn .name{font-size:17px;font-weight:800;letter-spacing:-.02em}.order .pn .lab{color:var(--mute);margin-top:8px}'+
+ '.order .pn .gnum{font-size:46px;font-weight:800;letter-spacing:-.035em;line-height:1;margin-top:2px}.order .pn .gnum.sm{font-size:34px}'+
+ '.order .pn .ours{font-size:13px;color:var(--mute);margin-top:6px}.order .pn .ours b{color:var(--ink);font-weight:700}'+
+ '.order .pn .what{font-size:12px;line-height:1.4;color:var(--mute);margin-top:8px;max-width:300px}'+
+ '.also .lab{color:var(--mute);padding-bottom:7px;border-bottom:1px solid var(--line)}'+
+ '.also .row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}'+
+ '.also .row span{color:var(--ink2)}.also .row b{font-weight:700;letter-spacing:.01em}'+
+ '.contact{margin-top:20px;background:var(--mist);display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:14px 22px}'+
+ '.contact .head{width:92px;height:92px;border-radius:50%;border:3px solid var(--red);background:#ddd center/cover no-repeat}'+
+ '.contact .kick{margin-bottom:5px}.contact .who{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1}'+
+ '.contact .role{font-size:13.5px;color:var(--mute);margin-top:5px}.contact .lines{text-align:right}'+
+ '.contact .tel{font-size:24px;font-weight:800;letter-spacing:-.02em}'+
+ '.contact .mail{font-size:14.5px;font-weight:600;margin-top:4px}.contact .ask{font-size:13px;color:var(--mute);margin-top:8px}'+
+ '.foot{margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font-size:9.5px;line-height:1.4;color:var(--soft)}.foot b{color:var(--ink2);font-weight:700}';
+const FLYER_CUP='<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+ '<path d="M5 14h19v8a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7z"/><path d="M24 16h2.5a3.5 3.5 0 0 1 0 7H24"/>'+
+ '<path d="M11 4c-1.5 1.8 1.5 3.2 0 5" stroke="#D12020"/><path d="M17 4c-1.5 1.8 1.5 3.2 0 5" stroke="#D12020"/></svg>';
+/* the When cell: a short range stays on one line (the approved flyer runs a hair past the cell's padding to do it), a long one breaks at the dash */
+function flyerWhenHTML(s,e){if(!flyerTimeRange(s,e))return "";const x=esc(flyerTime(s)),y=esc(flyerTime(e));
+  return (x+y).length<=9?'<span class="nw">'+x+'&#8201;–&#8201;'+y+'</span>':'<span class="nw">'+x+'&#8201;–</span> <span class="nw">'+y+'</span>';}
+function flyerHTML(f,A){f=f||{};A=A||"";const e=x=>esc(String(x==null?"":x).trim()),c=f.contact||{},dp=flyerDateParts(f.date)||{dow:"",md:"",yr:"",ord:""};
+  const dist=f.no_dist?"":String(f.dist_name||"").trim(),u=x=>"url('"+String(x).replace(/'/g,"%27")+"')";
+  const head=(FLYER_HEADLINES.find(h=>h.id===f.headline)||FLYER_HEADLINES[0]).text;
+  const photo=f.photo==="uploaded"&&f.img_url?f.img_url:A+((FLYER_PHOTOS.find(p=>p.id===f.photo)||FLYER_PHOTOS[0]).file);
+  const logo=f.logo==="none"||!dist&&f.logo!=="uploaded"?"":f.logo==="uploaded"?(f.img_url||""):(flyerLogo(dist)?A+flyerLogo(dist):"");
+  const long=(x,n)=>String(x||"").trim().length>n?" sm":"";
+  const where=[f.branch,f.street].map(x=>String(x||"").trim()).filter(Boolean).map(esc).join("<br>")+
+    '<br>'+e(f.city)+(f.state?", "+e(f.state):"")+(f.zip?" "+e(f.zip):"");
+  const acc=dist?(f.acc||[]).filter(a=>a&&a.their):[];
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AutoTQ demo day · '+e(f.place)+(dp.md?" · "+e(dp.md+", "+dp.yr):"")+'</title><style>'+
+   FLYER_FONT_WEIGHTS.map(w=>'@font-face{font-family:"InterFlyer";src:url("'+A+'flyer_inter_'+w+'.woff2") format("woff2");font-weight:'+w+';font-style:normal}').join("")+FLYER_CSS+'</style></head><body><div class="page">'+
+   '<div class="top"><div class="brands"><img class="lockup" src="'+A+'lockup_ink.png" alt="AutoTQ">'+(logo?'<div class="sep"></div><img class="gr" src="'+esc(logo)+'" alt="'+e(dist||"Partner")+'">':'')+'</div>'+
+   '<div class="where">'+e(f.place)+(String(f.branch||"").trim()?'<br>'+e(f.branch):'')+'</div></div>'+
+   '<div class="hero"><div class="txt"><div class="kick">AutoTQ demo day</div><h1'+(head.length>40?' class="long"':'')+'>'+esc(head)+'<span class="r">Come try AutoTQ.</span></h1>'+
+   '<p class="is">The tourniquet that talks you through it.</p><div class="try"><span class="t">Try it on your own arm</span><span>About 15 seconds.</span></div></div>'+
+   '<div class="photo" style="background-image:'+esc(u(photo))+'"><div class="steps"><span><i>1</i>Power</span><span><i>2</i>Tighten</span><span><i>3</i>Inflate</span></div></div></div>'+
+   '<div class="event'+(String(f.perk||"").trim()?'':' np')+'"><div class="date"><div class="dow">'+e(dp.dow)+'</div><div class="md'+(dp.md.length>5?' sm':'')+'">'+e(dp.md)+'</div><div class="yr">'+e(dp.yr)+'</div></div>'+
+   '<div class="cell"><div class="lab">When</div><div class="big num">'+flyerWhenHTML(f.start,f.end)+'</div></div>'+
+   '<div class="cell"><div class="lab">Where</div><div class="nm'+long(f.place,28)+'">'+e(f.place)+'</div><div class="ad'+long(f.street,28)+'">'+where+'</div></div>'+
+   (String(f.perk||"").trim()?'<div class="cell cof">'+FLYER_CUP+'<div class="nm'+long(f.perk,26)+'">'+e(f.perk)+'</div></div>':'')+'</div>'+
+   '<div class="order'+(acc.length?'':' na')+'"><div class="kit" style="background-image:'+esc(u(A+"flyer_kit.jpg"))+'"></div><div class="pn">'+
+   (dist?'<div class="kick">Order it through '+e(dist)+'</div><div class="name">AutoTQ Kit</div><div class="lab">'+e(dist)+' item #</div>'+
+     '<div class="gnum num'+long(f.kit,8)+'">'+e(f.kit)+'</div><div class="ours">AutoTQ part <b class="num">1000-0005-TQ</b></div>':
+     '<div class="kick">Order through your AutoTQ contact</div><div class="name">AutoTQ Kit</div><div class="lab">AutoTQ part</div><div class="gnum num sm">1000-0005-TQ</div>')+
+   '<div class="what">Inflator, one ARM and one LEG cuff, <span style="white-space:nowrap">USB-C</span> cable and free training, in a zippered case.</div></div>'+
+   (acc.length?'<div class="also"><div class="lab">Also at '+e(dist)+'</div>'+acc.map(a=>'<div class="row"><span>'+e(a.name)+'</span><b>'+e(a.their)+'</b></div>').join("")+'</div>':'')+'</div>'+
+   '<div class="contact"><div class="head" style="background-image:'+esc(u(A+flyerHead(c.seat)))+'"></div><div><div class="kick">Your AutoTQ contact</div>'+
+   '<div class="who">'+e(c.name)+'</div><div class="role">'+e(c.title)+'</div></div><div class="lines"><div class="tel">'+e(c.phone)+'</div><div class="mail">'+e(c.email)+'</div>'+
+   (dp.ord&&c.first?'<div class="ask">Can’t make it on the '+e(dp.ord)+'? Call or text '+e(c.first)+'.</div>':'')+'</div></div>'+
+   '<div class="foot"><div><b>AutoTQ</b> by Golden Hour Medical · theAutoTQ.com</div><div style="text-align:right">For arm and leg bleeding. Training should always be provided.</div></div>'+
+   '</div></body></html>';}
+/*FLYER-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
    personal copies; edge function `mail-merge` queues the batch as "awaiting" and mails the rep a preview with a link to <CRM>?merge=<jobId>.
@@ -16254,14 +16866,16 @@ function botEmailRecips(v,all){const off=v.off||{};return (v.rows||[]).map(botRo
   .filter(r=>all||!off[r.key]);}
 /* the approved pieces this email carries (DIAL_LIT ids → marketing-library paths) */
 function botEmailLit(v){return (v.lit||[]).map(id=>DIAL_LIT.find(l=>l.id===id)).filter(Boolean).slice(0,3);}
-function botEmailAttach(v){return botEmailLit(v).map(l=>({path:l.path,name:l.title.replace(/[\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()+".pdf"}));}
+function botEmailFlyer(v){const L=v&&v.flyer?flyerLogFind(botLogs(),v.flyer):null;return L&&L.flyer?L.flyer:null;}
+function botEmailAttach(v){const fa=flyerAttachOf(botEmailFlyer(v));return (fa?[fa]:[]).concat(botEmailLit(v).slice(0,fa?2:3).map(l=>({path:l.path,name:l.title.replace(/[\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()+".pdf"})));}
 function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips(v),sp=botEmailSplit(rs,200);
   const chk=open&&c.chk&&c.chk.sig===botEmailSig(c)?c.chk:null,heldS=chk&&!chk.err?chk.held:[],heldSet=new Set(heldS.map(h=>String(h.email||"").toLowerCase()));
   const ok=sp.send.filter(r=>!heldSet.has(r.email.toLowerCase())),skip=sp.skip.length+heldS.length,n=chk&&!chk.err?chk.ready:ok.length;
   const miss=botMissing(c),busy=!!c.busy||!!c.checking,first=ok[0]||rs[0]||{},lit=botEmailLit(v);
   if(open&&!chk&&!c.checking)botEmailCheckSoon(c);
   const cos=[...new Set(ok.map(r=>r.company).filter(Boolean))],tint=r=>{const k=cos.indexOf(r.company);return k===0?"a":k===1?"b":"c";};
-  const att=lit.map(l=>'<span class="tqatt"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</span>').join("");
+  const fl=botEmailFlyer(v),att=(fl?'<span class="tqatt"><span class="tqpdf">'+svg("file")+'</span>'+esc(fl.title)+'</span>':'')+
+    lit.slice(0,fl?2:3).map(l=>'<span class="tqatt"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</span>').join("");
   let h='<div class="tqc tqmail'+(open?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("mail")+'<b>'+esc(v.title||"Email")+'</b>'+
     (open?'':'<span class="pill '+(c.state==="saved"?"ok":"gray")+'">'+(c.state==="saved"?"Handed off":"Not sent")+'</span>')+'</div>';
   if(!open)return h+'<p class="tqcx"><b>'+esc(botFill(v.subject,first))+'</b></p>'+(c.note?'<p class="tqcx">'+esc(c.note)+'</p>':'')+'</div>';
@@ -16290,6 +16904,7 @@ function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips
 /* the full previews inside the TQbot panel: the email as one person gets it (flip through them), and who it goes to (take people off) */
 function botViewPaint(){const el=document.getElementById("tqbView");if(!el)return;const V=BOT.view,c=V&&BOT.cards[V.cid];
   if(V&&V.kind==="hist"){botHistPaint(el);return;}
+  if(V&&V.kind==="flyer"){flyerViewPaint(el,V);return;}
   if(!V||!c||c.tool!=="propose_email"){el.classList.remove("on");el.setAttribute("aria-hidden","true");return;}
   const v=c.v,rs=botEmailRecips(v),sp=botEmailSplit(rs,200),chk=c.chk&&!c.chk.err?c.chk:null;
   const heldSet=new Set((chk?chk.held:[]).map(h=>String(h.email||"").toLowerCase())),ok=sp.send.filter(r=>!heldSet.has(r.email.toLowerCase()));
@@ -16304,7 +16919,8 @@ function botViewPaint(){const el=document.getElementById("tqbView");if(!el)retur
         '<p class="t2" style="white-space:normal;margin:6px 0 0">{{name}} becomes each person&#39;s first name.</p></div>':
       '<dl class="tqmeta"><div><dt>From</dt><dd>'+esc(meName)+(me?' &lt;'+esc(me)+'&gt;':'')+'</dd></div><div><dt>To</dt><dd>'+esc(r.name||"")+(r.company?' · '+esc(r.company):'')+'</dd></div>'+
         '<div><dt>Subject</dt><dd class="s">'+esc(botFill(v.subject,r))+'</dd></div></dl><div class="tqmailbody">'+body+
-        (botEmailLit(v).length?'<div class="tqatts">'+botEmailLit(v).map(l=>'<button class="tqatt" data-bact="litopen" data-id="'+esc(l.id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</button>').join("")+'</div>':'')+'</div>')+
+        (botEmailLit(v).length||botEmailFlyer(v)?'<div class="tqatts">'+(botEmailFlyer(v)?'<button class="tqatt" data-bact="flyerfile" data-id="'+esc(botEmailFlyer(v).id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(botEmailFlyer(v).title)+'</button>':'')+
+          botEmailLit(v).slice(0,botEmailFlyer(v)?2:3).map(l=>'<button class="tqatt" data-bact="litopen" data-id="'+esc(l.id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</button>').join("")+'</div>':'')+'</div>')+
       '</div><div class="tqvf">'+(V.edit&&dictOk()?'<button class="btn tqbmic" data-bact="mic" aria-pressed="false" title="Talk instead of typing">'+svg("mic")+'Dictate</button>':'')+
       (c.state==="open"?'<button class="btn" data-bact="viewedit">'+(V.edit?"See it":"Edit the email")+'</button>':'')+'<button class="btn coral" data-bact="viewback">Looks good</button></div>';}
   else{const seg=V.seg||"in",q=String(V.q||"").trim().toLowerCase(),all=botEmailRecips(v,true),offK=v.off||{};
@@ -16433,8 +17049,10 @@ function botCardInit(tool,x){const v=Object.assign({},x);
     v.lines=(v.items||[]).filter(it=>it&&+it.qty>0).map(it=>{const cat=qCat(String(it.part||"").trim());
       return {sku:cat?cat[0]:String(it.part||""),name:cat?cat[1]:String(it.part||""),qty:+it.qty,unit:cat?quotePrice(cat[0],+it.qty,lvl):null,known:!!cat};});
     v.lvl=lvl;v.valid_days=[30,60,90].includes(+v.valid_days)?+v.valid_days:30;delete v.items;return v;}
+  if(tool==="propose_flyer")return flyerFromInput(x);
   if(tool==="propose_email"){v.subject=String(v.subject||"");v.body=String(v.body||"");v.title=String(v.title||"");v.off={};
-    v.lit=(v.literature||[]).map(String).filter(id=>DIAL_LIT.some(l=>l.id===id)).slice(0,3);delete v.literature;
+    v.flyer=String(v.flyer||"").trim();
+    v.lit=(v.literature||[]).map(String).filter(id=>DIAL_LIT.some(l=>l.id===id)).slice(0,v.flyer?2:3);delete v.literature;
     v.rows=botEmailRowsFrom(v.people,v.use_last_list?botLastListRows():[]);delete v.people;return v;}
   if(tool==="propose_contact"){const hit=(v.company_id&&company(v.company_id))||bcMatchCompany(v.company);if(hit){v.company_id=hit.id;v.company=hit.name;}else v.company_id="";
     v.state=String(v.state||"").toUpperCase().slice(0,2);}
@@ -16466,11 +17084,11 @@ function botFields(tool,v){
     ["notes","Notes","area",R]];}
   return [];}
 function botVal(v,k){const x=v[k];return x==null?"":String(x).trim();}
-function botMissing(c){const v=c.v,m=[];
+function botMissing(c){const v=c.v,m=[];if(c.tool==="propose_flyer")return flyerMissing(v,todayStr());
   if(c.tool==="propose_quote"){if(!String(v.customer||"").trim())m.push("the customer");if(!(v.lines||[]).length)m.push("at least one line");
     (v.lines||[]).filter(l=>!l.known).forEach(l=>m.push('a real part number for "'+l.sku+'"'));return m;}
   if(c.tool==="propose_email"){if(!String(v.subject||"").trim())m.push("a subject");if(!String(v.body||"").trim())m.push("the email");
-    if(!botEmailRecips(v).some(r=>!r.why))m.push("someone with an email");return m;}
+    if(!botEmailRecips(v).some(r=>!r.why))m.push("someone with an email");const fn=flyerEmailNeed(v.flyer,botLogs());if(fn)m.push(fn);return m;}
   botFields(c.tool,v).forEach(f=>{if(f[3](v)&&!botVal(v,f[0]))m.push(f[1]);if(f[2]==="state"&&botVal(v,f[0])&&!Object.values(STATE_NAMES).includes(botVal(v,f[0]).toUpperCase()))m.push(f[1]+" (two letters)");
     if(f[2]==="date"&&botVal(v,f[0])&&!/^\d{4}-\d{2}-\d{2}$/.test(botVal(v,f[0])))m.push(f[1]+" (a date)");});
   if(c.tool==="propose_contact"&&botVal(v,"email")&&!dialEmailOk(v.email))m.push("a real email (or none)");
@@ -16495,6 +17113,7 @@ function botCardHTML(c){
   if(t==="propose_quote")return botQuoteCardHTML(c);
   if(t==="find_literature")return botLitsCardHTML(c);
   if(t==="make_literature")return botLitCardHTML(c);
+  if(t==="propose_flyer")return flyerCardHTML(c);
   const title={propose_contact:v.company_id?"New contact":"New contact + account",propose_account:"New account",propose_activity:"Log "+((LOG_TYPES.find(x=>x[0]===v.type)||[0,0,"activity"])[2]).toLowerCase(),propose_opportunity:"New opportunity"}[t]||"Card";
   let h='<div class="tqc'+(done?" done":"")+'" data-cid="'+c.id+'"><div class="tqch">'+svg(t==="propose_opportunity"?"chart":t==="propose_activity"?"clock":t==="propose_account"?"ware":"users")+'<b>'+esc(title)+'</b>'+
     (c.state==="saved"?'<span class="pill ok">Saved</span>':c.state==="cancelled"?'<span class="pill gray">Not saved</span>':c.leftOpen?'<span class="pill warn">Still open</span>':'')+'</div>';
@@ -16641,6 +17260,131 @@ function botLitHTML(v){const me=teamById(USER),email=Object.keys(TEAM_EMAILS).fi
    '<div class="cta" style="margin-top:28px"><b>'+e(v.cta||"Want a free station plan?")+'</b><span>'+e(me.name||"")+'<br>'+e(email)+'<br>theAutoTQ.com</span></div></div>'+
    '<div class="foot"><span>Golden Hour Medical · makers of AutoTQ</span><span>'+e(GHM_ADDR)+'</span></div></div>'+'<script>(function(){var p=document.querySelector(".page"),f=function(){return p.scrollHeight>p.clientHeight+1;};'+'function go(){p.className="page";if(f())p.classList.add("d1");if(f())p.classList.add("d2");}'+'if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);window.addEventListener("load",go);go();})();<\/script></body></html>';}
 function botLitPage(c){const w=window.open("","_blank");if(!w){toast("Allow pop-ups to open the one-pager");return;}w.document.write(botLitHTML(c.v));w.document.close();}
+/* ---- TQbot demo-day flyer cards (Max, 2026-12-09). The record, the checks and the layout are FLYER-CORE; this is the card, the preview,
+   Print and the PDF. The rep's picture lives in memory (FLYER_IMG, an object URL) and in storage resources/flyers/img/<id>.jpg; previews
+   (FLYER_THUMB) are drawn with html2canvas and never saved with the chat. ---- */
+const FLYER_IMG={},FLYER_THUMB={},FLYER_TT={},FLYER_LOADING={},FLYER_BUSY=new Set();
+function flyerCards(fid){return Object.values(BOT.cards||{}).filter(c=>c&&c.tool==="propose_flyer"&&c.v&&c.v.id===fid);}
+function flyerStateCode(s){s=String(s||"").trim();if(/^[A-Za-z]{2}$/.test(s))return s.toUpperCase();return STATE_NAMES[s.toLowerCase()]||s;}
+/* the model's propose_flyer input → the flyer record: the distributor and its numbers from the CRM, the contact from their signature;
+   a change to an earlier flyer (same flyer_id) keeps its id and picture; a kit #, cell or email the rep told TQbot comes back in kit_item / cell / email */
+function flyerFromInput(x){x=x||{};const t=v=>String(v==null?"":v).trim();
+  const prevs=t(x.flyer_id)?flyerCards(t(x.flyer_id)):[],L=prevs.length?null:flyerLogFind(botLogs(),t(x.flyer_id));
+  const pv=prevs.length?prevs[prevs.length-1].v:L&&L.flyer&&L.flyer.v?L.flyer.v:null;
+  let d=null;
+  if(!x.no_distributor){const byId=t(x.distributor_id)&&company(t(x.distributor_id));d=byId&&byId.type==="distributor"?byId:null;
+    if(!d&&t(x.distributor_name)){const m=bcMatchCompany(t(x.distributor_name));if(m&&m.type==="distributor")d=m;}}
+  const dname=x.no_distributor?"":d?shortAcct(d.name):t(x.distributor_name);
+  const parts=d?flyerParts(flyerGridRows(d,DB.skus||[])):{kit:"",acc:[]};
+  const seat=TEAM.some(m=>m.id===t(x.contact)&&!m.vacant)?t(x.contact):USER;
+  const con=flyerContact(seat,SEND_SIGS,TEAM,TEAM_EMAILS);
+  const said=flyerSaidNow(x,pv,dname,seat);if(said.cell)con.phone=flyerPhone(said.cell);if(said.email)con.email=said.email;
+  con.src={phone:said.cell?"rep":"sig",email:said.email?"rep":"sig"};
+  const kf=flyerKitFrom(x.no_distributor?"":said.kit_item,parts.kit);
+  return {id:pv?pv.id:"fl_"+uid()+uid(),dist_id:d?d.id:"",dist_name:dname,no_dist:!!x.no_distributor,
+    kit:kf.kit,kit_src:kf.src,acc:parts.acc,
+    logo:["auto","uploaded","none"].includes(x.logo)?x.logo:"auto",date:t(x.date),start:t(x.start),end:t(x.end),
+    place:t(x.place),branch:t(x.branch),street:t(x.street),city:t(x.city),state:flyerStateCode(x.state),zip:t(x.zip),perk:t(x.perk),
+    headline:FLYER_HEADLINES.some(h=>h.id===x.headline)?x.headline:"stop",photo:["arm","kit","gloved","uploaded"].includes(x.photo)?x.photo:"arm",
+    img_path:pv?String(pv.img_path||""):"",contact:con,note:""};}
+/* a new card is on screen: older open cards of the same flyer step aside; a picture that came with the request goes on it */
+function flyerCardMade(c){const f=c.v;flyerCards(f.id).forEach(o=>{if(o!==c&&o.state==="open")o.state="replaced";});
+  const wants=f.photo==="uploaded"||f.logo==="uploaded",ph=BOT.photo&&Date.now()-BOT.photo.at<600000?BOT.photo:null;
+  if(wants&&ph){FLYER_IMG[f.id]=URL.createObjectURL(ph.blob);f.img_path="flyers/img/"+f.id+".jpg";BOT.photo=null;
+    storUpload(f.img_path,ph.blob).then(ok=>{if(!ok)toast("Your picture didn't upload. It's on the flyer on this device only.");}).catch(()=>{});}
+  else if(wants&&!f.img_path){const wp=f.photo==="uploaded";if(wp)f.photo="arm";if(f.logo==="uploaded")f.logo="auto";
+    f.note=(wp?"No picture came with your message, so it uses the arm photo":"No logo came with your message, so it uses "+(flyerLogo(f.dist_name)?"the "+f.dist_name+" logo we have":"no logo"))+
+      ". Tap the camera and send the picture to use it.";}
+  flyerThumbSoon(c);}
+function flyerImgLoad(f){if(!f.img_path||FLYER_IMG[f.id]||FLYER_LOADING[f.id])return;FLYER_LOADING[f.id]=true;
+  storBlob(f.img_path).then(b=>{if(b){FLYER_IMG[f.id]=URL.createObjectURL(b);flyerCards(f.id).forEach(flyerThumbSoon);}}).catch(()=>{}).finally(()=>{delete FLYER_LOADING[f.id];});}
+function flyerRec(c){return Object.assign({},c.v,{img_url:FLYER_IMG[c.v.id]||""});}
+function flyerSig(v){const o=Object.assign({},v);delete o.note;return JSON.stringify(o)+"|"+(FLYER_IMG[v.id]||"");}
+function flyerThumbSoon(c){if(!c||c.state==="replaced")return;clearTimeout(FLYER_TT[c.id]);FLYER_TT[c.id]=setTimeout(()=>flyerThumbMake(c),400);}
+let FLYER_FONTS=null;
+function flyerFontsReady(){if(FLYER_FONTS)return FLYER_FONTS;
+  FLYER_FONTS=Promise.all(FLYER_FONT_WEIGHTS.map(w=>{const f=new FontFace("InterFlyer",'url("'+assetUrl("flyer_inter_"+w+".woff2")+'")',{weight:String(w),style:"normal"});
+    document.fonts.add(f);return f.load();})).catch(e=>{FLYER_FONTS=null;console.warn("flyer fonts",e);});
+  return FLYER_FONTS;}
+async function flyerThumbMake(c){const sig=flyerSig(c.v);if(FLYER_THUMB[c.id]&&FLYER_THUMB[c.id].sig===sig)return;
+  try{await flyerFontsReady();const pages=await htmlToPages(flyerHTML(flyerRec(c),assetUrl("")),0.5);if(!pages.length)return;FLYER_THUMB[c.id]={sig:sig,url:pages[0]};
+    const el=document.querySelector('#tqbot .tqc[data-cid="'+c.id+'"] .tqflthumb');if(el)el.innerHTML='<img alt="" src="'+pages[0]+'">';}
+  catch(e){console.warn("flyer preview",e);}}
+function flyerCardHTML(c){const v=c.v,open=c.state==="open",dp=flyerDateParts(v.date),miss=open?flyerMissing(v,todayStr()):[],con=v.contact||{};
+  if(v.img_path&&!FLYER_IMG[v.id])flyerImgLoad(v);
+  const pill=c.state==="saved"?'<span class="pill ok">Saved</span>':c.state==="replaced"?'<span class="pill gray">Replaced</span>':c.state==="cancelled"?'<span class="pill gray">Not kept</span>':c.leftOpen?'<span class="pill warn">Still open</span>':'';
+  let h='<div class="tqc tqfly'+(open?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("file")+'<b>Flyer · demo day</b>'+pill+'</div>';
+  if(c.state==="replaced")return h+'<p class="tqcx">Replaced by the next version.</p></div>';
+  if(c.state==="cancelled")return h+'<p class="tqcx">'+esc(flyerTitle(v))+'</p></div>';
+  const fresh=FLYER_THUMB[c.id]&&FLYER_THUMB[c.id].sig===flyerSig(v),th=(FLYER_THUMB[c.id]||{}).url;if(!fresh)flyerThumbSoon(c);
+  const tr=flyerTimeRange(v.start,v.end),addr=[v.city,[v.state,v.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  h+='<div class="tqfl"><button type="button" class="tqflthumb" data-bact="flyerview" data-id="'+c.id+'" aria-label="See the flyer full size">'+(th?'<img alt="" src="'+th+'">':'Drawing…')+'</button>'+
+    '<div class="tqflsum"><b>'+esc(flyerTitle(v))+'</b><span>'+esc(dp?dp.dow+", "+dp.md+", "+dp.yr:"No date yet")+(tr?' · '+esc(tr):'')+'</span>'+
+    (v.branch||v.street?'<span>'+esc([v.branch,v.street].filter(Boolean).join(" · "))+'</span>':'')+(addr?'<span>'+esc(addr)+'</span>':'')+
+    '<span>'+(v.no_dist?'Order through '+esc(con.first||"your AutoTQ contact"):v.dist_name?'Order through '+esc(v.dist_name)+(v.kit?' · kit '+esc(v.kit)+(v.kit_src==="crm"?' (from the CRM)':' (you said)'):''):'No distributor yet')+'</span>'+
+    '<span>Contact: '+esc(con.name||"—")+'</span></div></div>';
+  if(v.note)h+='<p class="tqcx">'+esc(v.note)+'</p>';
+  if(miss.length)h+='<p class="tqneed">Still needed: '+esc(miss.join(", "))+'. Tell me and I’ll redo it.</p>';
+  const busy=FLYER_BUSY.has(c.id),off=miss.length||busy?" disabled":"";
+  if(c.state==="saved")h+='<p class="tqcx">'+svg("check")+' Saved. It’s on your Home this week.</p>';
+  h+='<div class="tqca">'+(open?'<button class="btn coral" data-bact="flyersave" data-id="'+c.id+'"'+off+'>'+(busy?"Saving…":"Save")+'</button>':'')+
+    (open||c.state==="saved"?'<button class="btn'+(open?"":" coral")+'" data-bact="flyermail" data-id="'+c.id+'"'+off+'>'+svg("mail")+' Email it</button>':'')+
+    '<button class="btn" data-bact="flyerpdf" data-id="'+c.id+'"'+off+'>'+svg("file")+' PDF</button>'+
+    '<button class="btn ghost" data-bact="flyerprint" data-id="'+c.id+'"'+off+'>Print</button>'+
+    (open?'<button class="btn ghost" data-bact="flyerno" data-id="'+c.id+'">Not this</button>':'')+'</div>'+
+    (open?'<p class="tqcx" style="margin:8px 0 0">To change anything, just tell me.</p>':'');
+  return h+'</div>';}
+function flyerViewPaint(el,V){const c=BOT.cards[V.cid];if(!c||c.tool!=="propose_flyer"){BOT.view=null;el.classList.remove("on");el.setAttribute("aria-hidden","true");return;}
+  el.classList.add("on");el.setAttribute("aria-hidden","false");
+  const w=Math.max(240,(el.clientWidth||380)-24),k=Math.min(1,w/816),off=flyerMissing(c.v,todayStr()).length?" disabled":"";
+  el.innerHTML='<div class="tqvh"><button class="tqvback" data-bact="viewback">'+svg("chevL")+'Back</button><b>The flyer</b></div>'+
+    '<div class="tqvs"><div class="tqflview"><div class="fr" style="width:'+Math.round(816*k)+'px;height:'+Math.round(1056*k)+'px"><iframe title="The flyer" style="transform:scale('+k+')"></iframe></div></div></div>'+
+    '<div class="tqvf"><button class="btn" data-bact="flyerprint" data-id="'+c.id+'"'+off+'>Print</button><button class="btn coral" data-bact="flyerpdf" data-id="'+c.id+'"'+off+'>Get the PDF</button></div>';
+  el.querySelector("iframe").srcdoc=flyerHTML(flyerRec(c),assetUrl(""));}
+function flyerPrint(c){if(flyerMissing(c.v,todayStr()).length){toast("Fill in what's still needed first");return;}
+  const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print the flyer");return;}
+  w.document.write(flyerHTML(flyerRec(c),assetUrl("")).replace("</body>",'<script>window.addEventListener("load",function(){(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){setTimeout(function(){window.print();},200);});});<\/script></body>'));
+  w.document.close();}
+/* the PDF: drawn in the page (html2canvas at 3x ≈ 288 dpi) and wrapped in one Letter page by jsPDF — the same pair Send to printer uses */
+async function flyerPdfBlob(c){await flyerFontsReady();const pages=await htmlToPages(flyerHTML(flyerRec(c),assetUrl("")),3);if(!pages.length)throw new Error("couldn't draw the flyer");
+  const b64=await partsToPdf([{kind:"page",img:pages[0],copies:1}]),bin=atob(b64),u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type:"application/pdf"});}
+/* Save: the PDF goes to resources/flyers/<id>.pdf (same id = same file) and one TQbot log entry per flyer (updated on a re-save) */
+async function flyerSave(c,mailIt){const v=c.v;if(flyerMissing(v,todayStr()).length){toast("Fill in what's still needed first");return false;}
+  if(FLYER_BUSY.has(c.id))return false;FLYER_BUSY.add(c.id);botPaintCard(c);
+  try{const b=await flyerPdfBlob(c),path="flyers/"+v.id+".pdf";
+    if(!await storUpload(path,b)){toast("The flyer didn't save. Check your connection and try again.");return false;}
+    const title=flyerTitle(v),f={id:v.id,path:path,title:title,v:flyerLogRecord(v)},L=flyerLogFind(botLogs(),v.id);
+    if(L){Object.assign(L,{names:[title],extra:flyerDayShort(v.date),flyer:f,at:new Date().toISOString(),day:todayStr()});save();}
+    else botLogAdd("flyer",{names:[title],extra:flyerDayShort(v.date),flyer:f});
+    const held=!!(BOT.held&&BOT.held.ids.includes(c.id));FLYER_BUSY.delete(c.id);
+    botCardDone(c,{ok:true,id:v.id,summary:"Saved the flyer “"+title+"” (flyer id "+v.id+")."+
+      (mailIt?" The rep tapped Email it: ask who should get it, then put up propose_email with flyer = "+v.id+".":"")});
+    if(mailIt&&!held)botSend("Email my flyer “"+title+"”.");
+    return true;}
+  catch(e){toast("The flyer didn't save: "+String(e&&e.message||e).slice(0,80));return false;}
+  finally{if(FLYER_BUSY.delete(c.id))botPaintCard(c);}}
+function flyerMailSaved(c){const v=c.v,title=flyerTitle(v);if(BOT.busy){toast("One moment — TQbot is still answering");return;}
+  BOT.notes.push("The rep tapped Email it on the saved flyer “"+title+"” (flyer id "+v.id+"): ask who should get it, then put up propose_email with flyer = "+v.id+".");
+  botSend("Email my flyer “"+title+"”.");}
+/* a saved flyer's PDF in a new tab (the window opens first, so the pop-up blocker lets it through) */
+async function flyerOpenFile(f){if(!f||!f.path)return;const w=window.open("","_blank");if(!w){toast("Allow pop-ups to open the flyer");return;}
+  w.document.write('<p style="font:15px system-ui;padding:24px">Opening the flyer…</p>');
+  try{const b=await storBlob(f.path);if(!b){w.close();toast("That flyer's file isn't there any more");return;}w.location=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));}
+  catch(e){w.close();toast("Couldn't open the flyer");}}
+/* Home › Change it: the saved flyer back on an open card, and TQbot is told which one it is */
+function flyerReopen(r){const f=r&&r.flyer;if(!f||!f.v)return;botToggle(true);if(!botShown())return;
+  const v=Object.assign({},f.v,{note:""});flyerCards(v.id).forEach(o=>{if(o.state==="open")o.state="replaced";});
+  const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:"",tool:"propose_flyer",state:"open",v:v};
+  botSay("bot","Here’s your flyer **"+flyerTitle(v)+"**. Tell me what to change.");BOT.ui.push({k:"card",id:id});
+  BOT.notes.push("I reopened my saved flyer "+v.id+": "+JSON.stringify(flyerForModel(v))+". To change it, call propose_flyer with flyer_id "+v.id+" and every field (these values, with the change).");
+  BOT.scrollEnd=true;botSave();botPaint();flyerThumbSoon(BOT.cards[id]);}
+function flyerFileName(v){const dp=flyerDateParts(v.date);
+  return ("AutoTQ demo day - "+(String(v.place||"").trim()||"flyer")+(dp?" - "+dp.md+" "+dp.yr:"")).replace(/[\\/:*?"<>|#]+/g," ").replace(/\s+/g," ").trim()+".pdf";}
+async function flyerDownload(c){if(flyerMissing(c.v,todayStr()).length){toast("Fill in what's still needed first");return;}if(FLYER_BUSY.has(c.id))return;FLYER_BUSY.add(c.id);toast("Making the PDF…");
+  try{const b=await flyerPdfBlob(c),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=flyerFileName(c.v);document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),60000);}
+  catch(e){toast("The PDF didn't come out: "+String(e&&e.message||e).slice(0,80));}finally{FLYER_BUSY.delete(c.id);}}
 /* panel events: data-bact (its own attribute, so no clash with the app's data-act names) */
 document.addEventListener("click",e=>{
   if(BOT.lon&&e.target&&e.target.closest&&e.target.closest("#tqbot .tqpmain")&&!e.target.closest("[data-bact]")){BOT.lon=false;const bx=document.getElementById("tqbot");if(bx)bx.classList.remove("lon");return;}
@@ -16682,6 +17426,13 @@ document.addEventListener("click",e=>{
   if(a==="mergeok"&&c){botMergeAct(c,"ok");return;}
   if(a==="mergeno"&&c){botMergeAct(c,"no");return;}
   if(a==="litcopy"&&c){navigator.clipboard.writeText(botLitText(c.v)).then(()=>toast("Copied"),()=>toast("Couldn't copy"));return;}
+  if(a==="flyerview"&&c){BOT.view={kind:"flyer",cid:c.id};botViewPaint();return;}
+  if(a==="flyerprint"&&c){flyerPrint(c);return;}
+  if(a==="flyerpdf"&&c){flyerDownload(c);return;}
+  if(a==="flyersave"&&c&&c.state==="open"){flyerSave(c,false);return;}
+  if(a==="flyermail"&&c){if(c.state==="open")flyerSave(c,true);else if(c.state==="saved")flyerMailSaved(c);return;}
+  if(a==="flyerfile"){const L=flyerLogFind(botLogs(),t.dataset.id);if(L)flyerOpenFile(L.flyer);return;}
+  if(a==="flyerno"&&c&&c.state==="open"){botCardDone(c,{ok:false,cancelled:true,note:"The rep chose not to keep this flyer."});return;}
 });
 document.addEventListener("focusin",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot")||t.id==="tqbFind")return;
   if(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(!t.type||t.type==="text"))){const sel=dictSel(t);if(sel)BOT.dictSel=sel;}});
@@ -16689,7 +17440,8 @@ function botGrow(i){i.style.height="auto";i.style.height=Math.min(160,i.scrollHe
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot"))return;
   if(t.id==="tqbIn"){botGrow(t);return;}
   if(t.id==="tqbFind"&&BOT.view){BOT.view.q=t.value;botViewPaint();return;}
-  if(t.dataset.bf&&t.dataset.bc){const c=BOT.cards[t.dataset.bc];if(!c||c.state!=="open")return;c.v[t.dataset.bf]=t.dataset.bf==="state"?t.value.toUpperCase():t.value;
+  if(t.dataset.bf&&t.dataset.bc){const c=BOT.cards[t.dataset.bc];if(!c||c.state!=="open")return;
+    c.v[t.dataset.bf]=t.dataset.bf==="state"?t.value.toUpperCase():t.value;
     if(c.tool==="propose_email")botEmailCheckSoon(c);
     if(t.tagName==="SELECT"||!botMissingSame(c))botPaintCard(c);else botSaveSoon();}});
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="tqbPhoto"){botPhoto(t.files&&t.files[0]);return;}
@@ -16780,7 +17532,7 @@ async function tqcStart(raw,entIn){
   if(TQC.state!=="ready"){toast("Starting the phone…");await tqcInit();}
   if(TQC.state!=="ready"){ /* no caller ID yet: the phone app, and the call is still written up when they come back */
     TQC.pend={ent:ent,d:d,secs:0,at:new Date().toISOString(),via:"phone"};location.href="tel:+1"+d;
-    setTimeout(()=>{if(TQC.pend&&!TQC.call){if(drvTakes())drvAfterCall();else tqcSheet();}},1500);return;}
+    setTimeout(()=>{if(TQC.pend&&!TQC.call){if(drvTakes())drvAfterCall();else if(lpTakes())lpAfterCall();else tqcSheet();}},1500);return;}
   try{const call=await TQC.dev.connect({params:{To:"+1"+d}});
     Object.assign(TQC,{call:call,ent:ent,d:d,accepted:false,acceptedAt:0,startedAt:Date.now(),muted:false,via:"crm"});
     call.on("accept",()=>{TQC.accepted=true;TQC.acceptedAt=Date.now();tqcBar();});
@@ -16792,7 +17544,7 @@ async function tqcStart(raw,entIn){
 function tqcEnded(call){if(TQC.call!==call)return;
   const secs=TQC.accepted?Math.round((Date.now()-TQC.acceptedAt)/1000):0;
   TQC.pend={ent:TQC.ent,d:TQC.d,secs:secs,at:new Date(TQC.startedAt||Date.now()).toISOString(),via:TQC.via,answered:TQC.accepted};
-  clearInterval(TQC.tick);Object.assign(TQC,{call:null,accepted:false,muted:false,ent:null});tqcBar();if(drvTakes()){drvAfterCall();return;}tqcSheet();}
+  clearInterval(TQC.tick);Object.assign(TQC,{call:null,accepted:false,muted:false,ent:null});tqcBar();if(drvTakes()){drvAfterCall();return;}if(lpTakes()){lpAfterCall();return;}tqcSheet();}
 function tqcBar(){let el=document.getElementById("tqcbar");
   if(!TQC.call&&!TQC.inc){if(el)el.remove();return;}
   if(!el){el=document.createElement("div");el.id="tqcbar";el.className="dialbar";document.body.appendChild(el);}
@@ -17004,8 +17756,11 @@ document.addEventListener("click",e=>{
   if(a==="smsopen"){smsOpen(t.dataset.num);return;}
   if(a==="smsgo"){smsGo();return;}
   if(a==="smspick"){if(logState.sms)logState.sms.key=t.dataset.key;document.querySelectorAll("#smsWho .chip").forEach(x=>x.classList.toggle("on",x.dataset.key===t.dataset.key));return;}
+  if(a==="flyeropen"){const r=botLogs().find(x=>x&&x.id===t.dataset.id);if(r&&r.flyer)flyerOpenFile(r.flyer);return;}
+  if(a==="flyeredit"){const r=botLogs().find(x=>x&&x.id===t.dataset.id);if(r&&r.by===USER)flyerReopen(r);return;}
   if(a==="botwk"){logState.botWk=Math.min(0,(logState.botWk||0)+(+t.dataset.v||0));render();return;}
   if(a.indexOf("tqc")===0&&tqcAct(a,t))return;
+  if(a.indexOf("lp")===0&&lpAct(a,t))return;
   if(a==="pickuser"){logState.pwEmail=t.dataset.email;renderLogin();return;}
   if(a==="sendotp"){sendOtp(t.dataset.email);return;}
   if(a==="verifypw"){verifyPw();return;}
@@ -17672,6 +18427,7 @@ document.addEventListener("click",e=>{
   if(a==="lmown"){listMailOwn();return;}
   if(a==="lmlogged"){listMailLogged();return;}
   if(a==="schelp"){scHelpSheet(t.dataset.id);return;}
+  if(a==="sczoom"){SC_ZOOM=t.dataset.z==="all"?"all":"close";scPaceDraw();return;}
   if(a==="personpeek"){openSheet(personSheetHTML(t.dataset.id));return;}
   if(a==="personfull"){pushNav();closeSheet();curPerson=t.dataset.id;view="person";render();window.scrollTo(0,0);return;}
   if(a==="listpush"){const l=(DB.lists||[]).find(x=>x.id===t.dataset.id);
