@@ -7037,8 +7037,11 @@ function viewInsight(){
    Everything logged is an activity until it's followed up, closed, or turned into a lead / opportunity.
    Queue buckets: to follow up (recent, nobody went back) · old — never followed up (14+ days, nobody went back)
    · scheduled (a follow-up to-do exists and isn't done) · done (closed, to-do done, or a later touch with the same person). */
-let actMode="queue",actBucket="todo",actType="",actWho=null,actWeekOff=0;
-FLT_RESET.acts=()=>{actWho=null;actBucket="todo";actType="";};
+let actMode="queue",actBucket=null,actType="",actWho=null,actWeekOff=0,actShow=200;
+/* admins open the Activity list on everything everyone logged; a rep's own logs count as done, so To follow up left them out (Hannah, 2026-12-09) */
+function actBucketDef(){return ownOnly()?"todo":"all";}
+function actBucketCur(){if(!actBucket)actBucket=actBucketDef();return actBucket;}
+FLT_RESET.acts=()=>{actWho=null;actBucket=null;actType="";actShow=200;};
 function actWhoCur(){if(ownOnly())return (actWho=USER);if(actWho===null)actWho="";return actWho;} /* a rep only ever sees their own activity */
 const ACT_FU_TYPES=["call","voicemail","email","meeting","visit","cotravel","mrtravel","demo","training"];
 function isCoTravel(a){return a.type==="cotravel"||(a.type==="visit"&&a.with==="distrep");}
@@ -7061,8 +7064,8 @@ function actState(a){
 }
 function actWhoOk(a){const w=actWhoCur();if(!w)return true;return a.by===w;}
 function actQueue(){
-  const q={todo:[],old:[],sched:[],done:[]};
-  (DB.activities||[]).forEach(a=>{if(!a||!a.date)return;if(!actWhoOk(a))return;q[actState(a)].push(a);});
+  const q={todo:[],old:[],sched:[],done:[],all:[]};
+  (DB.activities||[]).forEach(a=>{if(!a||!a.date)return;if(!actWhoOk(a))return;q[actState(a)].push(a);q.all.push(a);});
   Object.keys(q).forEach(k=>q[k].sort((a,b)=>new Date(b.date)-new Date(a.date)));
   return q;
 }
@@ -7091,27 +7094,29 @@ function actRow(a){
 }
 function viewActivity(){
   const q=actQueue();
-  const seg='<div class="seg" style="margin:0;max-width:420px">'+[["queue","Follow-ups"],["day","Day"],["week","Week"],["month","Month"]].map(x=>'<button class="'+(actMode===x[0]?"on":"")+'" data-act="actmode" data-v="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>';
+  const seg='<div class="seg" style="margin:0;max-width:420px">'+[["queue",ownOnly()?"Follow-ups":"List"],["day","Day"],["week","Week"],["month","Month"]].map(x=>'<button class="'+(actMode===x[0]?"on":"")+'" data-act="actmode" data-v="'+x[0]+'">'+x[1]+'</button>').join("")+'</div>';
   const w=actWhoCur();
   /* every filter sits behind one button (2026-10-21): whose · status · kind */
   const who=ownOnly()?null:fltGroup("Whose activity","actwho",[[USER,"Mine"],["","Everyone"]].concat(TEAM.filter(t=>t.id!=="laresa"&&t.id!==USER).map(t=>[t.id,shortName(t.id)])),w,"");
-  let list=q[actBucket]||[];
+  const bk=actBucketCur();
+  let list=q[bk]||[];
   const KINDS=[["","All"],["calls","Calls"],["emails","Emails"],["visits","Visits"],["demos","Demos"],["training","Training"],["notes","Notes"]];
   const counts={};list.forEach(a=>{const g=actTypeGroup(a.type);counts[g]=(counts[g]||0)+1;});
   const groups=actMode!=="queue"?[who]:[who,
-    fltGroup("Status","actbucket",[["todo","To follow up",q.todo.length],["old","Old — never followed up",q.old.length],["sched","Scheduled",q.sched.length],["done","Done",q.done.length]],actBucket,"todo"),
+    fltGroup("Status","actbucket",(ownOnly()?[]:[["all","All activity",q.all.length]]).concat([["todo","To follow up",q.todo.length],["old","Old — never followed up",q.old.length],["sched","Scheduled",q.sched.length],["done","Done",q.done.length]]),bk,actBucketDef()),
     fltGroup("Kind","acttype",KINDS.filter(g=>!g[0]||counts[g[0]]).map(g=>[g[0],g[1],g[0]?counts[g[0]]:list.length]),actType,"",{sumOf:v=>v?(KINDS.find(k=>k[0]===v)||["",""])[1]:"All kinds"})];
   let h='<div class="lvhead">'+seg+filterBar("acts",groups)+'<button class="btn sm coral" data-act="form" data-form="call" style="margin-left:auto">'+svg("plus")+' Log activity</button></div>';
   if(actMode==="week")return h+'<div style="margin-top:12px">'+weekStripHTML(w,actDate,{title:"Week",nav:"actnav",dayNav:"actnav"})+'</div>';
   if(actMode==="month")return h+'<div style="margin-top:12px">'+monthGridHTML(w,actDate,"actnav")+'</div>';
   if(actMode==="day")return h+'<div style="margin-top:12px">'+dayAgendaHTML(w,actDate,"actnav")+'</div>';
   if(actType)list=list.filter(a=>actTypeGroup(a.type)===actType);
-  if(!list.length)return h+'<div class="empty">'+(actBucket==="todo"?'Nothing waiting on a follow-up.':actBucket==="old"?'Nothing has gone stale — every touch got a follow-up.':actBucket==="sched"?'No follow-ups scheduled.':'Nothing here yet.')+'</div>';
-  if(actBucket==="done")list=list.slice(0,80);
+  if(!list.length)return h+'<div class="empty">'+(bk==="todo"?'Nothing waiting on a follow-up.':bk==="old"?'Nothing has gone stale — every touch got a follow-up.':bk==="sched"?'No follow-ups scheduled.':'Nothing here yet.')+'</div>';
+  const total=list.length,more=(bk==="done"||bk==="all")&&total>actShow;
+  if(more)list=list.slice(0,actShow);
   /* group by day so a long queue still reads */
   let cur="",out="";
   list.forEach(a=>{const d=localDay(a.date);if(d!==cur){cur=d;out+='<div class="sectlabel" style="margin:16px 2px 8px">'+esc(fmtDay(a.date))+(since(a.date)>14?' <span class="pill warn">'+since(a.date)+' days ago</span>':'')+'</div>';}out+=actRow(a);});
-  return h+out;
+  return h+out+(more?'<div class="row" style="justify-content:center;margin:14px 0"><button class="btn sm" data-act="actmore">Show more ('+(total-actShow)+' older)</button></div>':'');
 }
 /* ---------- time in the CRM (Max, 2026-10-16): one synced record per person per day — first seen, last seen, minutes
    (pings ≤ 6 min apart add up), which tabs. Admins read it on the Home roster and on a teammate's page. ---------- */
@@ -18355,7 +18360,8 @@ document.addEventListener("click",e=>{
   if(a==="tmnav"){const v=t.dataset.v;if(v.indexOf("day:")===0){pushNav();actDate=v.slice(4);actMode="day";actWho=curRep;view="activity";render();window.scrollTo(0,0);return;}logState.tmDay=v==="today"?todayStr():dAdd(logState.tmDay||todayStr(),parseInt(v,10));render();return;}
   if(a==="homerep"){logState.homeRep=t.dataset.v;render();return;}
   if(a==="actmode"){actMode=t.dataset.v;render();return;}
-  if(a==="actbucket"){actBucket=t.dataset.v;actType="";render();return;}
+  if(a==="actbucket"){actBucket=t.dataset.v;actType="";actShow=200;render();return;}
+  if(a==="actmore"){actShow+=200;render();return;}
   if(a==="acttype"){actType=t.dataset.v;render();return;}
   if(a==="actwho"){actWho=t.dataset.v;render();return;}
   if(a==="actnav"){const v=t.dataset.v;actDate=calNav(v);if(v.indexOf("day:")===0)actMode="day";render();return;}
