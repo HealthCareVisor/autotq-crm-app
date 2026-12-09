@@ -11153,7 +11153,7 @@ function listCall(lid,i){const x=listItem(lid,i);if(!x||!x.it.phone)return;const
   tqcStart(x.it.phone,listEnt(x.it));}
 function listCallHook(c){const L=LIST_CALL;if(!L||!c||String(c.phone)!==L.d||Date.now()-L.t>6*3600e3)return;LIST_CALL=null;
   const x=listItem(L.lid,L.i);if(!x)return;const it=x.it,at=c.at||new Date().toISOString(),out=c.out||"noout";
-  it.calls=(it.calls||0)+1;it.lastCallAt=at;it.lastOut=out;listStart(x.l);
+  it.calls=(it.calls||0)+1;it.lastCallId=c.id;it.lastCallAt=at;it.lastOut=out;listStart(x.l);
   if(out==="vm"){it.vmAt=it.vmAt||at;it.vms=(it.vms||0)+1;}
   if(c.secs>0&&["talked","interested","callback","notint"].includes(out)){it.talk=(it.talk||0)+c.secs;it.conn=(it.conn||0)+1;}
   if(out==="notint")it.stop=true;
@@ -11161,6 +11161,8 @@ function listCallHook(c){const L=LIST_CALL;if(!L||!c||String(c.phone)!==L.d||Dat
   if(c.note&&!it.note)it.note=c.note;
   const a=c.actId&&(DB.activities||[]).find(y=>y.id===c.actId);
   if(a){a.listId=x.l.id;if(!/· list: /.test(a.note||""))a.note=(a.note||"Call")+" · list: "+x.l.name;}}
+/* a call logged "outcome not picked" and then logged again with its result counts once on the list row */
+function listCallUndo(c){if(!c)return;(DB.lists||[]).forEach(l=>(l&&l.items||[]).forEach(it=>{if(it&&it.lastCallId===c.id)it.calls=Math.max(0,(it.calls||1)-1);}));}
 function listMyEmail(){return String((SESSION&&SESSION.user&&SESSION.user.email)||userEmail(USER)||"").toLowerCase();}
 function formListEmail(lid,i){const x=listItem(lid,i);if(!x)return;const it=x.it,first=String(it.name||"").trim().split(/\s+/)[0]||"there";
   logState.lmail={lid:lid,i:+i};const me=listMyEmail();
@@ -11469,7 +11471,8 @@ async function lpSave(){const S=logState.lp,l=lpList();if(!S||!l||S.sending)retu
   if(out!=="email"&&S.logged!==i){const P=TQC.pend&&e&&TQC.pend.ent&&TQC.pend.ent.key===e.key?TQC.pend:null,d=lpDial(it,e);
     if(!e){listLog(l,it,"call",(LIST_OUT[out]||"Called")+(S.note?" · "+S.note:""));it.calls=(it.calls||0)+1;it.lastCallAt=new Date().toISOString();it.lastOut=out;
       if(out==="vm"){it.vmAt=it.vmAt||it.lastCallAt;it.vms=(it.vms||0)+1;}if(["talked","callback","notint","wrong"].includes(out))it.done=true;if(out==="talked"||out==="callback")it.spokeAt=it.spokeAt||it.lastCallAt;if(out==="notint")it.stop=true;listStart(l);}
-    else{const PP=P||{ent:e,d:d,secs:S.secs||0,at:new Date().toISOString(),via:S.dialed||!callAccess()?"phone":"list"};
+    else{const A=!P&&TQC.lastAuto&&TQC.lastAuto.key===e.key?TQC.lastAuto.P:null; /* logged "outcome not picked" already: this result replaces it */
+      const PP=P||A||{ent:e,d:d,secs:S.secs||0,at:new Date().toISOString(),via:S.dialed||!callAccess()?"phone":"list"};
       LIST_CALL={lid:l.id,i:i,d:String(PP.d||""),t:Date.now()};
       tqcLog(PP,out,S.note,out==="callback"?(S.cb||dAdd(todayStr(),1)):"");}
     if(P)TQC.pend=null;S.logged=i;save();}
@@ -16154,7 +16157,7 @@ async function botPhoto(file){if(!file||BOT.busy)return;
   const i=document.getElementById("tqbIn"),typed=i?i.value.trim():"";if(i){i.value="";botGrow(i);}
   botSend(typed||"Here's a business card. Add this person as a contact.",{data:sh.dataUrl.split(",")[1],thumb:thumb});}
 /* my_email: the rep's own mailbox through mail-merge (read only; the server answers only for the signed-in address) */
-async function botMyEmail(x){x=x||{};const r=await mergeApi({action:"inbox",query:String(x.query||""),days:+x.days||7,folder:x.folder==="sent"?"sent":"inbox",id:String(x.id||"")});
+async function botMyEmail(x){x=x||{};const r=await mergeApi({action:"inbox",query:String(x.query||""),days:+x.days||7,folder:x.folder==="sent"?"sent":x.folder==="inbox"?"inbox":"all",id:String(x.id||"")});
   if(!r||!r.ok)return {error:(r&&r.error)||"Couldn't read your email right now."};const o=Object.assign({},r);delete o.status;return o;}
 /* a card was saved or cancelled: once every held card is done, the model hears back and carries on */
 function botCardDone(c,result){
@@ -17122,7 +17125,10 @@ function botCardHTML(c){
   const title={propose_contact:v.company_id?"New contact":"New contact + account",propose_account:"New account",propose_activity:"Log "+((LOG_TYPES.find(x=>x[0]===v.type)||[0,0,"activity"])[2]).toLowerCase(),propose_opportunity:"New opportunity"}[t]||"Card";
   let h='<div class="tqc'+(done?" done":"")+'" data-cid="'+c.id+'"><div class="tqch">'+svg(t==="propose_opportunity"?"chart":t==="propose_activity"?"clock":t==="propose_account"?"ware":"users")+'<b>'+esc(title)+'</b>'+
     (c.state==="saved"?'<span class="pill ok">Saved</span>':c.state==="cancelled"?'<span class="pill gray">Not saved</span>':c.leftOpen?'<span class="pill warn">Still open</span>':'')+'</div>';
-  if(t==="propose_contact"&&v.company_id)h+='<p class="tqcx">'+svg("check")+' '+esc(v.company)+' is already in the CRM — the contact goes on it.</p>';
+  if(t==="propose_contact"){const ex=botContactMatch(v);
+    if(ex)h+='<p class="tqcx">'+svg("check")+' <b>'+esc(ex.name)+'</b>'+(company(ex.cid)?' · '+esc(company(ex.cid).name):'')+' is already in the CRM'+(ex.email&&ex.email.toLowerCase()===botVal(v,"email").toLowerCase()?' (same email)':'')+
+      ' — Save fills in only what’s blank. <button class="lnk" data-act="person" data-id="'+esc(ex.id)+'">Open</button></p>';
+    else if(v.company_id)h+='<p class="tqcx">'+svg("check")+' '+esc(v.company)+' is already in the CRM — the contact goes on it.</p>';}
   if(t==="propose_activity"){const p=person(v.person_id);h+='<p class="tqcx">'+(p?'With <b>'+esc(p.name)+'</b>'+(company(p.cid)?' · '+esc(company(p.cid).name):''):'<span style="color:var(--dang-t)">No contact picked</span>')+'</p>';}
   if(t==="propose_opportunity"){
     h+='<p class="tqcx">'+(v.customer_id?svg("check")+' Customer is in the CRM':'Customer not in the CRM yet — the deal keeps the name')+'</p>';
@@ -17174,6 +17180,11 @@ function botCardSave(c){
   if(!r.ok&&r.stay){toast(r.error);c.result=r;botPaint();return;} /* fixable on the card: stays open */
   if(r.ok&&!/already/.test(r.summary||""))botLogCard(c,r);
   botCardDone(c,r);if(r.ok){render();toast(r.toast||"Saved");}}
+/* who Save would land on: the same email first, then the same name at that company (contactUpsert's own match) */
+function botContactMatch(v){const em=botVal(v,"email").toLowerCase(),nm=botVal(v,"name").toLowerCase();
+  if(em){const p=DB.people.find(x=>(x.email||"").toLowerCase()===em);if(p)return p;}
+  if(!nm)return null;const c=(v.company_id&&company(v.company_id))||bcMatchCompany(v.company);
+  return DB.people.find(x=>(x.name||"").toLowerCase()===nm&&(c?x.cid===c.id:!x.cid))||null;}
 function botSaveContact(v){
   const r=contactUpsert({name:v.name.trim(),coTxt:v.company_id?"":v.company.trim(),cid:v.company_id||null,kind:v.company_kind||"enduser",city:botVal(v,"city"),st:botVal(v,"state"),
     email:botVal(v,"email"),phone:botVal(v,"phone"),mobile:botVal(v,"mobile"),title:botVal(v,"title"),card:{},source:"TQbot"});
@@ -17471,7 +17482,7 @@ document.addEventListener("keydown",e=>{
    call ("outcome not picked"). Without a caller ID yet (token 403/503) Call opens the phone (tel:) and the sheet still logs it.
    Max's own Dialer page is untouched; on the CRM page his calls go out the same way but his tab never registers for incoming. */
 const CALL_USERS=["johnm","john","max","hannah"],CALL_RING=["johnm","john"]; /* hannah (2026-11-23, to try it): no caller ID of her own, so her Call opens her phone and the sheet logs it */
-const TQC={dev:null,state:"off",err:"",call:null,accepted:false,acceptedAt:0,startedAt:0,muted:false,ent:null,d:"",tick:null,pend:null,via:""};
+const TQC={dev:null,state:"off",err:"",call:null,accepted:false,acceptedAt:0,startedAt:0,muted:false,ent:null,d:"",tick:null,pend:null,via:"",lastAuto:null};
 function callAccess(u){u=u||USER;return CALL_USERS.includes(u)&&!DIALER_HUB;}
 /* Text (Max, 2026-12-01: "calling inside of the CRM + texting for John M, John C… and Hannah"): beside every phone link, Text opens
    Messages on the rep's own phone or Mac (smsHref) and logs the text on the record the number belongs to — a contact, a Leads row
@@ -17565,7 +17576,7 @@ function tqcAnswer(){const call=TQC.inc;if(!call)return;TQC.inc=null;const d=dia
   ["disconnect","cancel","reject"].forEach(ev=>call.on(ev,()=>tqcEnded(call)));call.accept();
   TQC.tick=setInterval(()=>{const el=document.getElementById("tqcT");if(el)el.textContent=dialClock(Math.round((Date.now()-TQC.acceptedAt)/1000));},1000);tqcBar();}
 const TQC_OUTS=[["noanswer","No answer"],["vm","Left voicemail"],["talked","Talked"],["interested","Interested"],["callback","Call back"],["notint","Not interested"],["wrong","Wrong number"]];
-function tqcSheet(){const P=TQC.pend;if(!P)return;const e=P.ent;P.out=P.out||(P.via!=="phone"&&!P.answered?"noanswer":"");
+function tqcSheet(){const P=TQC.pend;if(!P)return;const e=P.ent;P.shown=true;P.out=P.out||(P.via!=="phone"&&!P.answered?"noanswer":"");
   openSheet('<h2>How did the call go?</h2><p style="color:var(--muted);font-size:14px;margin:0 0 6px">'+(e?'<b>'+esc(e.name)+'</b>'+(e.co?' · '+esc(e.co):''):esc(dialFmt(P.d)))+' · '+esc(dialFmt(P.d))+
     (P.secs?' · '+dialClock(P.secs):P.via==="phone"?' · from your phone':'')+'</p>'+
     (e?'':'<label class="fl">Who was it? <span style="font-weight:400;color:var(--hint)">this number isn\'t in the CRM — it\'s added as a contact</span></label><input class="f" id="tqcName" placeholder="Name" autocomplete="off"><input class="f" id="tqcCo" placeholder="Company" autocomplete="off" style="margin-top:8px">')+
@@ -17576,13 +17587,19 @@ function tqcSheet(){const P=TQC.pend;if(!P)return;const e=P.ent;P.out=P.out||(P.
 function tqcLog(P,out,note,cb){
   let e=P.ent;
   if(!e){const nm=(P.name||"").trim()||("Caller "+dialFmt(P.d));const r=contactUpsert({name:nm,coTxt:(P.co||"").trim(),cid:null,kind:"enduser",phone:dialFmt(P.d),card:{},source:"Call from the CRM"});e=dialEntry("p",r.p);}
-  const c={id:uid(),key:e.key,name:e.name,co:e.co||"",title:e.title||"",phone:P.d,out:out||"noout",note:(note||"").trim(),secs:P.secs||0,at:P.at,by:USER,src:"crm-call"};
+  /* one call, one log (Max, 2026-12-09: "when you push call from CRM it double logs it"): the same call already logged as
+     "outcome not picked" is taken back out and logged once with its result, under the same id */
+  const prev=TQC.lastAuto,same=!!(prev&&out&&prev.key===e.key&&prev.at===P.at&&Date.now()-prev.t<6*3600e3);
+  if(same){dialUnpushCall(prev.c);listCallUndo(prev.c);TQC.lastAuto=null;}
+  const c={id:same?prev.c.id:uid(),key:e.key,name:e.name,co:e.co||"",title:e.title||"",phone:P.d,out:out||"noout",note:(note||"").trim(),secs:P.secs||0,at:P.at,by:USER,src:"crm-call"};
   if(cb&&(out==="callback"||out==="interested"))c.cb=cb;
   const r=e.rec;if(out==="wrong")r.badPhone=P.d;
   dialPushCall(c);
   const a=c.actId&&(DB.activities||[]).find(x=>x.id===c.actId);
   if(a){a.callVia=P.via;if(!out)a.note="Call · outcome not picked"+(c.note?" · "+c.note:"");}
   listCallHook(c); /* a call started from a list row shows on that row */
+  if(!out)TQC.lastAuto={key:e.key,at:P.at,t:Date.now(),c:c,P:{ent:e,d:P.d,secs:P.secs||0,at:P.at,via:P.via,answered:P.answered}};
+  else if(TQC.lastAuto&&TQC.lastAuto.key===e.key)TQC.lastAuto=null;
   save();return c;}
 function tqcSave(){const P=TQC.pend;if(!P)return;
   if(!P.ent){P.name=val("tqcName");P.co=val("tqcCo");if(!P.name){toast("Add who it was");return;}}
@@ -17590,7 +17607,9 @@ function tqcSave(){const P=TQC.pend;if(!P)return;
   const c=tqcLog(P,P.out,val("tqcNote"),(document.getElementById("tqcCb")||{}).value||"");
   TQC.pend=null;closeSheet();render();toast(dialOutLabel(c.out)+" · "+c.name+(c.cb?" · call back "+c.cb:"")+" — logged");}
 /* closing the sheet without Save still logs the call, once */
-function tqcOnSheetClose(){const P=TQC.pend;if(!P||P.closing)return;P.closing=true;P.note=val("tqcNote");
+function tqcOnSheetClose(){const P=TQC.pend;if(!P||P.closing)return;
+  if(!P.shown||!document.querySelector("#sheet #tqcOuts"))return; /* another sheet closed (a preview, a contact): the call waits for its own sheet or the list card */
+  P.closing=true;P.note=val("tqcNote");
   try{if(!P.ent&&val("tqcName"))P.name=val("tqcName"),P.co=val("tqcCo");tqcLog(P,"",P.note,"");}finally{TQC.pend=null;}
   setTimeout(()=>{render();toast("Call logged — outcome not picked");},0);}
 document.addEventListener("click",e=>{ /* capture: tel: links anywhere become a call from the CRM */
