@@ -3899,15 +3899,16 @@ function scPaceChart(q,W){
   h+='<path class="sccl" d="'+steps(q.pl)+'"/><path class="scbob" d="'+steps(q.dl)+'"/>';
   h+='<circle class="scds" cx="'+r1(xt)+'" cy="'+r1(Y(q.should))+'" r="5"/><circle class="scdc" cx="'+r1(xt)+'" cy="'+r1(Y(q.closeShould))+'" r="5"/>'+
    '<circle class="scdk" cx="'+r1(xt)+'" cy="'+r1(Y(q.closedU))+'" r="6.5"/><circle class="scdb" cx="'+r1(xt)+'" cy="'+r1(Y(q.units))+'" r="6.5"/>';
-  if(SC_QUOTA_UNITS<=ymax)h+=T(W-Rm,Y(SC_QUOTA_UNITS)-8,"Quota "+fu(SC_QUOTA_UNITS)+" units","b","end");
-  /* pace line names at the right edge of what's shown */
-  const ps=Y(q.target(fz)),pc=Y(q.closeT(fz));let a2=ps-8,b2=pc-8;if(Math.abs(a2-b2)<15){if(b2>=a2)b2=a2+15;else a2=b2+15;}
-  h+=T(W-Rm,a2,"Book pace "+fu(q.target(fz)),"","end")+T(W-Rm,b2,"Closed pace "+fu(q.closeT(fz)),"","end");
+  /* pace line names at the right edge of what's shown; the quota label only where it doesn't sit on the closed-pace label
+     (2026-12-09: on Whole quota the closed pace ends at the quota, so it reads "Closed pace 1,800 = quota") */
+  const ps=Y(q.target(fz)),pc=Y(q.closeT(fz)),atQ=Math.round(q.closeT(fz))>=SC_QUOTA_UNITS;let a2=ps-8,b2=pc-8;if(Math.abs(a2-b2)<15){if(b2>=a2)b2=a2+15;else a2=b2+15;}
+  if(SC_QUOTA_UNITS<=ymax&&!atQ&&Math.abs(Y(SC_QUOTA_UNITS)-8-b2)>=15&&Math.abs(Y(SC_QUOTA_UNITS)-8-a2)>=15)h+=T(W-Rm,Y(SC_QUOTA_UNITS)-8,"Quota "+fu(SC_QUOTA_UNITS)+" units","b","end");
+  h+=T(W-Rm,a2,"Book pace "+fu(q.target(fz)),"","end")+T(W-Rm,b2,"Closed pace "+fu(q.closeT(fz))+(atQ?" = quota":""),atQ?"b":"","end");
   const room=W-Rm-xt,side=room>(narrow?100:150)?"r":"l",full=room>220||side==="l";let a=Y(q.units)+5,b=Y(q.closedU)+5;if(Math.abs(a-b)<16){if(b>=a)b=a+16;else a=b+16;}
   a=Math.min(a,B-4);b=Math.min(b,B-4);if(Math.abs(a-b)<16){if(a>=b)b=a-16;else a=b-16;}
   const bobT=narrow?"Book "+fu(q.units):full?"Book of business "+fu(q.units)+" units":fu(q.units)+" units",closT=narrow?"Closed "+fu(q.closedU):full?"Closed on POs "+fu(q.closedU)+" units":fu(q.closedU)+" closed";
   h+=side==="r"?T(xt+12,a,bobT,"b")+T(xt+12,b,closT,"b"):T(xt-12,a,bobT,"b","end")+T(xt-12,b,closT,"b","end");
-  const endDay=ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(fz*q.len)*86400000));
+  const endDay=fz>=1?q.end:ymd(new Date(new Date(q.st+"T12:00:00").getTime()+Math.round(fz*q.len)*86400000));
   h+='<line class="scax" x1="'+L+'" x2="'+(W-Rm)+'" y1="'+B+'" y2="'+B+'"/>'+(xt-L>70?T(L,H-8,goalMD(q.st)):"")+T(Math.max(xt,L+18),H-8,"Today","","middle")+(W-Rm-xt>70?T(W-Rm,H-8,goalMD(endDay)+(fz>=1?", "+endDay.slice(0,4):""),"","end"):"");
   h+='<g class="schov" style="display:none"><line class="schl" y1="'+Tp+'" y2="'+B+'"/><circle class="schs" r="5"/><circle class="schc" r="5"/><circle class="schb" r="6.5"/><circle class="schk" r="6.5"/></g>';
   h+='<rect class="schit" x="'+L+'" y="0" width="'+(W-L-Rm)+'" height="'+B+'" fill="transparent"/>';
