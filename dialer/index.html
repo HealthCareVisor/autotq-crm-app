@@ -1561,6 +1561,13 @@ body.tqbon .console{margin-right:400px}
 .tqf.miss .f{border-color:#D9A19D;background:#FFFBFA}
 .tqc.done .f{background:transparent;border-color:transparent;padding-left:0;color:var(--ink)}
 .tqneed{font-size:12.5px;color:var(--dang-t);margin:8px 0 0}
+.tqlogb{display:inline-flex;gap:6px;margin-left:8px;vertical-align:middle}.tqlogb .btn{min-height:28px;padding:3px 10px}
+.tqfl{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:start;margin:2px 0 8px}
+.tqflthumb{width:104px;height:135px;padding:0;border:1px solid var(--line);border-radius:6px;background:#fff center/cover no-repeat;cursor:zoom-in;overflow:hidden;display:grid;place-items:center;font-size:11px;color:var(--hint)}
+.tqflthumb img{width:100%;height:100%;display:block}
+.tqflsum{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--ink-2);min-width:0}.tqflsum b{font-size:14px;color:var(--ink)}
+.tqflview{padding:12px;display:flex;justify-content:center}.tqflview .fr{position:relative;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.tqflview iframe{width:816px;height:1056px;border:0;transform-origin:0 0;display:block}
 .tqca{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .tqb{overflow:hidden}
 .tqbf .tqbmic{flex:none;width:42px;height:42px;border:1px solid var(--line-3);background:var(--surface)}
@@ -14503,7 +14510,7 @@ function setPrinterEmail(v){DB.settings=DB.settings||[];let r=DB.settings.find(x
   if(r.email===v)return;r.email=v;r.by=USER;r.at=new Date().toISOString();save();}
 /* html → letter-page JPEGs: a page that has .page boxes (the slips) gives one image per box; anything else (the queue) is cut into
    pages between its top-level blocks, never through one */
-async function htmlToPages(html){
+async function htmlToPages(html,scale){
   await loadScriptOnce(H2C_URL);
   const f=document.createElement("iframe");f.setAttribute("aria-hidden","true");
   f.style.cssText="position:fixed;left:-12000px;top:0;width:816px;height:1056px;border:0";
@@ -14514,7 +14521,7 @@ async function htmlToPages(html){
     const d=f.contentDocument;if(d.fonts&&d.fonts.ready)await d.fonts.ready;
     await Promise.all([...d.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
     d.querySelectorAll(".bar").forEach(x=>x.remove());d.body.style.background="#fff";
-    const shot=el=>window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:816});
+    const shot=el=>window.html2canvas(el,{scale:scale||2,backgroundColor:"#ffffff",useCORS:true,logging:false,windowWidth:816});
     const pages=[...d.querySelectorAll(".page")];
     if(pages.length){const out=[];for(const pg of pages){pg.style.margin="0";pg.style.boxShadow="none";out.push((await shot(pg)).toDataURL("image/jpeg",0.88));}return out;}
     const root=d.querySelector(".wrap")||d.body;root.style.padding="0";root.style.maxWidth="720px";root.style.margin="0";
@@ -15752,7 +15759,7 @@ document.addEventListener("change",e=>{
    New opportunity form checked by oppMissing() and saved by saveOpp(), and listMake (= Save list). Nothing saves with a blank
    required value; optional blanks show as "none". The conversation is kept per seat on this device (autotq_bot_v1:<seat>). */
 const BOT_FN="/functions/v1/crm-bot",BOT_STORE="autotq_bot_v1";
-const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity","propose_opportunity","propose_email_batch","propose_email","propose_quote"]);
+const BOT_WRITES=new Set(["propose_contact","propose_account","propose_activity","propose_opportunity","propose_email_batch","propose_email","propose_quote","propose_flyer"]);
 const BOT={open:false,busy:false,msgs:[],ui:[],cards:{},held:null,notes:[],off:"",user:"",n:0};
 function botAccess(u){u=u||USER;return !!u&&!vacant(u)&&!DIALER_HUB;}
 function botStoreKey(){return BOT_STORE+":"+USER;}
@@ -16064,7 +16071,7 @@ function botCtx(){
   const terr=r=>{const id=repForRegion(r);return id&&!vacant(id)?teamById(id).name:"Open seat";};
   const all=Object.values(STATE_NAMES);
   /* kept the same all day (no clock, no page) so the cached conversation isn't thrown away; where the rep is rides with their message */
-  return {today:todayStr(),weekday:new Date().toLocaleDateString("en-US",{weekday:"long"}),
+  return {today:todayStr(),weekday:new Date().toLocaleDateString("en-US",{weekday:"long"}),caps:["flyer"],
     user:{id:USER,name:me.name,role:me.role,profile:profile(),territory:userRegion(USER)||"",sees_only_own_numbers:ownOnly()},
     team:TEAM.filter(t=>!t.vacant).map(t=>({id:t.id,name:t.name,role:t.role})),
     price_list:QUOTE_CAT.map(r=>({part:r[0],name:r[1],what:r[2],msrp:r[3],distributor_price:r[4]})),
@@ -16085,7 +16092,8 @@ async function botSend(text,img){
     BOT.msgs.pop();(typeof last.content==="string"?[{type:"text",text:last.content}]:last.content).forEach(b=>content.push(b));}
   if(BOT.held){ /* cards still on screen: the model gets the reads it asked for plus "still open" for each card */
     BOT.held.results.forEach(r=>content.push(r));
-    BOT.held.ids.forEach(id=>{const c=BOT.cards[id];if(c&&c.state==="open"){c.leftOpen=true;content.push({type:"tool_result",tool_use_id:c.tuid,content:JSON.stringify({status:"still_open",note:"The rep typed a new message instead of saving this card. It stays on screen; they may still save it."})});}});
+    botHeldResults(BOT.held.ids,BOT.cards,c=>{c.leftOpen=true;return Object.assign({status:"still_open",note:"The rep typed a new message instead of saving this card. It stays on screen; they may still save it."},
+      c.tool==="propose_flyer"?{flyer_now:flyerForModel(c.v),how_to_change:"Call propose_flyer again with flyer_id "+c.v.id+" and every field (the values above, with the change)."}:{});}).forEach(r=>content.push(r));
     BOT.held=null;}
   if(BOT.notes.length){content.push({type:"text",text:"(Since my last message: "+BOT.notes.join(" ")+")"});BOT.notes=[];}
   const w=botWhere();if(w&&w!==BOT.where){content.push({type:"text",text:"("+w+")"});}BOT.where=w;
@@ -16116,7 +16124,11 @@ async function botRun(){
       let mergeCards=false;
       for(const u of uses){
         if(u.name==="propose_email_batch"){const c=mergeAddCard({id:String((u.input||{}).job_id||"")},u.id);c.state="open";ids.push(c.id);mergeCards=true;continue;}
-        if(BOT_WRITES.has(u.name)){const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:u.id,tool:u.name,v:botCardInit(u.name,u.input||{}),state:"open"};BOT.ui.push({k:"card",id:id});ids.push(id);continue;}
+        if(u.name==="propose_flyer"){const fv=flyerFromInput(u.input||{}),ask=flyerNeedsInfo(fv,todayStr(),!!flyerCards(fv.id).length||!!flyerLogFind(botLogs(),fv.id));
+          if(ask){results.push({type:"tool_result",tool_use_id:u.id,content:JSON.stringify(ask)});continue;}
+          const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:u.id,tool:u.name,v:fv,state:"open"};BOT.ui.push({k:"card",id:id});ids.push(id);flyerCardMade(BOT.cards[id]);continue;}
+        if(BOT_WRITES.has(u.name)){const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:u.id,tool:u.name,v:botCardInit(u.name,u.input||{}),state:"open"};BOT.ui.push({k:"card",id:id});ids.push(id);
+          continue;}
         let out;try{out=await botTool(u.name,u.input||{});}catch(e){console.warn("TQbot tool",u.name,e);out={error:"That lookup failed: "+String(e&&e.message||e).slice(0,120)};}
         let s=JSON.stringify(out);if(s.length>14000)s=s.slice(0,14000)+"…(cut)";
         results.push({type:"tool_result",tool_use_id:u.id,content:s,is_error:!!(out&&out.error)});}
@@ -16126,7 +16138,7 @@ async function botRun(){
       BOT.msgs.push({role:"user",content:results});botPaint();}
   }finally{BOT.busy=false;botDropImages();botSave();BOT.scrollEnd=true;botPaint();}}
 function botDropImages(){const last=BOT.msgs.length-1;BOT.msgs.forEach((m,i)=>{if(m.role!=="user"||!Array.isArray(m.content)||(i===last))return;
-  m.content=m.content.map(b=>b&&b.type==="image"?{type:"text",text:"[business card photo]"}:b);});}
+  m.content=m.content.map(b=>b&&b.type==="image"?{type:"text",text:"[photo]"}:b);});}
 /* a business-card photo (Max, 2026-12-01: "accept picture of business cards via a camera tool or upload tool"): shrunk to 1600 px,
    sent with the message; TQbot reads it and puts up the New contact card; the photo is kept with the contact it saves (p.cardPath) */
 async function botPhoto(file){if(!file||BOT.busy)return;
@@ -16149,9 +16161,9 @@ function botCardDone(c,result){
   const open=H.ids.filter(id=>BOT.cards[id]&&BOT.cards[id].state==="open");
   botSave();botPaint();if(open.length)return;
   const content=H.results.slice();
-  H.ids.forEach(id=>{const x=BOT.cards[id];content.push({type:"tool_result",tool_use_id:x.tuid,content:JSON.stringify(x.result||{ok:false})});});
+  botHeldResults(H.ids,BOT.cards,()=>({status:"still_open"})).forEach(r=>content.push(r));
   BOT.held=null;BOT.msgs.push({role:"user",content:content});botRun();}
-function botCardName(t){return {propose_quote:"quote",propose_email:"email",propose_contact:"contact",propose_account:"account",propose_activity:"activity",propose_opportunity:"deal",mail_merge:"email batch"}[t]||"card";}
+function botCardName(t){return {propose_flyer:"flyer",propose_quote:"quote",propose_email:"email",propose_contact:"contact",propose_account:"account",propose_activity:"activity",propose_opportunity:"deal",mail_merge:"email batch"}[t]||"card";}
 /* ---------- read tools ---------- */
 function botTool(name,x){
   if(name==="search_crm")return botSearch(x.query,x.kinds);
@@ -16414,9 +16426,13 @@ function botLogCard(c,r){const v=c.v||{};
   else if(c.tool==="propose_activity"){const p=person(v.person_id);botLogAdd("activity",{sub:v.type,names:[p?p.name:""],extra:botVal(v,"follow_up_date")?"follow-up "+new Date(botVal(v,"follow_up_date")+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}):""});}
   else if(c.tool==="propose_opportunity"){const o=(DB.opps||[]).find(x=>x.id===r.id);botLogAdd("deal",{names:[o?o.name:v.name],extra:o?(o.units||0)+" kits · "+money(o.amount||0):""});}}
 const BOT_LOG_WORDS={contact:["Added","contact","contacts"],account:["Added","account","accounts"],deal:["Started","deal","deals"],list:["Built","call list","call lists"],
-  onepager:["Made","one-pager","one-pagers"],email_draft:["Wrote","email","emails"],email_sent:["Sent","email","emails"]};
+  onepager:["Made","one-pager","one-pagers"],flyer:["Made","flyer","flyers"],email_draft:["Wrote","email","emails"],email_sent:["Sent","email","emails"]};
 const BOT_LOG_ACTS={call:["call","calls"],email:["email","emails"],visit:["visit","visits"],training:["training","trainings"],demo:["demo","demos"],note:["note","notes"]};
-function botLogLine(g){
+function botLogLine(g,who){
+  if(g.kind==="flyer"&&g.rec){const r=g.rec,f=r.flyer||{};
+    return '<div class="tqlog"><span class="tqlk">Made a flyer</span> · '+esc(f.title||g.names[0]||"")+(g.extra.length?' <span class="t2" style="display:inline">· '+esc(g.extra[0])+'</span>':'')+
+      '<span class="tqlogb"><button class="btn sm" data-act="flyeropen" data-id="'+esc(r.id)+'">Open</button>'+
+      (who===USER&&r.by===USER&&botAccess()?'<button class="btn sm ghost" data-act="flyeredit" data-id="'+esc(r.id)+'">Change it</button>':'')+'</span></div>';}
   let verb,one,many;
   if(g.kind==="activity"){const a=BOT_LOG_ACTS[g.sub]||["activity","activities"];verb="Logged";one=a[0];many=a[1];}
   else{const w=BOT_LOG_WORDS[g.kind]||["Did","thing","things"];verb=w[0];one=w[1];many=w[2];}
@@ -16440,9 +16456,9 @@ function botWeekHTML(who){
   const byDay={};mine.forEach(r=>{(byDay[r.day]=byDay[r.day]||[]).push(r);});
   h+='<div class="card tqlogs">'+days.slice().reverse().filter(d=>byDay[d]).map(d=>{
     const groups={},order=[];
-    byDay[d].slice().reverse().forEach(r=>{const k=r.kind+(r.sub?":"+r.sub:"");let g=groups[k];if(!g){g=groups[k]={kind:r.kind,sub:r.sub,n:0,names:[],extra:[]};order.push(k);}
+    byDay[d].slice().reverse().forEach(r=>{const k=r.kind+(r.sub?":"+r.sub:"")+(r.kind==="flyer"?":"+r.id:"");let g=groups[k];if(!g){g=groups[k]={kind:r.kind,sub:r.sub,n:0,names:[],extra:[],rec:r.kind==="flyer"?r:null};order.push(k);}
       g.n+=(+r.n||1);(r.names||[]).forEach(x=>{if(!g.names.includes(x))g.names.push(x);});if(r.extra)g.extra.push(r.extra);});
-    return '<div class="tqday"><p class="tqdh">'+esc(d===todayStr()?"Today":lbl(d))+'</p>'+order.map(k=>botLogLine(groups[k])).join("")+'</div>';}).join("")+'</div>';
+    return '<div class="tqday"><p class="tqdh">'+esc(d===todayStr()?"Today":lbl(d))+'</p>'+order.map(k=>botLogLine(groups[k],who)).join("")+'</div>';}).join("")+'</div>';
   return h;}
 /*SEND-CORE*/
 /* TQbot email (Max, 2026-12-01: "Preview first / Send now / Save to Outlook drafts", "Yes, copy them"): every email TQbot writes goes
@@ -16583,6 +16599,193 @@ function dqSayDay(day,today){if(!day)return "";const n=Math.round((new Date(day+
   if(n>1&&n<7)return t.toLocaleDateString("en-US",{weekday:"long",timeZone:"UTC"});
   return t.toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});}
 /*SEND-CORE-END*/
+/*FLYER-CORE*/
+/* TQbot demo-day flyers (Max, 2026-12-09: "A: templates"; "Email it" asks TQbot; demo days only). A flyer is one record, filled from the
+   rep's words (date, times, place, address, perk) and the CRM (the distributor's part numbers, the contact's name / title / cell / email
+   from their signature); the layout is the approved Grainger Rockford demo-day flyer (2026-12-08). Nothing a model writes reaches the page
+   except the place, address and perk the rep dictated: headlines and photos are picked from the lists below, part numbers come from the
+   account, there is no price or stat slot. Pure — no DB, no DOM. Tested by AutoTQ_CRM_scripts/crm-bot/flyer_core_test.ts. */
+const FLYER_HEADLINES=[{id:"stop",text:"Would you know how to stop a bleed?"},
+  {id:"badly",text:"If someone started bleeding badly in front of you, would you know what to do?"}];
+const FLYER_PHOTOS=[{id:"arm",label:"AutoTQ on an arm",file:"flyer_arm.jpg"},{id:"kit",label:"The kit, open",file:"flyer_kit.jpg"},
+  {id:"gloved",label:"Gloved hands",file:"flyer_gloved.jpg"}];
+const FLYER_ACC={"7000-WB":"Wall mount","7000-CC":"Hard-shell case","7000-LS-P":"Cuff pair","7000-LS2P":"Cuff 4-pack"};
+/* distributor logos we have as real files (Literature Refresh source/assets/dist_logos, copied to AutoTQ_CRM_assets/dlogo_*); no match =
+   no logo, the name stays as text in the order box */
+const FLYER_LOGOS=[[/grainger/i,"dlogo_grainger.png"],[/fastenal/i,"dlogo_fastenal.png"],[/ritz/i,"dlogo_ritz-safety.png"],[/ballard/i,"dlogo_ballard.png"],
+  [/aed pro/i,"dlogo_aed-professionals.png"],[/aed authority/i,"dlogo_aed-authority.png"],[/advocates/i,"dlogo_advocates4health.png"],
+  [/campbell/i,"dlogo_campbell-supply.png"],[/copper ?state/i,"dlogo_copperstate.png"],[/coro med/i,"dlogo_coro-medical_ink.png"],[/culpeper/i,"dlogo_culpeper-cpr.png"],[/dixie/i,"dlogo_dixie-ems.png"],
+  [/gallaway/i,"dlogo_gallaway-safety.png"],[/immediate response/i,"dlogo_immediate-response-training.png"],[/^industrial supply/i,"dlogo_industrial-supply.png"],
+  [/\bk[- ]?safety/i,"dlogo_k-safety.png"],[/leesar/i,"dlogo_leesar.png"],[/macgill/i,"dlogo_macgill.png"],[/morton safety/i,"dlogo_morton-safety_ink.png"],
+  [/packer/i,"dlogo_packer-fastener.png"],[/rescue one/i,"dlogo_rescue-one.jpg"],[/safety products/i,"dlogo_safety-products-inc.png"]];
+const FLYER_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const FLYER_DOW=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function flyerDateParts(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||""));if(!m)return null;
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],12));if(d.getUTCFullYear()!==+m[1]||d.getUTCMonth()!==+m[2]-1||d.getUTCDate()!==+m[3])return null;
+  const n=+m[3],sfx=n%100>=11&&n%100<=13?"th":(["th","st","nd","rd"][n%10]||"th");
+  return {dow:FLYER_DOW[d.getUTCDay()],md:FLYER_MON[+m[2]-1]+" "+n,yr:m[1],ord:n+sfx};}
+function flyerMins(hhmm){const m=/^(\d{1,2}):(\d{2})$/.exec(String(hhmm||"").trim());if(!m||+m[1]>23||+m[2]>59)return -1;return +m[1]*60+ +m[2];}
+function flyerTime(hhmm){const v=flyerMins(hhmm);if(v<0)return "";const h=Math.floor(v/60),mm=v%60;
+  return (h%12||12)+(mm?":"+String(mm).padStart(2,"0"):"")+" "+(h<12?"AM":"PM");}
+function flyerTimeRange(s,e){const a=flyerMins(s),b=flyerMins(e);return a<0||b<=a?"":flyerTime(s)+" – "+flyerTime(e);}
+/* the contact block: name and title from their Outlook signature (the TEAM role when they have none), the first phone number in it, and
+   their sign-in email */
+function flyerContact(seat,sigs,team,emails){const t=(team||[]).find(x=>x.id===seat),s=(sigs||{})[seat],L=s&&s.lines||[];
+  const name=t?t.name:(L[0]||""),title=L[1]?String(L[1]).split("|")[0].trim():(t?t.role:"");
+  let phone="";for(const l of L.slice(1)){const m=/\(?(\d{3})\)?[\s.-]*(\d{3})[\s.-]*(\d{4})\b/.exec(l);if(m){phone="("+m[1]+") "+m[2]+"-"+m[3];break;}}
+  return {seat:seat,name:name,first:String(name).split(" ")[0]||"",title:title,phone:phone,email:Object.keys(emails||{}).find(e=>emails[e]===seat)||""};}
+/* the distributor's own numbers (botPartNos rows): the kit, then the accessories it carries, in the flyer's order */
+function flyerParts(rows){const by={};(rows||[]).forEach(r=>{const our=String(r&&r.our_part||"").trim(),th=String(r&&r.their_part||"").trim();if(our&&th&&!by[our])by[our]=th;});
+  return {kit:by["1000-0005-TQ"]||"",acc:Object.keys(FLYER_ACC).filter(k=>by[k]).map(k=>({our:k,their:by[k],name:FLYER_ACC[k]}))};}
+/* the distributor's own numbers as the account's part-number grid holds them (first column, c1) — catalog SKUs and the account's own rows,
+   falling back to the older partNos map */
+function flyerGridRows(c,skus){c=c||{};const d=c.pnData||{},pn=c.partNos||{},v=k=>String(((d[k]||{}).c1)||pn[k]||"").trim();
+  return (skus||[]).map(s=>({our_part:s.mpn||"",their_part:v(s.id)})).concat((c.pnRows||[]).map(r=>({our_part:r.mpn||"",their_part:v(r.id)})));}
+/* what still has to be filled before a PDF exists ("every variable accounted for") */
+function flyerMissing(f,today){f=f||{};const t=x=>String(x==null?"":x).trim(),m=[],c=f.contact||{};
+  if(!flyerDateParts(f.date))m.push("the date");else if(today&&f.date<today)m.push("a date that hasn't passed");
+  if(!flyerTimeRange(f.start,f.end))m.push("start and end times");
+  if(!t(f.place))m.push("the place");if(!t(f.street))m.push("the street");if(!t(f.city))m.push("the city");
+  if(!/^[A-Z]{2}$/.test(t(f.state)))m.push("the state (two letters)");if(!/^\d{5}(-\d{4})?$/.test(t(f.zip)))m.push("the ZIP");
+  if(!f.no_dist){if(!t(f.dist_name))m.push("who they order through (or None)");else if(!t(f.kit))m.push("the kit item # at "+t(f.dist_name));}
+  if(!t(c.name))m.push("the AutoTQ contact");if(!t(c.phone))m.push("the contact's cell");if(!t(c.email))m.push("the contact's email");
+  /* longer than the layout holds: asked for again, shorter (the event band would ride up over the photo line) */
+  [["place",40,"place name"],["branch",30,"branch"],["street",40,"street"],["perk",40,"line for what's offered"]].forEach(L=>{if(t(f[L[0]]).length>L[1])m.push("a shorter "+L[2]+" ("+L[1]+" characters at most)");});
+  if(!f.no_dist&&t(f.kit).length>14)m.push("a shorter kit item # (14 characters at most)");
+  return m;}
+/* what TQbot hears about a flyer card still on screen: its id and every field as it stands (kit #, cell and email included),
+   so "change it to Jan 7" changes this flyer and keeps the rest */
+function flyerForModel(v){v=v||{};const c=v.contact||{};
+  return {flyer_id:v.id||"",distributor_name:v.no_dist?"":v.dist_name||"",no_distributor:!!v.no_dist,date:v.date||"",start:v.start||"",end:v.end||"",
+    place:v.place||"",branch:v.branch||"",street:v.street||"",city:v.city||"",state:v.state||"",zip:v.zip||"",perk:v.perk||"",
+    headline:v.headline||"stop",photo:v.photo||"arm",logo:v.logo||"auto",contact:c.seat||"",
+    kit_item:v.kit_src==="rep"?v.kit||"":"",cell:(c.src||{}).phone==="rep"?c.phone||"":"",email:(c.src||{}).email==="rep"?c.email||"":""};}
+/* what the rep said this time (kit_item / cell / email), minus anything left over from the flyer's old distributor or contact:
+   "make it Fastenal" must not keep Grainger's number, "make Hannah the contact" must not keep John's cell */
+function flyerSaidNow(x,pv,dname,seat){x=x||{};const t=v=>String(v==null?"":v).trim(),dig=v=>t(v).replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");
+  const o={kit_item:t(x.kit_item),cell:t(x.cell),email:t(x.email)};if(!pv)return o;
+  if(t(pv.dist_name)!==t(dname)&&o.kit_item&&o.kit_item.toUpperCase()===t(pv.kit).toUpperCase())o.kit_item="";
+  const pc=pv.contact||{};
+  if(pc.seat!==seat){if(o.cell&&dig(o.cell)===dig(pc.phone))o.cell="";if(o.email&&o.email.toLowerCase()===t(pc.email).toLowerCase())o.email="";}
+  return o;}
+/* an email card that names a flyer waits until that flyer is saved (the file it attaches is the saved PDF) */
+function flyerEmailNeed(id,logs){return id&&!flyerLogFind(logs,id)?"the flyer saved first (tap Save on its card)":"";}
+/* the cards TQbot is waiting on: each gets exactly one tool_result — open ones via stillOpen(c), done ones their result, and a card that
+   stopped being open some other way (replaced) says so; a missing tool_result makes the Messages API refuse the whole chat */
+function botHeldResults(ids,cards,stillOpen){return (ids||[]).map(id=>cards&&cards[id]).filter(c=>c&&c.tuid).map(c=>({type:"tool_result",tool_use_id:c.tuid,
+  content:JSON.stringify(c.state==="open"?stillOpen(c):(c.result||{ok:false,status:c.state||"gone"}))}));}
+/* Max, 2026-12-09: "it shouldn't be boxes like this, it should just prompt them and ask them for pieces of information". A flyer with
+   gaps never reaches the screen: TQbot hears what's missing and asks in chat (null = complete, show the card) */
+function flyerNeedsInfo(v,today,keepId){const miss=flyerMissing(v,today);if(!miss.length)return null;const so=flyerForModel(v);if(!keepId)so.flyer_id="";
+  return {ok:false,status:"needs_info",missing:miss,flyer_so_far:so,
+    note:"Nothing is on screen yet. Ask the rep for "+miss.join(", ")+" in one short, plain question. When they answer, call propose_flyer again with every field (these values plus what they tell you)."};}
+function flyerPhone(s){s=String(s||"").trim();const d=s.replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):s;}
+/* the kit # on the flyer: the CRM's, unless the rep told TQbot a different one */
+function flyerKitFrom(said,crm){said=String(said||"").trim();crm=String(crm||"").trim();
+  if(said&&said.toUpperCase()!==crm.toUpperCase())return {kit:said,src:"rep"};return {kit:crm,src:crm?"crm":""};}
+/* a saved flyer: its title, the short event day, the record the log keeps (no in-memory picture URL, no card note), its log entry
+   (TQbot log kind "flyer", entry.flyer = {id, path, title, v}) and the mail-merge attachment (resources bucket, flyers/ folder) */
+function flyerTitle(v){return (String((v||{}).place||"").trim()||"Your")+" demo day";}
+function flyerDayShort(iso){const p=flyerDateParts(iso);return p?p.dow.slice(0,3)+" "+p.md:"";}
+function flyerLogRecord(v){const r=Object.assign({},v||{});delete r.img_url;delete r.note;return r;}
+function flyerLogFind(logs,id){id=String(id||"");if(!id)return null;return (logs||[]).find(r=>r&&r.kind==="flyer"&&r.flyer&&r.flyer.id===id)||null;}
+function flyerAttachOf(f){if(!f||!/^[A-Za-z0-9_-]+$/.test(String(f.id||"")))return null;
+  const nm=String(f.title||"AutoTQ demo day").replace(/[\\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()||"AutoTQ demo day";
+  return {path:"resources:flyers/"+f.id+".pdf",name:nm+".pdf"};}
+function flyerHead(seat){return ["john","johnm"].includes(seat)?"head_"+seat+".jpg":"face_"+seat+".jpg";}
+function flyerLogo(name){const n=String(name||"");const hit=FLYER_LOGOS.find(x=>x[0].test(n));return hit?hit[1]:"";}
+/* the approved Rockford flyer (Literature Refresh source/one_offs/grainger_rockford_demo_day/flyer.html), every value from the record.
+   html2canvas draws the PDF, and it can't draw object-fit: photos and the headshot are background images instead. */
+/* fixed-weight copies of Inter (AutoTQ_CRM_assets/flyer_inter_<w>.woff2, made from inter-latin.woff2): Safari's canvas draws a variable font
+   at one weight, so the PDF lost every bold; under their own name so the page's variable Inter can't stand in */
+const FLYER_FONT_WEIGHTS=[400,600,700,800];
+const FLYER_CSS='@page{size:8.5in 11in;margin:0}'+
+ ':root{--red:#D12020;--red-deep:#A8161A;--ink:#16181B;--ink2:#2A2D31;--mist:#F4F3F1;--line:#DEDBD6;--mute:#62656B;--soft:#8D9096}'+
+ '*{box-sizing:border-box;margin:0;padding:0}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{background:#fff}'+
+ 'body{font-family:"InterFlyer","Inter",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}img{display:block}'+
+ '.kick{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}'+
+ '.lab{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}'+
+ '.page{width:816px;height:1056px;padding:40px 44px 30px;display:flex;flex-direction:column;overflow:hidden;position:relative;background:#fff}'+
+ '.top{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line)}'+
+ '.brands{display:flex;align-items:center;gap:18px}.brands .lockup{height:42px;width:auto}.brands .sep{width:1px;height:34px;background:var(--line)}'+
+ '.brands .gr{height:auto;width:auto;max-height:28px;max-width:150px}'+
+ '.top .where{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:right;line-height:1.5;max-width:300px}'+
+ '.hero{display:grid;grid-template-columns:1fr 236px;gap:28px;margin-top:22px;flex:1;min-height:0}'+
+ '.hero .txt{display:flex;flex-direction:column;justify-content:center;padding:0 0 4px}'+
+ '.hero h1{font-weight:800;letter-spacing:-.035em;line-height:1;font-size:44px;margin-top:14px}.hero h1.long{font-size:38px;line-height:1.04}'+
+ '.hero h1 .r{color:var(--red);display:block;margin-top:8px}'+
+ '.hero .is{font-size:19px;line-height:1.35;font-weight:600;color:var(--ink2);margin-top:18px;max-width:440px}'+
+ '.hero .try{margin-top:28px;padding-top:16px;border-top:2px solid var(--red);display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}'+
+ '.hero .try .t{background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:6px 10px;white-space:nowrap}'+
+ '.photo{position:relative;overflow:hidden;background-color:var(--mist);background-size:cover;background-position:50% 40%;background-repeat:no-repeat}'+
+ '.steps{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:5px}'+
+ '.steps span{flex:1 1 0;min-width:0;justify-content:center;background:rgba(255,255,255,.95);color:var(--ink);font-size:10.5px;font-weight:700;padding:5px 3px;display:flex;align-items:center;gap:6px;white-space:nowrap}'+
+ '.steps span i{font-style:normal;background:var(--ink);color:#fff;width:15px;height:15px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px}'+
+ '.steps span:last-child i{background:var(--red)}'+
+ '.event{margin-top:26px;background:var(--ink);color:#fff;display:grid;grid-template-columns:132px 178px 1fr 150px;min-height:126px}.event.np{grid-template-columns:132px 178px 1fr}'+
+ '.date{background:var(--red);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 10px}'+
+ '.date .dow{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}'+
+ '.date .md{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1;margin:6px 0 4px;white-space:nowrap}.date .md.sm{font-size:34px}'+
+ '.date .yr{font-size:13px;font-weight:600;opacity:.85}'+
+ '.cell{padding:16px 18px;display:flex;flex-direction:column;justify-content:center;border-left:1px solid rgba(255,255,255,.12);min-width:0}.date + .cell{border-left:0}'+
+ '.cell .lab{color:#9A9DA3;margin-bottom:8px}.cell .big{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.05}.nw{white-space:nowrap}'+
+ '.cell .nm{font-size:16px;font-weight:700;line-height:1.25}.cell .nm.sm{font-size:13.5px}'+
+ '.cell .ad{font-size:14px;line-height:1.4;color:#C9CBCF;margin-top:4px}.cell .ad.sm{font-size:12px}'+
+ '.cell.cof{align-items:flex-start}.cell.cof svg{width:34px;height:34px;margin-bottom:8px}.cell.cof .nm{font-size:17px}.cell.cof .nm.sm{font-size:14px}'+
+ '.order{margin-top:22px;border-top:3px solid var(--ink);padding-top:14px;display:grid;grid-template-columns:180px 1fr 214px;gap:22px;align-items:center}.order.na{grid-template-columns:180px 1fr}'+
+ '.order .kit{width:180px;height:134px;background:#fff center/contain no-repeat}'+
+ '.order .pn .kick{margin-bottom:6px}.order .pn .name{font-size:17px;font-weight:800;letter-spacing:-.02em}.order .pn .lab{color:var(--mute);margin-top:8px}'+
+ '.order .pn .gnum{font-size:46px;font-weight:800;letter-spacing:-.035em;line-height:1;margin-top:2px}.order .pn .gnum.sm{font-size:34px}'+
+ '.order .pn .ours{font-size:13px;color:var(--mute);margin-top:6px}.order .pn .ours b{color:var(--ink);font-weight:700}'+
+ '.order .pn .what{font-size:12px;line-height:1.4;color:var(--mute);margin-top:8px;max-width:300px}'+
+ '.also .lab{color:var(--mute);padding-bottom:7px;border-bottom:1px solid var(--line)}'+
+ '.also .row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}'+
+ '.also .row span{color:var(--ink2)}.also .row b{font-weight:700;letter-spacing:.01em}'+
+ '.contact{margin-top:20px;background:var(--mist);display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:14px 22px}'+
+ '.contact .head{width:92px;height:92px;border-radius:50%;border:3px solid var(--red);background:#ddd center/cover no-repeat}'+
+ '.contact .kick{margin-bottom:5px}.contact .who{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1}'+
+ '.contact .role{font-size:13.5px;color:var(--mute);margin-top:5px}.contact .lines{text-align:right}'+
+ '.contact .tel{font-size:24px;font-weight:800;letter-spacing:-.02em}'+
+ '.contact .mail{font-size:14.5px;font-weight:600;margin-top:4px}.contact .ask{font-size:13px;color:var(--mute);margin-top:8px}'+
+ '.foot{margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;font-size:9.5px;line-height:1.4;color:var(--soft)}.foot b{color:var(--ink2);font-weight:700}';
+const FLYER_CUP='<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+ '<path d="M5 14h19v8a7 7 0 0 1-7 7h-5a7 7 0 0 1-7-7z"/><path d="M24 16h2.5a3.5 3.5 0 0 1 0 7H24"/>'+
+ '<path d="M11 4c-1.5 1.8 1.5 3.2 0 5" stroke="#D12020"/><path d="M17 4c-1.5 1.8 1.5 3.2 0 5" stroke="#D12020"/></svg>';
+/* the When cell: a short range stays on one line (the approved flyer runs a hair past the cell's padding to do it), a long one breaks at the dash */
+function flyerWhenHTML(s,e){if(!flyerTimeRange(s,e))return "";const x=esc(flyerTime(s)),y=esc(flyerTime(e));
+  return (x+y).length<=9?'<span class="nw">'+x+'&#8201;–&#8201;'+y+'</span>':'<span class="nw">'+x+'&#8201;–</span> <span class="nw">'+y+'</span>';}
+function flyerHTML(f,A){f=f||{};A=A||"";const e=x=>esc(String(x==null?"":x).trim()),c=f.contact||{},dp=flyerDateParts(f.date)||{dow:"",md:"",yr:"",ord:""};
+  const dist=f.no_dist?"":String(f.dist_name||"").trim(),u=x=>"url('"+String(x).replace(/'/g,"%27")+"')";
+  const head=(FLYER_HEADLINES.find(h=>h.id===f.headline)||FLYER_HEADLINES[0]).text;
+  const photo=f.photo==="uploaded"&&f.img_url?f.img_url:A+((FLYER_PHOTOS.find(p=>p.id===f.photo)||FLYER_PHOTOS[0]).file);
+  const logo=f.logo==="none"||!dist&&f.logo!=="uploaded"?"":f.logo==="uploaded"?(f.img_url||""):(flyerLogo(dist)?A+flyerLogo(dist):"");
+  const long=(x,n)=>String(x||"").trim().length>n?" sm":"";
+  const where=[f.branch,f.street].map(x=>String(x||"").trim()).filter(Boolean).map(esc).join("<br>")+
+    '<br>'+e(f.city)+(f.state?", "+e(f.state):"")+(f.zip?" "+e(f.zip):"");
+  const acc=dist?(f.acc||[]).filter(a=>a&&a.their):[];
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>AutoTQ demo day · '+e(f.place)+(dp.md?" · "+e(dp.md+", "+dp.yr):"")+'</title><style>'+
+   FLYER_FONT_WEIGHTS.map(w=>'@font-face{font-family:"InterFlyer";src:url("'+A+'flyer_inter_'+w+'.woff2") format("woff2");font-weight:'+w+';font-style:normal}').join("")+FLYER_CSS+'</style></head><body><div class="page">'+
+   '<div class="top"><div class="brands"><img class="lockup" src="'+A+'lockup_ink.png" alt="AutoTQ">'+(logo?'<div class="sep"></div><img class="gr" src="'+esc(logo)+'" alt="'+e(dist||"Partner")+'">':'')+'</div>'+
+   '<div class="where">'+e(f.place)+(String(f.branch||"").trim()?'<br>'+e(f.branch):'')+'</div></div>'+
+   '<div class="hero"><div class="txt"><div class="kick">AutoTQ demo day</div><h1'+(head.length>40?' class="long"':'')+'>'+esc(head)+'<span class="r">Come try AutoTQ.</span></h1>'+
+   '<p class="is">The tourniquet that talks you through it.</p><div class="try"><span class="t">Try it on your own arm</span><span>About 15 seconds.</span></div></div>'+
+   '<div class="photo" style="background-image:'+esc(u(photo))+'"><div class="steps"><span><i>1</i>Power</span><span><i>2</i>Tighten</span><span><i>3</i>Inflate</span></div></div></div>'+
+   '<div class="event'+(String(f.perk||"").trim()?'':' np')+'"><div class="date"><div class="dow">'+e(dp.dow)+'</div><div class="md'+(dp.md.length>5?' sm':'')+'">'+e(dp.md)+'</div><div class="yr">'+e(dp.yr)+'</div></div>'+
+   '<div class="cell"><div class="lab">When</div><div class="big num">'+flyerWhenHTML(f.start,f.end)+'</div></div>'+
+   '<div class="cell"><div class="lab">Where</div><div class="nm'+long(f.place,28)+'">'+e(f.place)+'</div><div class="ad'+long(f.street,28)+'">'+where+'</div></div>'+
+   (String(f.perk||"").trim()?'<div class="cell cof">'+FLYER_CUP+'<div class="nm'+long(f.perk,26)+'">'+e(f.perk)+'</div></div>':'')+'</div>'+
+   '<div class="order'+(acc.length?'':' na')+'"><div class="kit" style="background-image:'+esc(u(A+"flyer_kit.jpg"))+'"></div><div class="pn">'+
+   (dist?'<div class="kick">Order it through '+e(dist)+'</div><div class="name">AutoTQ Kit</div><div class="lab">'+e(dist)+' item #</div>'+
+     '<div class="gnum num'+long(f.kit,8)+'">'+e(f.kit)+'</div><div class="ours">AutoTQ part <b class="num">1000-0005-TQ</b></div>':
+     '<div class="kick">Order through your AutoTQ contact</div><div class="name">AutoTQ Kit</div><div class="lab">AutoTQ part</div><div class="gnum num sm">1000-0005-TQ</div>')+
+   '<div class="what">Inflator, one ARM and one LEG cuff, <span style="white-space:nowrap">USB-C</span> cable and free training, in a zippered case.</div></div>'+
+   (acc.length?'<div class="also"><div class="lab">Also at '+e(dist)+'</div>'+acc.map(a=>'<div class="row"><span>'+e(a.name)+'</span><b>'+e(a.their)+'</b></div>').join("")+'</div>':'')+'</div>'+
+   '<div class="contact"><div class="head" style="background-image:'+esc(u(A+flyerHead(c.seat)))+'"></div><div><div class="kick">Your AutoTQ contact</div>'+
+   '<div class="who">'+e(c.name)+'</div><div class="role">'+e(c.title)+'</div></div><div class="lines"><div class="tel">'+e(c.phone)+'</div><div class="mail">'+e(c.email)+'</div>'+
+   (dp.ord&&c.first?'<div class="ask">Can’t make it on the '+e(dp.ord)+'? Call or text '+e(c.first)+'.</div>':'')+'</div></div>'+
+   '<div class="foot"><div><b>AutoTQ</b> by Golden Hour Medical · theAutoTQ.com</div><div style="text-align:right">For arm and leg bleeding. Training should always be provided.</div></div>'+
+   '</div></body></html>';}
+/*FLYER-CORE-END*/
 /* Outlook mail-merge batches (2026-11-23, built with the mail-merge session; Max: "it should first send a preview to their inbox and then
    they can go ahead and confirm it on AutoTQ bot"). A rep writes an email in Outlook with {{name}} / {{company}} and clicks AutoTQ › Send
    personal copies; edge function `mail-merge` queues the batch as "awaiting" and mails the rep a preview with a link to <CRM>?merge=<jobId>.
@@ -16663,14 +16866,16 @@ function botEmailRecips(v,all){const off=v.off||{};return (v.rows||[]).map(botRo
   .filter(r=>all||!off[r.key]);}
 /* the approved pieces this email carries (DIAL_LIT ids → marketing-library paths) */
 function botEmailLit(v){return (v.lit||[]).map(id=>DIAL_LIT.find(l=>l.id===id)).filter(Boolean).slice(0,3);}
-function botEmailAttach(v){return botEmailLit(v).map(l=>({path:l.path,name:l.title.replace(/[\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()+".pdf"}));}
+function botEmailFlyer(v){const L=v&&v.flyer?flyerLogFind(botLogs(),v.flyer):null;return L&&L.flyer?L.flyer:null;}
+function botEmailAttach(v){const fa=flyerAttachOf(botEmailFlyer(v));return (fa?[fa]:[]).concat(botEmailLit(v).slice(0,fa?2:3).map(l=>({path:l.path,name:l.title.replace(/[\/:*?"<>|·]+/g," ").replace(/\s+/g," ").trim()+".pdf"})));}
 function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips(v),sp=botEmailSplit(rs,200);
   const chk=open&&c.chk&&c.chk.sig===botEmailSig(c)?c.chk:null,heldS=chk&&!chk.err?chk.held:[],heldSet=new Set(heldS.map(h=>String(h.email||"").toLowerCase()));
   const ok=sp.send.filter(r=>!heldSet.has(r.email.toLowerCase())),skip=sp.skip.length+heldS.length,n=chk&&!chk.err?chk.ready:ok.length;
   const miss=botMissing(c),busy=!!c.busy||!!c.checking,first=ok[0]||rs[0]||{},lit=botEmailLit(v);
   if(open&&!chk&&!c.checking)botEmailCheckSoon(c);
   const cos=[...new Set(ok.map(r=>r.company).filter(Boolean))],tint=r=>{const k=cos.indexOf(r.company);return k===0?"a":k===1?"b":"c";};
-  const att=lit.map(l=>'<span class="tqatt"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</span>').join("");
+  const fl=botEmailFlyer(v),att=(fl?'<span class="tqatt"><span class="tqpdf">'+svg("file")+'</span>'+esc(fl.title)+'</span>':'')+
+    lit.slice(0,fl?2:3).map(l=>'<span class="tqatt"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</span>').join("");
   let h='<div class="tqc tqmail'+(open?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("mail")+'<b>'+esc(v.title||"Email")+'</b>'+
     (open?'':'<span class="pill '+(c.state==="saved"?"ok":"gray")+'">'+(c.state==="saved"?"Handed off":"Not sent")+'</span>')+'</div>';
   if(!open)return h+'<p class="tqcx"><b>'+esc(botFill(v.subject,first))+'</b></p>'+(c.note?'<p class="tqcx">'+esc(c.note)+'</p>':'')+'</div>';
@@ -16699,6 +16904,7 @@ function botEmailCardHTML(c){const v=c.v,open=c.state==="open",rs=botEmailRecips
 /* the full previews inside the TQbot panel: the email as one person gets it (flip through them), and who it goes to (take people off) */
 function botViewPaint(){const el=document.getElementById("tqbView");if(!el)return;const V=BOT.view,c=V&&BOT.cards[V.cid];
   if(V&&V.kind==="hist"){botHistPaint(el);return;}
+  if(V&&V.kind==="flyer"){flyerViewPaint(el,V);return;}
   if(!V||!c||c.tool!=="propose_email"){el.classList.remove("on");el.setAttribute("aria-hidden","true");return;}
   const v=c.v,rs=botEmailRecips(v),sp=botEmailSplit(rs,200),chk=c.chk&&!c.chk.err?c.chk:null;
   const heldSet=new Set((chk?chk.held:[]).map(h=>String(h.email||"").toLowerCase())),ok=sp.send.filter(r=>!heldSet.has(r.email.toLowerCase()));
@@ -16713,7 +16919,8 @@ function botViewPaint(){const el=document.getElementById("tqbView");if(!el)retur
         '<p class="t2" style="white-space:normal;margin:6px 0 0">{{name}} becomes each person&#39;s first name.</p></div>':
       '<dl class="tqmeta"><div><dt>From</dt><dd>'+esc(meName)+(me?' &lt;'+esc(me)+'&gt;':'')+'</dd></div><div><dt>To</dt><dd>'+esc(r.name||"")+(r.company?' · '+esc(r.company):'')+'</dd></div>'+
         '<div><dt>Subject</dt><dd class="s">'+esc(botFill(v.subject,r))+'</dd></div></dl><div class="tqmailbody">'+body+
-        (botEmailLit(v).length?'<div class="tqatts">'+botEmailLit(v).map(l=>'<button class="tqatt" data-bact="litopen" data-id="'+esc(l.id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</button>').join("")+'</div>':'')+'</div>')+
+        (botEmailLit(v).length||botEmailFlyer(v)?'<div class="tqatts">'+(botEmailFlyer(v)?'<button class="tqatt" data-bact="flyerfile" data-id="'+esc(botEmailFlyer(v).id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(botEmailFlyer(v).title)+'</button>':'')+
+          botEmailLit(v).slice(0,botEmailFlyer(v)?2:3).map(l=>'<button class="tqatt" data-bact="litopen" data-id="'+esc(l.id)+'"><span class="tqpdf">'+svg("file")+'</span>'+esc(l.title)+'</button>').join("")+'</div>':'')+'</div>')+
       '</div><div class="tqvf">'+(V.edit&&dictOk()?'<button class="btn tqbmic" data-bact="mic" aria-pressed="false" title="Talk instead of typing">'+svg("mic")+'Dictate</button>':'')+
       (c.state==="open"?'<button class="btn" data-bact="viewedit">'+(V.edit?"See it":"Edit the email")+'</button>':'')+'<button class="btn coral" data-bact="viewback">Looks good</button></div>';}
   else{const seg=V.seg||"in",q=String(V.q||"").trim().toLowerCase(),all=botEmailRecips(v,true),offK=v.off||{};
@@ -16842,8 +17049,10 @@ function botCardInit(tool,x){const v=Object.assign({},x);
     v.lines=(v.items||[]).filter(it=>it&&+it.qty>0).map(it=>{const cat=qCat(String(it.part||"").trim());
       return {sku:cat?cat[0]:String(it.part||""),name:cat?cat[1]:String(it.part||""),qty:+it.qty,unit:cat?quotePrice(cat[0],+it.qty,lvl):null,known:!!cat};});
     v.lvl=lvl;v.valid_days=[30,60,90].includes(+v.valid_days)?+v.valid_days:30;delete v.items;return v;}
+  if(tool==="propose_flyer")return flyerFromInput(x);
   if(tool==="propose_email"){v.subject=String(v.subject||"");v.body=String(v.body||"");v.title=String(v.title||"");v.off={};
-    v.lit=(v.literature||[]).map(String).filter(id=>DIAL_LIT.some(l=>l.id===id)).slice(0,3);delete v.literature;
+    v.flyer=String(v.flyer||"").trim();
+    v.lit=(v.literature||[]).map(String).filter(id=>DIAL_LIT.some(l=>l.id===id)).slice(0,v.flyer?2:3);delete v.literature;
     v.rows=botEmailRowsFrom(v.people,v.use_last_list?botLastListRows():[]);delete v.people;return v;}
   if(tool==="propose_contact"){const hit=(v.company_id&&company(v.company_id))||bcMatchCompany(v.company);if(hit){v.company_id=hit.id;v.company=hit.name;}else v.company_id="";
     v.state=String(v.state||"").toUpperCase().slice(0,2);}
@@ -16875,11 +17084,11 @@ function botFields(tool,v){
     ["notes","Notes","area",R]];}
   return [];}
 function botVal(v,k){const x=v[k];return x==null?"":String(x).trim();}
-function botMissing(c){const v=c.v,m=[];
+function botMissing(c){const v=c.v,m=[];if(c.tool==="propose_flyer")return flyerMissing(v,todayStr());
   if(c.tool==="propose_quote"){if(!String(v.customer||"").trim())m.push("the customer");if(!(v.lines||[]).length)m.push("at least one line");
     (v.lines||[]).filter(l=>!l.known).forEach(l=>m.push('a real part number for "'+l.sku+'"'));return m;}
   if(c.tool==="propose_email"){if(!String(v.subject||"").trim())m.push("a subject");if(!String(v.body||"").trim())m.push("the email");
-    if(!botEmailRecips(v).some(r=>!r.why))m.push("someone with an email");return m;}
+    if(!botEmailRecips(v).some(r=>!r.why))m.push("someone with an email");const fn=flyerEmailNeed(v.flyer,botLogs());if(fn)m.push(fn);return m;}
   botFields(c.tool,v).forEach(f=>{if(f[3](v)&&!botVal(v,f[0]))m.push(f[1]);if(f[2]==="state"&&botVal(v,f[0])&&!Object.values(STATE_NAMES).includes(botVal(v,f[0]).toUpperCase()))m.push(f[1]+" (two letters)");
     if(f[2]==="date"&&botVal(v,f[0])&&!/^\d{4}-\d{2}-\d{2}$/.test(botVal(v,f[0])))m.push(f[1]+" (a date)");});
   if(c.tool==="propose_contact"&&botVal(v,"email")&&!dialEmailOk(v.email))m.push("a real email (or none)");
@@ -16904,6 +17113,7 @@ function botCardHTML(c){
   if(t==="propose_quote")return botQuoteCardHTML(c);
   if(t==="find_literature")return botLitsCardHTML(c);
   if(t==="make_literature")return botLitCardHTML(c);
+  if(t==="propose_flyer")return flyerCardHTML(c);
   const title={propose_contact:v.company_id?"New contact":"New contact + account",propose_account:"New account",propose_activity:"Log "+((LOG_TYPES.find(x=>x[0]===v.type)||[0,0,"activity"])[2]).toLowerCase(),propose_opportunity:"New opportunity"}[t]||"Card";
   let h='<div class="tqc'+(done?" done":"")+'" data-cid="'+c.id+'"><div class="tqch">'+svg(t==="propose_opportunity"?"chart":t==="propose_activity"?"clock":t==="propose_account"?"ware":"users")+'<b>'+esc(title)+'</b>'+
     (c.state==="saved"?'<span class="pill ok">Saved</span>':c.state==="cancelled"?'<span class="pill gray">Not saved</span>':c.leftOpen?'<span class="pill warn">Still open</span>':'')+'</div>';
@@ -17050,6 +17260,131 @@ function botLitHTML(v){const me=teamById(USER),email=Object.keys(TEAM_EMAILS).fi
    '<div class="cta" style="margin-top:28px"><b>'+e(v.cta||"Want a free station plan?")+'</b><span>'+e(me.name||"")+'<br>'+e(email)+'<br>theAutoTQ.com</span></div></div>'+
    '<div class="foot"><span>Golden Hour Medical · makers of AutoTQ</span><span>'+e(GHM_ADDR)+'</span></div></div>'+'<script>(function(){var p=document.querySelector(".page"),f=function(){return p.scrollHeight>p.clientHeight+1;};'+'function go(){p.className="page";if(f())p.classList.add("d1");if(f())p.classList.add("d2");}'+'if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);window.addEventListener("load",go);go();})();<\/script></body></html>';}
 function botLitPage(c){const w=window.open("","_blank");if(!w){toast("Allow pop-ups to open the one-pager");return;}w.document.write(botLitHTML(c.v));w.document.close();}
+/* ---- TQbot demo-day flyer cards (Max, 2026-12-09). The record, the checks and the layout are FLYER-CORE; this is the card, the preview,
+   Print and the PDF. The rep's picture lives in memory (FLYER_IMG, an object URL) and in storage resources/flyers/img/<id>.jpg; previews
+   (FLYER_THUMB) are drawn with html2canvas and never saved with the chat. ---- */
+const FLYER_IMG={},FLYER_THUMB={},FLYER_TT={},FLYER_LOADING={},FLYER_BUSY=new Set();
+function flyerCards(fid){return Object.values(BOT.cards||{}).filter(c=>c&&c.tool==="propose_flyer"&&c.v&&c.v.id===fid);}
+function flyerStateCode(s){s=String(s||"").trim();if(/^[A-Za-z]{2}$/.test(s))return s.toUpperCase();return STATE_NAMES[s.toLowerCase()]||s;}
+/* the model's propose_flyer input → the flyer record: the distributor and its numbers from the CRM, the contact from their signature;
+   a change to an earlier flyer (same flyer_id) keeps its id and picture; a kit #, cell or email the rep told TQbot comes back in kit_item / cell / email */
+function flyerFromInput(x){x=x||{};const t=v=>String(v==null?"":v).trim();
+  const prevs=t(x.flyer_id)?flyerCards(t(x.flyer_id)):[],L=prevs.length?null:flyerLogFind(botLogs(),t(x.flyer_id));
+  const pv=prevs.length?prevs[prevs.length-1].v:L&&L.flyer&&L.flyer.v?L.flyer.v:null;
+  let d=null;
+  if(!x.no_distributor){const byId=t(x.distributor_id)&&company(t(x.distributor_id));d=byId&&byId.type==="distributor"?byId:null;
+    if(!d&&t(x.distributor_name)){const m=bcMatchCompany(t(x.distributor_name));if(m&&m.type==="distributor")d=m;}}
+  const dname=x.no_distributor?"":d?shortAcct(d.name):t(x.distributor_name);
+  const parts=d?flyerParts(flyerGridRows(d,DB.skus||[])):{kit:"",acc:[]};
+  const seat=TEAM.some(m=>m.id===t(x.contact)&&!m.vacant)?t(x.contact):USER;
+  const con=flyerContact(seat,SEND_SIGS,TEAM,TEAM_EMAILS);
+  const said=flyerSaidNow(x,pv,dname,seat);if(said.cell)con.phone=flyerPhone(said.cell);if(said.email)con.email=said.email;
+  con.src={phone:said.cell?"rep":"sig",email:said.email?"rep":"sig"};
+  const kf=flyerKitFrom(x.no_distributor?"":said.kit_item,parts.kit);
+  return {id:pv?pv.id:"fl_"+uid()+uid(),dist_id:d?d.id:"",dist_name:dname,no_dist:!!x.no_distributor,
+    kit:kf.kit,kit_src:kf.src,acc:parts.acc,
+    logo:["auto","uploaded","none"].includes(x.logo)?x.logo:"auto",date:t(x.date),start:t(x.start),end:t(x.end),
+    place:t(x.place),branch:t(x.branch),street:t(x.street),city:t(x.city),state:flyerStateCode(x.state),zip:t(x.zip),perk:t(x.perk),
+    headline:FLYER_HEADLINES.some(h=>h.id===x.headline)?x.headline:"stop",photo:["arm","kit","gloved","uploaded"].includes(x.photo)?x.photo:"arm",
+    img_path:pv?String(pv.img_path||""):"",contact:con,note:""};}
+/* a new card is on screen: older open cards of the same flyer step aside; a picture that came with the request goes on it */
+function flyerCardMade(c){const f=c.v;flyerCards(f.id).forEach(o=>{if(o!==c&&o.state==="open")o.state="replaced";});
+  const wants=f.photo==="uploaded"||f.logo==="uploaded",ph=BOT.photo&&Date.now()-BOT.photo.at<600000?BOT.photo:null;
+  if(wants&&ph){FLYER_IMG[f.id]=URL.createObjectURL(ph.blob);f.img_path="flyers/img/"+f.id+".jpg";BOT.photo=null;
+    storUpload(f.img_path,ph.blob).then(ok=>{if(!ok)toast("Your picture didn't upload. It's on the flyer on this device only.");}).catch(()=>{});}
+  else if(wants&&!f.img_path){const wp=f.photo==="uploaded";if(wp)f.photo="arm";if(f.logo==="uploaded")f.logo="auto";
+    f.note=(wp?"No picture came with your message, so it uses the arm photo":"No logo came with your message, so it uses "+(flyerLogo(f.dist_name)?"the "+f.dist_name+" logo we have":"no logo"))+
+      ". Tap the camera and send the picture to use it.";}
+  flyerThumbSoon(c);}
+function flyerImgLoad(f){if(!f.img_path||FLYER_IMG[f.id]||FLYER_LOADING[f.id])return;FLYER_LOADING[f.id]=true;
+  storBlob(f.img_path).then(b=>{if(b){FLYER_IMG[f.id]=URL.createObjectURL(b);flyerCards(f.id).forEach(flyerThumbSoon);}}).catch(()=>{}).finally(()=>{delete FLYER_LOADING[f.id];});}
+function flyerRec(c){return Object.assign({},c.v,{img_url:FLYER_IMG[c.v.id]||""});}
+function flyerSig(v){const o=Object.assign({},v);delete o.note;return JSON.stringify(o)+"|"+(FLYER_IMG[v.id]||"");}
+function flyerThumbSoon(c){if(!c||c.state==="replaced")return;clearTimeout(FLYER_TT[c.id]);FLYER_TT[c.id]=setTimeout(()=>flyerThumbMake(c),400);}
+let FLYER_FONTS=null;
+function flyerFontsReady(){if(FLYER_FONTS)return FLYER_FONTS;
+  FLYER_FONTS=Promise.all(FLYER_FONT_WEIGHTS.map(w=>{const f=new FontFace("InterFlyer",'url("'+assetUrl("flyer_inter_"+w+".woff2")+'")',{weight:String(w),style:"normal"});
+    document.fonts.add(f);return f.load();})).catch(e=>{FLYER_FONTS=null;console.warn("flyer fonts",e);});
+  return FLYER_FONTS;}
+async function flyerThumbMake(c){const sig=flyerSig(c.v);if(FLYER_THUMB[c.id]&&FLYER_THUMB[c.id].sig===sig)return;
+  try{await flyerFontsReady();const pages=await htmlToPages(flyerHTML(flyerRec(c),assetUrl("")),0.5);if(!pages.length)return;FLYER_THUMB[c.id]={sig:sig,url:pages[0]};
+    const el=document.querySelector('#tqbot .tqc[data-cid="'+c.id+'"] .tqflthumb');if(el)el.innerHTML='<img alt="" src="'+pages[0]+'">';}
+  catch(e){console.warn("flyer preview",e);}}
+function flyerCardHTML(c){const v=c.v,open=c.state==="open",dp=flyerDateParts(v.date),miss=open?flyerMissing(v,todayStr()):[],con=v.contact||{};
+  if(v.img_path&&!FLYER_IMG[v.id])flyerImgLoad(v);
+  const pill=c.state==="saved"?'<span class="pill ok">Saved</span>':c.state==="replaced"?'<span class="pill gray">Replaced</span>':c.state==="cancelled"?'<span class="pill gray">Not kept</span>':c.leftOpen?'<span class="pill warn">Still open</span>':'';
+  let h='<div class="tqc tqfly'+(open?"":" done")+'" data-cid="'+c.id+'"><div class="tqch">'+svg("file")+'<b>Flyer · demo day</b>'+pill+'</div>';
+  if(c.state==="replaced")return h+'<p class="tqcx">Replaced by the next version.</p></div>';
+  if(c.state==="cancelled")return h+'<p class="tqcx">'+esc(flyerTitle(v))+'</p></div>';
+  const fresh=FLYER_THUMB[c.id]&&FLYER_THUMB[c.id].sig===flyerSig(v),th=(FLYER_THUMB[c.id]||{}).url;if(!fresh)flyerThumbSoon(c);
+  const tr=flyerTimeRange(v.start,v.end),addr=[v.city,[v.state,v.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  h+='<div class="tqfl"><button type="button" class="tqflthumb" data-bact="flyerview" data-id="'+c.id+'" aria-label="See the flyer full size">'+(th?'<img alt="" src="'+th+'">':'Drawing…')+'</button>'+
+    '<div class="tqflsum"><b>'+esc(flyerTitle(v))+'</b><span>'+esc(dp?dp.dow+", "+dp.md+", "+dp.yr:"No date yet")+(tr?' · '+esc(tr):'')+'</span>'+
+    (v.branch||v.street?'<span>'+esc([v.branch,v.street].filter(Boolean).join(" · "))+'</span>':'')+(addr?'<span>'+esc(addr)+'</span>':'')+
+    '<span>'+(v.no_dist?'Order through '+esc(con.first||"your AutoTQ contact"):v.dist_name?'Order through '+esc(v.dist_name)+(v.kit?' · kit '+esc(v.kit)+(v.kit_src==="crm"?' (from the CRM)':' (you said)'):''):'No distributor yet')+'</span>'+
+    '<span>Contact: '+esc(con.name||"—")+'</span></div></div>';
+  if(v.note)h+='<p class="tqcx">'+esc(v.note)+'</p>';
+  if(miss.length)h+='<p class="tqneed">Still needed: '+esc(miss.join(", "))+'. Tell me and I’ll redo it.</p>';
+  const busy=FLYER_BUSY.has(c.id),off=miss.length||busy?" disabled":"";
+  if(c.state==="saved")h+='<p class="tqcx">'+svg("check")+' Saved. It’s on your Home this week.</p>';
+  h+='<div class="tqca">'+(open?'<button class="btn coral" data-bact="flyersave" data-id="'+c.id+'"'+off+'>'+(busy?"Saving…":"Save")+'</button>':'')+
+    (open||c.state==="saved"?'<button class="btn'+(open?"":" coral")+'" data-bact="flyermail" data-id="'+c.id+'"'+off+'>'+svg("mail")+' Email it</button>':'')+
+    '<button class="btn" data-bact="flyerpdf" data-id="'+c.id+'"'+off+'>'+svg("file")+' PDF</button>'+
+    '<button class="btn ghost" data-bact="flyerprint" data-id="'+c.id+'"'+off+'>Print</button>'+
+    (open?'<button class="btn ghost" data-bact="flyerno" data-id="'+c.id+'">Not this</button>':'')+'</div>'+
+    (open?'<p class="tqcx" style="margin:8px 0 0">To change anything, just tell me.</p>':'');
+  return h+'</div>';}
+function flyerViewPaint(el,V){const c=BOT.cards[V.cid];if(!c||c.tool!=="propose_flyer"){BOT.view=null;el.classList.remove("on");el.setAttribute("aria-hidden","true");return;}
+  el.classList.add("on");el.setAttribute("aria-hidden","false");
+  const w=Math.max(240,(el.clientWidth||380)-24),k=Math.min(1,w/816),off=flyerMissing(c.v,todayStr()).length?" disabled":"";
+  el.innerHTML='<div class="tqvh"><button class="tqvback" data-bact="viewback">'+svg("chevL")+'Back</button><b>The flyer</b></div>'+
+    '<div class="tqvs"><div class="tqflview"><div class="fr" style="width:'+Math.round(816*k)+'px;height:'+Math.round(1056*k)+'px"><iframe title="The flyer" style="transform:scale('+k+')"></iframe></div></div></div>'+
+    '<div class="tqvf"><button class="btn" data-bact="flyerprint" data-id="'+c.id+'"'+off+'>Print</button><button class="btn coral" data-bact="flyerpdf" data-id="'+c.id+'"'+off+'>Get the PDF</button></div>';
+  el.querySelector("iframe").srcdoc=flyerHTML(flyerRec(c),assetUrl(""));}
+function flyerPrint(c){if(flyerMissing(c.v,todayStr()).length){toast("Fill in what's still needed first");return;}
+  const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print the flyer");return;}
+  w.document.write(flyerHTML(flyerRec(c),assetUrl("")).replace("</body>",'<script>window.addEventListener("load",function(){(document.fonts&&document.fonts.ready||Promise.resolve()).then(function(){setTimeout(function(){window.print();},200);});});<\/script></body>'));
+  w.document.close();}
+/* the PDF: drawn in the page (html2canvas at 3x ≈ 288 dpi) and wrapped in one Letter page by jsPDF — the same pair Send to printer uses */
+async function flyerPdfBlob(c){await flyerFontsReady();const pages=await htmlToPages(flyerHTML(flyerRec(c),assetUrl("")),3);if(!pages.length)throw new Error("couldn't draw the flyer");
+  const b64=await partsToPdf([{kind:"page",img:pages[0],copies:1}]),bin=atob(b64),u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return new Blob([u8],{type:"application/pdf"});}
+/* Save: the PDF goes to resources/flyers/<id>.pdf (same id = same file) and one TQbot log entry per flyer (updated on a re-save) */
+async function flyerSave(c,mailIt){const v=c.v;if(flyerMissing(v,todayStr()).length){toast("Fill in what's still needed first");return false;}
+  if(FLYER_BUSY.has(c.id))return false;FLYER_BUSY.add(c.id);botPaintCard(c);
+  try{const b=await flyerPdfBlob(c),path="flyers/"+v.id+".pdf";
+    if(!await storUpload(path,b)){toast("The flyer didn't save. Check your connection and try again.");return false;}
+    const title=flyerTitle(v),f={id:v.id,path:path,title:title,v:flyerLogRecord(v)},L=flyerLogFind(botLogs(),v.id);
+    if(L){Object.assign(L,{names:[title],extra:flyerDayShort(v.date),flyer:f,at:new Date().toISOString(),day:todayStr()});save();}
+    else botLogAdd("flyer",{names:[title],extra:flyerDayShort(v.date),flyer:f});
+    const held=!!(BOT.held&&BOT.held.ids.includes(c.id));FLYER_BUSY.delete(c.id);
+    botCardDone(c,{ok:true,id:v.id,summary:"Saved the flyer “"+title+"” (flyer id "+v.id+")."+
+      (mailIt?" The rep tapped Email it: ask who should get it, then put up propose_email with flyer = "+v.id+".":"")});
+    if(mailIt&&!held)botSend("Email my flyer “"+title+"”.");
+    return true;}
+  catch(e){toast("The flyer didn't save: "+String(e&&e.message||e).slice(0,80));return false;}
+  finally{if(FLYER_BUSY.delete(c.id))botPaintCard(c);}}
+function flyerMailSaved(c){const v=c.v,title=flyerTitle(v);if(BOT.busy){toast("One moment — TQbot is still answering");return;}
+  BOT.notes.push("The rep tapped Email it on the saved flyer “"+title+"” (flyer id "+v.id+"): ask who should get it, then put up propose_email with flyer = "+v.id+".");
+  botSend("Email my flyer “"+title+"”.");}
+/* a saved flyer's PDF in a new tab (the window opens first, so the pop-up blocker lets it through) */
+async function flyerOpenFile(f){if(!f||!f.path)return;const w=window.open("","_blank");if(!w){toast("Allow pop-ups to open the flyer");return;}
+  w.document.write('<p style="font:15px system-ui;padding:24px">Opening the flyer…</p>');
+  try{const b=await storBlob(f.path);if(!b){w.close();toast("That flyer's file isn't there any more");return;}w.location=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));}
+  catch(e){w.close();toast("Couldn't open the flyer");}}
+/* Home › Change it: the saved flyer back on an open card, and TQbot is told which one it is */
+function flyerReopen(r){const f=r&&r.flyer;if(!f||!f.v)return;botToggle(true);if(!botShown())return;
+  const v=Object.assign({},f.v,{note:""});flyerCards(v.id).forEach(o=>{if(o.state==="open")o.state="replaced";});
+  const id="c"+(++BOT.n)+uid();BOT.cards[id]={id:id,tuid:"",tool:"propose_flyer",state:"open",v:v};
+  botSay("bot","Here’s your flyer **"+flyerTitle(v)+"**. Tell me what to change.");BOT.ui.push({k:"card",id:id});
+  BOT.notes.push("I reopened my saved flyer "+v.id+": "+JSON.stringify(flyerForModel(v))+". To change it, call propose_flyer with flyer_id "+v.id+" and every field (these values, with the change).");
+  BOT.scrollEnd=true;botSave();botPaint();flyerThumbSoon(BOT.cards[id]);}
+function flyerFileName(v){const dp=flyerDateParts(v.date);
+  return ("AutoTQ demo day - "+(String(v.place||"").trim()||"flyer")+(dp?" - "+dp.md+" "+dp.yr:"")).replace(/[\\/:*?"<>|#]+/g," ").replace(/\s+/g," ").trim()+".pdf";}
+async function flyerDownload(c){if(flyerMissing(c.v,todayStr()).length){toast("Fill in what's still needed first");return;}if(FLYER_BUSY.has(c.id))return;FLYER_BUSY.add(c.id);toast("Making the PDF…");
+  try{const b=await flyerPdfBlob(c),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=flyerFileName(c.v);document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),60000);}
+  catch(e){toast("The PDF didn't come out: "+String(e&&e.message||e).slice(0,80));}finally{FLYER_BUSY.delete(c.id);}}
 /* panel events: data-bact (its own attribute, so no clash with the app's data-act names) */
 document.addEventListener("click",e=>{
   if(BOT.lon&&e.target&&e.target.closest&&e.target.closest("#tqbot .tqpmain")&&!e.target.closest("[data-bact]")){BOT.lon=false;const bx=document.getElementById("tqbot");if(bx)bx.classList.remove("lon");return;}
@@ -17091,6 +17426,13 @@ document.addEventListener("click",e=>{
   if(a==="mergeok"&&c){botMergeAct(c,"ok");return;}
   if(a==="mergeno"&&c){botMergeAct(c,"no");return;}
   if(a==="litcopy"&&c){navigator.clipboard.writeText(botLitText(c.v)).then(()=>toast("Copied"),()=>toast("Couldn't copy"));return;}
+  if(a==="flyerview"&&c){BOT.view={kind:"flyer",cid:c.id};botViewPaint();return;}
+  if(a==="flyerprint"&&c){flyerPrint(c);return;}
+  if(a==="flyerpdf"&&c){flyerDownload(c);return;}
+  if(a==="flyersave"&&c&&c.state==="open"){flyerSave(c,false);return;}
+  if(a==="flyermail"&&c){if(c.state==="open")flyerSave(c,true);else if(c.state==="saved")flyerMailSaved(c);return;}
+  if(a==="flyerfile"){const L=flyerLogFind(botLogs(),t.dataset.id);if(L)flyerOpenFile(L.flyer);return;}
+  if(a==="flyerno"&&c&&c.state==="open"){botCardDone(c,{ok:false,cancelled:true,note:"The rep chose not to keep this flyer."});return;}
 });
 document.addEventListener("focusin",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot")||t.id==="tqbFind")return;
   if(t.tagName==="TEXTAREA"||(t.tagName==="INPUT"&&(!t.type||t.type==="text"))){const sel=dictSel(t);if(sel)BOT.dictSel=sel;}});
@@ -17098,7 +17440,8 @@ function botGrow(i){i.style.height="auto";i.style.height=Math.min(160,i.scrollHe
 document.addEventListener("input",e=>{const t=e.target;if(!t||!t.closest||!t.closest("#tqbot"))return;
   if(t.id==="tqbIn"){botGrow(t);return;}
   if(t.id==="tqbFind"&&BOT.view){BOT.view.q=t.value;botViewPaint();return;}
-  if(t.dataset.bf&&t.dataset.bc){const c=BOT.cards[t.dataset.bc];if(!c||c.state!=="open")return;c.v[t.dataset.bf]=t.dataset.bf==="state"?t.value.toUpperCase():t.value;
+  if(t.dataset.bf&&t.dataset.bc){const c=BOT.cards[t.dataset.bc];if(!c||c.state!=="open")return;
+    c.v[t.dataset.bf]=t.dataset.bf==="state"?t.value.toUpperCase():t.value;
     if(c.tool==="propose_email")botEmailCheckSoon(c);
     if(t.tagName==="SELECT"||!botMissingSame(c))botPaintCard(c);else botSaveSoon();}});
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="tqbPhoto"){botPhoto(t.files&&t.files[0]);return;}
@@ -17413,6 +17756,8 @@ document.addEventListener("click",e=>{
   if(a==="smsopen"){smsOpen(t.dataset.num);return;}
   if(a==="smsgo"){smsGo();return;}
   if(a==="smspick"){if(logState.sms)logState.sms.key=t.dataset.key;document.querySelectorAll("#smsWho .chip").forEach(x=>x.classList.toggle("on",x.dataset.key===t.dataset.key));return;}
+  if(a==="flyeropen"){const r=botLogs().find(x=>x&&x.id===t.dataset.id);if(r&&r.flyer)flyerOpenFile(r.flyer);return;}
+  if(a==="flyeredit"){const r=botLogs().find(x=>x&&x.id===t.dataset.id);if(r&&r.by===USER)flyerReopen(r);return;}
   if(a==="botwk"){logState.botWk=Math.min(0,(logState.botWk||0)+(+t.dataset.v||0));render();return;}
   if(a.indexOf("tqc")===0&&tqcAct(a,t))return;
   if(a.indexOf("lp")===0&&lpAct(a,t))return;
