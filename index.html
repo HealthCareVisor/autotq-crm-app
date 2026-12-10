@@ -16092,6 +16092,33 @@ function botWhere(){
   if(view==="person"&&curPerson&&person(curPerson)){const p=person(curPerson);return "I'm on the contact page of "+p.name+" (contact id "+p.id+(company(p.cid)?", "+company(p.cid).name:"")+").";}
   if(view==="roster"&&curCompany&&company(curCompany)){const c=company(curCompany);return "I'm on the account page of "+c.name+" (account id "+c.id+", "+typeLabel(c.type)+").";}
   return "";}
+/*BOT-HISTORY*/
+/* every card TQbot put up answers back exactly once (2026-12-08, John Cornejo: five email cards, he saved one and typed a new
+   message; only the four open cards answered, so Anthropic refused the chat — 400 "tool_use ids were found without tool_result
+   blocks" — and every message after that failed the same way). botHeldResults answers each held card (live since 12-09);
+   botMendHistory (2026-12-10) heals chats stored broken before that; crm-bot's mendToolPairs repeats the check on the server. */
+/* the last check before a chat goes out: each tool_use is answered once, first thing, in the next message; answers to nothing are
+   dropped. A chat stored before the fix heals on its next message. answerFor(tool_use_id) gives a lost card's answer if the page has it. */
+function botMendHistory(msgs,answerFor){
+  const out=[];let fixed=0;
+  (msgs||[]).forEach(m=>{
+    const prev=out[out.length-1];
+    if(!m||m.role!=="user"){out.push(m);return;}
+    const uses=prev&&prev.role==="assistant"&&Array.isArray(prev.content)?prev.content.filter(b=>b&&b.type==="tool_use").map(b=>b.id):[];
+    const blocks=typeof m.content==="string"?[{type:"text",text:m.content}]:Array.isArray(m.content)?m.content:[];
+    const got={},rest=[];let bad=0,order=0,seenOther=false;
+    blocks.forEach(b=>{
+      if(b&&b.type==="tool_result"){if(seenOther)order++;if(uses.includes(b.tool_use_id)&&!got[b.tool_use_id])got[b.tool_use_id]=b;else bad++;}
+      else{seenOther=true;rest.push(b);}});
+    const miss=uses.filter(id=>!got[id]);
+    if(!bad&&!miss.length&&!order){out.push(m);return;}
+    fixed+=bad+miss.length+(order?1:0);
+    miss.forEach(id=>{const ans=answerFor?answerFor(id):null;
+      got[id]={type:"tool_result",tool_use_id:id,content:JSON.stringify(ans||{status:"no_answer",note:"The page lost what happened to this. Ask the rep before assuming it was saved or sent."})};});
+    const content=uses.map(id=>got[id]).concat(rest);
+    out.push({role:"user",content:content.length?content:[{type:"text",text:"(no message)"}]});});
+  return {msgs:out,fixed:fixed};}
+/*BOT-HISTORY-END*/
 async function botSend(text,img){
   text=String(text||"").trim();if(!text||BOT.busy)return;botLoad();botVoiceStop();if(DICT.on)try{DICT.rec.stop();}catch(e){}
   const content=[];
@@ -16114,6 +16141,9 @@ async function botRun(){
   try{
     for(let i=0;i<8;i++){
       let r,j={};
+      const mend=botMendHistory(BOT.msgs,id=>{const c=Object.values(BOT.cards).find(x=>x&&x.tuid===id);
+        return !c?null:c.state==="open"?{status:"still_open",note:"The rep hasn't saved this card yet. It stays on screen."}:c.result||null;});
+      if(mend.fixed){console.warn("TQbot: mended",mend.fixed,"tool answer(s) in the chat");BOT.msgs=mend.msgs;}
       try{r=await supa(BOT_FN,{method:"POST",body:JSON.stringify({messages:BOT.msgs,ctx:botCtx()})});j=await r.json().catch(()=>({}));}
       catch(e){r=null;}
       if(!r||!r.ok){const st=r?r.status:0,why=(j&&j.error)||"";
@@ -16680,7 +16710,7 @@ function flyerSaidNow(x,pv,dname,seat){x=x||{};const t=v=>String(v==null?"":v).t
 function flyerEmailNeed(id,logs){return id&&!flyerLogFind(logs,id)?"the flyer saved first (tap Save on its card)":"";}
 /* the cards TQbot is waiting on: each gets exactly one tool_result — open ones via stillOpen(c), done ones their result, and a card that
    stopped being open some other way (replaced) says so; a missing tool_result makes the Messages API refuse the whole chat */
-function botHeldResults(ids,cards,stillOpen){return (ids||[]).map(id=>cards&&cards[id]).filter(c=>c&&c.tuid).map(c=>({type:"tool_result",tool_use_id:c.tuid,
+function botHeldResults(ids,cards,stillOpen){return (ids||[]).map(id=>cards&&cards[id]).filter((c,i,a)=>c&&c.tuid&&a.findIndex(x=>x&&x.tuid===c.tuid)===i).map(c=>({type:"tool_result",tool_use_id:c.tuid,
   content:JSON.stringify(c.state==="open"?stillOpen(c):(c.result||{ok:false,status:c.state||"gone"}))}));}
 /* Max, 2026-12-09: "it shouldn't be boxes like this, it should just prompt them and ask them for pieces of information". A flyer with
    gaps never reaches the screen: TQbot hears what's missing and asks in chat (null = complete, show the card) */
