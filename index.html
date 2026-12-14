@@ -3554,6 +3554,13 @@ function scManrep(u,end){
   const all=Object.values(seen);
   return {ok:all.filter(g=>g.t&&Math.floor((endT-g.t)/86400000)<=(g.active?cfg.active:cfg.every)).length,n:all.length};}
 function scFmt(n){return n==null?"—":String(Math.round(n*10)/10);}
+/* conference leads called (Hannah, 2026-12-09): different people from the conference lists called this week — a call logged in the
+   CRM on a conference list or a conference lead, plus calls kept on the lead itself (Marketing hub) */
+function scConfCalls(u,days){const T=todayStr(),seen={},td={};let calls=0;const CL={};(DB.confLeads||[]).forEach(l=>{if(l&&l.id)CL[l.id]=l;});
+  calActs(u,days[0],days[6]).forEach(a=>{if(!actIsCall(a))return;if(!((a.refId&&CL[a.refId])||a.conf||/^lp_conf/.test(a.listId||"")))return;
+    const k=a.refId||a.pid||a.name||a.id;calls++;seen[k]=1;if(localDay(a.date)===T)td[k]=1;});
+  Object.values(CL).forEach(l=>(l.calls||[]).forEach(c=>{if(c.by!==u||!c.at)return;const d=histDay(c.at);if(d<days[0]||d>days[6])return;if(!seen[l.id]){calls++;seen[l.id]=1;}if(d===T)td[l.id]=1;}));
+  return {n:Object.keys(seen).length,calls:calls,today:Object.keys(td).length};}
 function scState(u,mon){
   const cfg=goalCfg(),T=todayStr(),days=goalDays(mon),plan=goalPlan(u,mon),tally=goalTally(u,mon,"sales");
   const acts=calActs(u,days[0],days[6]),allCalls=acts.filter(actIsCall).length;
@@ -3565,9 +3572,14 @@ function scState(u,mon){
   const tJ=judge.filter(i=>tw(typ[i])>0),oJ=judge.filter(i=>ow(typ[i])>0);
   const dz=cfg.day.zone.mtg,wk=cfg.week.mtg,dOff=cfg.day.office.call[0],eDay=cfg.day.office.email[0];
   const mtg=tally.mtg.reduce((a,b)=>a+b,0),tWeek=W.reduce((s,i)=>s+tw(typ[i]),0),tDue=Math.min(dz[0]*judge.reduce((s,i)=>s+tw(typ[i]),0),wk[0]);
-  const perT=tJ.length?sum(tally.mtg,tJ)/tJ.length:null,perO=oJ.length?sum(tally.call,oJ)/oJ.length:null;
+  /* today only helps (Hannah, 2026-12-09: John C. made 61 calls on a Wednesday and the card read 0 per office day): a day's
+     average takes today in too whenever that raises it */
+  const tI=W.find(i=>days[i]===T),avg=(arr,ix)=>ix.length?sum(arr,ix)/ix.length:null,best=(arr,ix,ok)=>{const a=avg(arr,ix);
+    if(tI==null||ix.includes(tI)||!ok(typ[tI])||!arr[tI])return a;const b=avg(arr,ix.concat([tI]));return a==null||b>a?b:a;};
+  const perT=best(tally.mtg,tJ,t=>tw(t)>0),perO=best(tally.call,oJ,t=>ow(t)>0);
+  const oJn=oJ.length+(tI!=null&&!oJ.includes(tI)&&ow(typ[tI])>0&&tally.call[tI]&&perO>avg(tally.call,oJ)?1:0),tJn=tJ.length+(tI!=null&&!tJ.includes(tI)&&tw(typ[tI])>0&&tally.mtg[tI]&&perT>avg(tally.mtg,tJ)?1:0);
   const call=tally.call.reduce((a,b)=>a+b,0),oWeek=W.reduce((s,i)=>s+(typ[i]===null?1:ow(typ[i])),0),oDue=cfg.week.call/5*judge.reduce((s,i)=>s+ow(typ[i]),0);
-  const mail=rmStats(u,mon),eDue=eDay*judge.length,mr=scManrep(u,days[6]<T?days[6]:T);
+  const mail=rmStats(u,mon),eDue=eDay*judge.length,mr=scManrep(u,days[6]<T?days[6]:T),conf=scConfCalls(u,days);
   /* emails: per day the larger of what the mailbox import found (nightly) and what the rep logged in the CRM, so emails
      logged today count right away instead of waiting for tonight's import (Hannah, 2026-11-16) */
   const crmMail=tally.email.reduce((a,b)=>a+b,0),sent=tally.email.reduce((a,n,i)=>a+Math.max(n,mail?mail.out[i]:0),0);
@@ -3575,13 +3587,15 @@ function scState(u,mon){
     {k:"mtg",label:"Distributor meetings",v:mtg,tgt:tWeek?"/ "+goalRng(Math.min(dz[0]*tWeek,wk[0]),Math.min(Math.max(dz[0],dz[1])*tWeek,wk[1])):"",pct:tWeek?pc(mtg,tDue):null,
       sub:tWeek?pl(Math.ceil(tWeek),"travel day")+" · 12–17 a travel week":"No travel days this week",title:"Visits, trainings and demos with a distributor"},
     {k:"mtgday",label:"Meetings per travel day",v:scFmt(perT),tgt:"/ "+goalRng(dz[0],dz[1]),pct:perT==null?null:Math.round(perT/dz[0]*100),
-      sub:tJ.length?"Average of "+pl(tJ.length,"travel day"):"No travel days yet",title:"Distributor meetings ÷ travel days that are over"},
+      sub:tJn?"Average of "+pl(tJn,"travel day")+(tJn>tJ.length?" with today":""):"No travel days yet",title:"Distributor meetings ÷ travel days that are over"},
     {k:"callday",label:"Distributor calls per office day",v:scFmt(perO),tgt:"/ "+goalUp(dOff),pct:perO==null?null:Math.round(perO/dOff*100),
-      sub:oJ.length?"Average of "+pl(oJ.length,"office day"):"No office days yet",title:"Calls to someone at a distributor ÷ office days that are over"},
+      sub:oJn?"Average of "+pl(oJn,"office day")+(oJn>oJ.length?" with today":""):"No office days yet",title:"Calls to someone at a distributor ÷ office days that are over"},
     {k:"call",label:"Distributor calls this week",v:call,tgt:oWeek?"/ "+Math.round(cfg.week.call*oWeek/5):"",pct:oWeek?pc(call,oDue):null,
       sub:pl(allCalls,"call")+" in all",title:"200 an office week · calls on travel days count too"},
     {k:"email",label:"Outbound emails",v:sent,tgt:"/ "+eDay*5,pct:pc(sent,eDue),
       sub:crmMail+" logged in the CRM · "+(mail?mail.sent+" from the mailbox":"mailbox loading…"),title:"Emails sent to someone outside the company: each day counts the larger of the emails logged in the CRM and the mailbox import (every evening) · 100 a week"},
+    {k:"calls",label:"All calls",v:allCalls,tgt:"",pct:null,sub:"",title:"Every call logged this week: distributors, conference leads, end users, man-reps"},
+    {k:"conf",label:"Conference leads called",v:conf.n,tgt:"",pct:null,sub:pl(conf.calls,"call")+(conf.today?" · "+conf.today+" today":""),title:"Different conference leads called this week, from the conference call lists or a lead's page"},
     {k:"mr",label:"Man-rep contact",v:mr.ok,tgt:"/ "+mr.n,pct:mr.n?pc(mr.ok,mr.n):null,sub:mr.n?"Each one every 2 weeks":"None on file in the territory",title:"Man-reps in the territory called or visited on time"}];
   /* the homepage metrics (Hannah, 2026-11-24): "X / 50 units added to pipeline this week" leads, the pipeline box stays as it was,
      and one Activity card holds everything that used to be its own tile (meetings, meeting days, call days, distributor calls,
@@ -3769,9 +3783,14 @@ function fuSchedule(){clearTimeout(fuPubT);fuPubT=setTimeout(()=>{try{fuPublish(
    total pipeline on the bottom"). Deals count for their Golden Hour sales person (oppGhRep). New pipeline = deals added in the week
    shown (any stage now); To close = open deals whose close date is today … +30 / +60 days (the 60 includes the 30); Total = every
    open deal. Tap → the Pipeline filtered to that rep. */
+/* the day a deal joined the book (Hannah, 2026-12-11): a deal keyed in from a PO after the fact dates from that PO when the PO is
+   earlier, so three Federal Signal POs from Nov 17 / Nov 24 entered on Dec 8 count in November, not as new December pipeline */
+function oppAddDay(o){const d=localDay(o.createdAt);if(!o||o.wonBy!=="po"||!Array.isArray(o.orderIds))return d;
+  const pd=o.orderIds.map(id=>(DB.orders||[]).find(x=>x&&x.id===id)).filter(x=>x&&x.poDate).map(x=>String(x.poDate).slice(0,10)).sort()[0];
+  return pd&&pd<d?pd:d;}
 function scPipe(u,mon){const days=goalDays(mon),T=todayStr(),plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d);},d30=plus(30),d60=plus(60);
   const mine=myOpps().filter(o=>o&&oppGhRep(o)===u),open=mine.filter(oppIsOpen),cd=o=>String(o.closeDate||"").slice(0,10);
-  const added=mine.filter(o=>{const d=localDay(o.createdAt);return d>=days[0]&&d<=days[6];});
+  const added=mine.filter(o=>{const d=oppAddDay(o);return d>=days[0]&&d<=days[6];});
   return {added:added,c30:open.filter(o=>cd(o)>=T&&cd(o)<=d30),c60:open.filter(o=>cd(o)>=T&&cd(o)<=d60),open:open,late:open.filter(oppOverdue).length};}
 function scPipeHTML(u,mon){const p=scPipe(u,mon),amt=l=>fmtK(l.reduce((s,o)=>s+(+o.amount||0),0)),n=(l,w)=>l.length+" "+w+(l.length===1?"":"s");
   const line=(lbl,l,sub,cls)=>'<span class="spl'+(cls||"")+'"><span class="scl">'+lbl+'</span><b class="scv">'+amt(l)+'<small> '+esc(sub)+'</small></b></span>';
@@ -3835,7 +3854,9 @@ function scCloseTarget(weeks,tot){tot=tot||52.14;const w8=tot-4*30.44/7,w=Math.m
 const SC_CLOSE_EARLY=.25; /* Hannah, 2026-11-24 ("closed expectation is too high"): only 25% by month 8, on a steep curve; 75% in the last 4 months */
 /* who closed a PO: the person on the matching Closed Won deal (same customer name, same kit count), else the order's own person /
    territory. Hannah, 2026-11-24: John C.'s 55-kit National Safety (King Co) PO went to the West seat by the distributor's HQ state. */
-function scPoRep(o){const n=orderUnits(o),key=String(o.account||"").toLowerCase().replace(/\b(inc|llc|co|corp|company|the)\b\.?/g,"").replace(/[^a-z0-9 ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
+function scPoRep(o){/* the deal the PO was won on says whose it is (a 2-kit Federal Signal PO was going to Tim's 2-kit MARCH deal) */
+  const lk=(DB.opps||[]).find(x=>x&&Array.isArray(x.orderIds)&&x.orderIds.includes(o.id));if(lk&&oppGhRep(lk))return oppGhRep(lk);
+  const n=orderUnits(o),key=String(o.account||"").toLowerCase().replace(/\b(inc|llc|co|corp|company|the)\b\.?/g,"").replace(/[^a-z0-9 ]/g," ").trim().split(/\s+/).slice(0,2).join(" ");
   if(n&&key){const w=(DB.opps||[]).find(x=>x&&x.stage==="Closed Won"&&(+x.units||0)===n&&(String(x.name||"")+" "+oppAcctLabel(x)).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").includes(key));
    if(w&&oppGhRep(w))return oppGhRep(w);}
   return orderRep(o);}
@@ -3845,13 +3866,13 @@ function scQuota(u){const st0=REP_START[u];if(!st0)return null;const st=st0>SC_C
   /* book of business = AutoTQ units on every deal they've added since their start date (open or won; lost deals drop out);
      it should follow the steady pace (scBobTarget) */
   const bobFrom=st,target=f=>scBobTarget(f*len/7);
-  const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&localDay(o.createdAt)>=st&&localDay(o.createdAt)<=T).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+  const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&oppAddDay(o)>=st&&oppAddDay(o)<=T).sort((a,b)=>oppAddDay(a).localeCompare(oppAddDay(b)));
   const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+(+o.amount||0),0);
   /* closed business = POs: every order with a dollar amount credited to them since the start date (received, invoiced or paid), not loaners, samples or duplicates */
   const pos=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(+o.amount||0)>0&&!["loaner","supplier"].includes(o.status)&&scPoRep(o)===u&&String(o.poDate||"").slice(0,10)>=st&&String(o.poDate||"").slice(0,10)<=T).sort((a,b)=>String(a.poDate).localeCompare(String(b.poDate)));
   const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),offC=Math.max(0,dd(st,SC_CLOSE_FROM)),closeT=f=>Math.min(SC_QUOTA_UNITS,SC_CLOSE_MO*Math.max(0,f*len-offC)/(365.25/12));
   return {len:len,bobFrom:bobFrom,st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null,
-    dl:deals.map(o=>[localDay(o.createdAt),+o.units||0]),pl:pos.map(o=>[String(o.poDate).slice(0,10),orderUnits(o)])};}
+    dl:deals.map(o=>[oppAddDay(o),+o.units||0]),pl:pos.map(o=>[String(o.poDate).slice(0,10),orderUnits(o)])};}
 /* The scorecard card (2026-12-07, Hannah's pick "3b · Pace to goal", Max: "push your best version"). Book of business and Closed on
    POs lead side by side at the same size, each against its pace by today; one calm chip judged on the book as before (On pace 85%+,
    Close to pace 50-84%, Building to pace under 50%; no red, anything short of pace is one amber, --sc-pace); a line that says what
