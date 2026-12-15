@@ -747,7 +747,7 @@ span.gtag{cursor:default}.gtag.on{border-color:var(--st-warn);color:#8a6800;font
 .scctip{position:absolute;z-index:5;pointer-events:none;background:var(--ink);color:#fff;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.35;display:flex;flex-direction:column;gap:3px;min-width:190px;box-shadow:0 12px 28px -12px rgba(26,25,22,.5)}
 .scctip[hidden]{display:none}.scctip b{font-weight:700;margin-bottom:2px}.scctip span{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.78)}.scctip em{font-style:normal;font-weight:700;color:#fff;margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
 .sck{display:inline-block;width:14px;height:0;flex:none;border-top:2.5px solid}.sck.bob{border-color:var(--c)}.sck.bobp{border-top:2px dashed var(--c)}.sck.cl{border-color:#fff}.sck.clp{border-top:2px dashed rgba(255,255,255,.7)}
-.scpstrip{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1.6fr);border-top:1px solid var(--line);background:var(--surface-2)}
+.scpstrip{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr);border-top:1px solid var(--line);background:var(--surface-2)}
 .scpcell{font:inherit;text-align:left;color:var(--ink);background:none;border:0;border-radius:0;padding:14px 20px;min-width:0;display:flex;flex-direction:column;gap:8px}.scpcell+.scpcell{border-left:1px solid var(--line)}
 button.scpcell{cursor:pointer}button.scpcell:hover{background:var(--sunken)}button.scpcell:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .scpu{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}.scpu small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
@@ -757,7 +757,7 @@ button.scpcell{cursor:pointer}button.scpcell:hover{background:var(--sunken)}butt
 .scpap{font-size:18px;font-weight:800;color:var(--ink);margin-left:6px}
 .scpag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}.scpai{display:flex;flex-direction:column;gap:3px;min-width:0}
 .scpai>span:first-child{font-size:11.5px;color:var(--muted);line-height:1.25;min-height:2.5em}.scpai>b{font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}.scpai>b small{font-size:11.5px;font-weight:500;color:var(--muted)}.scpai .gtrk{height:5px}
-@media (max-width:1100px){.scpstrip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.scpstrip .scpa{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media (max-width:1100px){.scpstrip{grid-template-columns:minmax(0,1fr)}.scpstrip .scpa{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
 @media (max-width:820px){.scphero{grid-template-columns:1fr}}
 @media (max-width:640px){.scph{padding:12px 12px 0 6px}.scphero{padding:14px 14px 8px}.scpcell{padding:12px 14px}.scpstrip{grid-template-columns:1fr}.scpstrip .scpcell+.scpcell{border-left:0;border-top:1px solid var(--line)}
   .scpact{margin-left:0;width:100%;justify-content:space-between}.scpact .rabig{flex:1}.scpag{grid-template-columns:repeat(2,minmax(0,1fr))}.scfn{font-size:34px}.scfn small{font-size:13px;margin-left:3px}.scfigs{gap:12px 14px}}
@@ -3607,7 +3607,7 @@ function scState(u,mon){
   const frac=Math.max(1,judge.length)/5,uPct=pc(units,SC_GOAL.units*frac),dPct=pc(dollars,SC_GOAL.dollars*frac);
   const fuPct=null,actT=tiles;
   const actP=actT.filter(x=>SC_ACT_K.includes(x.k)).map(x=>x.pct).filter(p=>p!=null),actPct=actP.length?Math.round(actP.reduce((a,p)=>a+Math.min(100,p),0)/actP.length):null;
-  const four={units:units,dollars:dollars,deals:pp.added.length,uPct:uPct,dPct:dPct,act:actT,actPct:actPct,fuPct:fuPct,open:pp.open,late:pp.late};
+  const four={uShould:SC_GOAL.units*frac,units:units,dollars:dollars,deals:pp.added.length,uPct:uPct,dPct:dPct,act:actT,actPct:actPct,fuPct:fuPct,open:pp.open,late:pp.late};
   const parts=[uPct,actPct].filter(p=>p!=null);
   if(vacant(u))return scInboxState(u,mon,days,mail);
   if(dialAccess(u))return scDialState(u,mon,days);
@@ -3890,21 +3890,20 @@ function scPaceRowHTML(u,s,me){
   let h='<article class="scpcard"><div class="scph"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
    '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+' · '+esc(s.mix)+'</small><small class="sclogd">'+s.logged+' logged '+(cur?'this week · '+s.loggedT+' today':'that week')+'</small></span></button>'+
    '<div class="scpact"><button class="lnk scpgo" data-act="scopen" data-id="'+u+'">'+(me?"My week":"The week")+' '+chev()+'</button>'+scBigBtn(u)+'</div></div>';
-  if(q){const k=q.pct==null?"ok":goalBand(q.pct),hitB=q.should>0&&q.units>=q.should,col=hitB?"var(--st-ok)":"var(--muted)",/* Hannah, 2026-12-09: book of business green (number meter, chart line, chip) once it is at or above pace; gray below */g=Math.round(q.units-q.should),cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
-    const wk=WK+': <b>'+f.units+'</b> of '+SC_GOAL.units+' units added'+(toGo?' · <b>'+toGo+'</b> to go':' · goal met')+'.';
-    const push=g>=0?(me?"You're":esc(nm)+" is")+' <b>'+fu(g)+'</b> units ahead of pace. '+wk:'Adding <b>'+fu(-g)+'</b> units to '+(me?"your":esc(nm)+"’s")+' book reaches pace. '+wk;
-    const fig=(lab,c,num,d,pace,pc)=>'<div class="scfig"><p class="scfl"><i class="scsw" style="--c:'+c+'"></i>'+lab+'</p><div class="scfn">'+fu(num)+'<small>units</small></div>'+
+  /* Hannah, 2026-12-15: no running total on Home. The card leads with AutoTQ units added this week against the 50-a-week goal,
+     starting over every Monday, with its pace by today (50 spread over the weekdays); Closed on POs stays beside it. The book-since-Dec-1
+     number and its chart are off the card, and the chip is judged on this week's units. */
+  if(q){const k=f.uPct==null?"ok":goalBand(f.uPct),hitB=f.units>=SC_GOAL.units,col=hitB?"var(--st-ok)":"var(--muted)",cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
+    const push=WK+': <b>'+f.units+'</b> of '+SC_GOAL.units+' units added'+(toGo?' · <b>'+toGo+'</b> to go':' · goal met')+'.';
+    const fig=(lab,c,num,d,pace,pc,of)=>'<div class="scfig"><p class="scfl"><i class="scsw" style="--c:'+c+'"></i>'+lab+'</p><div class="scfn">'+fu(num)+'<small>'+(of?'/ '+of+' ':'')+'units</small></div>'+
      '<p class="scfd">'+fmtK(d)+' · pace by today <b>'+fu(pace)+'</b></p><span class="scfm" style="--c:'+c+'" role="img" aria-label="'+(pc==null?"No pace yet":pc+"% of the pace")+'"><i style="width:'+w(pc)+'%"></i></span>'+
      '<p class="scfp">'+(pc==null?"—":pc+"% of pace")+'</p></div>';
-    h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Book of business",col,q.units,q.dollars,q.should,q.pct)+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
-     '<span class="scpchip'+(hitB?" hit":"")+'" title="Judged on book of business against its pace today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
-     '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added since '+goalMD(q.st)+' · book pace '+SC_BOB_WK+' units a week · '+SC_MONTHS+'-month window · quota '+fu(SC_QUOTA_UNITS)+' units ($750k) closed by '+goalMD(q.end)+', '+q.end.slice(0,4)+'</p>'+
-     /* Hannah, 2026-12-09: the help button shows for everyone, on pace or not (follow-ups and accounts to work) */'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me close more units":"Help "+esc(nm)+" close more units")+' '+chev()+'</button>'+'</div>'+
-     '<div class="scpch" data-u="'+u+'" style="--c:'+col+'"></div></div>';}
+    h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Units added "+wkw,col,f.units,f.dollars,f.uShould,f.uPct,SC_GOAL.units)+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
+     '<span class="scpchip'+(hitB?" hit":"")+'" title="Judged on AutoTQ units added '+wkw+' against the pace by today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
+     '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added '+wkw+' · goal '+SC_GOAL.units+' a week, starts over every Monday · closed on POs since '+goalMD(q.st)+'</p>'+
+     /* Hannah, 2026-12-09: the help button shows for everyone, on pace or not (follow-ups and accounts to work) */'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me close more units":"Help "+esc(nm)+" close more units")+' '+chev()+'</button>'+'</div></div>';}
   const pl=(lbl,l,sub,tot)=>'<span class="scpgi'+(tot?" tot":"")+'"><span>'+lbl+'</span><b>'+amt(l)+'<small>'+esc(sub)+'</small></b></span>';
-  h+='<div class="scpstrip"><button class="scpcell" data-act="pipef" data-k="rep" data-v="'+u+'" title="Units on deals added '+wkw+' where '+esc(t.name)+' is the Golden Hour sales person. Goal: 50 a week. Tap for the Pipeline.">'+
-   '<span class="scl">AutoTQ units added to pipeline '+wkw+'</span><b class="scpu">'+f.units+'<small> / '+SC_GOAL.units+'</small></b><span class="gtrk '+(f.units>=SC_GOAL.units?"g":"")+'"><i style="width:'+w(f.units/SC_GOAL.units*100)+'%"></i></span>'+
-   '<small class="scs">'+n(p.added,"deal")+' added '+wkw+(toGo?' · <b>'+toGo+' to go</b>':'')+'</small></button>'+
+  h+='<div class="scpstrip">'+
    '<button class="scpcell" data-act="pipef" data-k="rep" data-v="'+u+'" title="Deals where '+esc(t.name)+' is the Golden Hour sales person. New pipeline: deals added '+wkw+'. To close: open deals with a close date in the next 30 / 60 days (60 includes the 30). Total: every open deal. Tap for the Pipeline.">'+
    '<span class="scl">Pipeline</span><span class="scpg">'+pl("New pipeline",p.added,n(p.added,"deal"))+pl("Total pipeline",p.open,p.open.length+" open"+(p.late?" · "+p.late+" past close":""),1)+
    pl("To close · next 30 days",p.c30,n(p.c30,"deal"))+pl("To close · next 60 days",p.c60,n(p.c60,"deal"))+'</span></button>'+
