@@ -12000,6 +12000,23 @@ function poLineSku(l){
 }
 /* "2349527 - OP" (Federal Signal prints the PO number with a document-type code) → "2349527"; only a trailing 1–3 letter code after a digit */
 function poNumClean(s){s=String(s||"").trim();const m=s.match(/^(.*\d)\s*-\s*[A-Za-z]{1,3}$/);return m?m[1].trim():s;}
+/* the carrier account a PO says to ship on (Max, 2026-12-15: "trace through the PO if they attach any information regarding their
+   UPS account or carrier account that we can tie to the order"). "365-644" and "985V5A" are UPS (6), 9 digits is FedEx. */
+function carrierAcct(v){return String(v||"").toUpperCase().replace(/[^A-Z0-9]+/g,"");}
+function carrierOf(acct,said){if(said==="UPS"||said==="FedEx")return said;const a=carrierAcct(acct);return /^\d{9}$/.test(a)?"FedEx":/^[A-Z0-9]{6}$/.test(a)?"UPS":a?"other":"";}
+const PO_CARRIER_KEYS=["shipAcct","shipAcctCarrier","shipAcctZip","shipAcctKind","shipAcctText","freightPayer"];
+function poCarrier(po){
+  po=po||{};const a=carrierAcct(po.ship_account),z=String(po.ship_account_zip||"").replace(/\D/g,"").slice(0,5);
+  return {shipAcct:a,shipAcctCarrier:a?carrierOf(a,po.ship_account_carrier):"",shipAcctZip:a&&z.length===5?z:"",
+    shipAcctKind:a?(po.ship_account_kind==="third_party"?"thirdparty":po.ship_account_kind==="collect"?"receiver":""):"",
+    shipAcctText:String(po.ship_account_text||"").trim().slice(0,220),freightPayer:a?"them":(po.freight_payer||"")};}
+/* only blanks are filled; details read for one account never land on a different one somebody typed */
+function poTakeCarrier(o,po){
+  const m=poCarrier(po),had=carrierAcct(o.shipAcct);
+  if(had&&m.shipAcct&&had!==m.shipAcct)return "differs";
+  if(had&&!m.shipAcct)return "";
+  PO_CARRIER_KEYS.forEach(k=>{if(!o[k]&&m[k])o[k]=m[k];});
+  return m.shipAcct?"found":"";}
 function poScanToOrder(po){
   const addr=a=>{a=a||{};return {name:a.name||"",attn:a.attn||"",street:a.street||"",street2:a.street2||"",city:a.city||"",state:String(a.state||"").toUpperCase(),zip:a.zip||"",phone:""};};
   const lines=(po.lines||[]).filter(l=>+l.qty>0);
@@ -12017,7 +12034,7 @@ function poScanToOrder(po){
   return {poNo:poNumClean(po.po_number),poDate:/^\d{4}-\d{2}-\d{2}$/.test(po.po_date||"")?po.po_date:"",
     contactName:po.contact_name||"",contactEmail:String(po.contact_email||"").toLowerCase(),contactPhone:po.contact_phone||"",
     payTerms:po.payment_terms||"",shipVia:String(po.ship_via||"").trim(),freightTerms:String(po.freight_terms||"").trim(),
-    shipAcct:String(po.ship_account||"").trim(),shipTo:addr(po.ship_to),billTo:addr(po.bill_to),items:items,
+    ...poCarrier(po),shipTo:addr(po.ship_to),billTo:addr(po.bill_to),items:items,
     amount:Math.round((+po.total>0?+po.total:sum)*100)/100,flags:flags};
 }
 /* website checkout orders carry a generated number (PO-YYYYMMDD-…); loaners, $0 units and those have no customer PO PDF */
@@ -12087,7 +12104,8 @@ async function poScanFile(f){
   }catch(e){return {error:String(e&&e.message||e)};}
 }
 function poFillBlanks(o,m,po){
-  ["contactName","contactEmail","contactPhone","payTerms","shipVia","freightTerms","shipAcct"].forEach(k=>{if(!o[k]&&m[k])o[k]=m[k];});
+  ["contactName","contactEmail","contactPhone","payTerms","shipVia","freightTerms"].forEach(k=>{if(!o[k]&&m[k])o[k]=m[k];});
+  poTakeCarrier(o,po);if(po.freight_payer!=null)o.carrierAt=new Date().toISOString();
   if(!o.shipTo&&m.shipTo.street)o.shipTo=m.shipTo;
   if(!o.billTo&&m.billTo.street)o.billTo=m.billTo;
   if(!(o.items||[]).length&&m.items.length)o.items=m.items;
@@ -12125,7 +12143,8 @@ async function invScanFiles(files){
       const rec={id:id,addedBy:USER,addedAt:new Date().toISOString(),src:"pdf",status:"queue",file:path,fname:f.name,
         account:acct||meta.account||f.name.replace(/\.pdf$/i,""),poNo:(m&&m.poNo)||meta.poNo||"",poDate:(m&&m.poDate)||meta.poDate||todayStr(),
         items:m?m.items:[],amount:m?m.amount:0,notes:"",qbInv:""};
-      if(m){["contactName","contactEmail","contactPhone","payTerms","shipVia","freightTerms","shipAcct"].forEach(k=>{if(m[k])rec[k]=m[k];});
+      if(m){["contactName","contactEmail","contactPhone","payTerms","shipVia","freightTerms"].concat(PO_CARRIER_KEYS).forEach(k=>{if(m[k])rec[k]=m[k];});
+        if(sc.po.freight_payer!=null)rec.carrierAt=rec.addedAt;
         if(m.shipTo.street)rec.shipTo=m.shipTo;if(m.billTo.street)rec.billTo=m.billTo;
         rec.scan=sc.po;rec.scanAt=rec.addedAt;rec.scanBy=USER;rec.scanFlags=m.flags;}
       else rec.scanFlags=["couldn't read the PDF — open it and fill the order in"+(sc.error?" ("+sc.error+")":"")];
@@ -14803,9 +14822,54 @@ function upsRatesPaint(){
     let r=null;if(S.rates)r=code===UPS_CHEAP?S.rates.find(x=>UPS_SHIPPABLE.includes(x.code)):S.rates.find(x=>x.code===code);
     btn.textContent=r?base+" · "+fmtC(r.cost):base;});
 }
-function upsBillGuess(o){const a=String(o.shipAcct||"").trim().toUpperCase(),how=(String(o.shipVia||"")+" "+String(o.freightTerms||"")).toLowerCase();
-  if(/^[A-Z0-9]{6}$/.test(a)&&!/fedex/.test(how))return {type:/third/.test(how)?"thirdparty":"receiver",account:a,zip:""};
-  return {type:"shipper",account:"",zip:""};}
+function upsBillGuess(o){
+  const a=carrierAcct(o.shipAcct),how=(String(o.shipVia||"")+" "+String(o.freightTerms||"")).toLowerCase(),said=o.shipAcctCarrier||(/fedex/.test(how)?"FedEx":"");
+  if(!/^[A-Z0-9]{6}$/.test(a)||carrierOf(a,said)!=="UPS")return {type:"shipper",account:"",zip:""};
+  /* collect = the account of whoever receives the box; a drop ship to somebody else on the buyer's account is third party */
+  const to=poCoKey((o.shipTo||{}).name),by=poCoKey(o.account),drop=!!to&&!!by&&!to.startsWith(by)&&!by.startsWith(to);
+  /* the PO's ZIP for the account isn't where the box goes, so the account isn't the receiver's (Safety Products 509892: "collect", ZIP 33803) */
+  const tz=String((o.shipTo||{}).zip||"").replace(/\D/g,"").slice(0,5),away=!!o.shipAcctZip&&!!tz&&o.shipAcctZip!==tz;
+  return {type:away||/third/.test(how)?"thirdparty":o.shipAcctKind||(/collect/.test(how)?"receiver":drop?"thirdparty":"receiver"),account:a,zip:o.shipAcctZip||""};}
+/* ---- "Who pays the shipping" reads the PO itself: what it says, in its own words, and the account it names ---- */
+function upsCarrierOrder(o){return shipGroup(o).find(x=>carrierAcct(x.shipAcct))||shipGroup(o).find(x=>x.freightPayer)||o;}
+function upsPastAcct(o){const k=poCoKey(o.account);if(!k)return null;const mine=shipGroup(o).map(x=>x.id);
+  return (DB.orders||[]).filter(x=>!mine.includes(x.id)&&poCoKey(x.account)===k&&carrierOf(x.shipAcct,x.shipAcctCarrier)==="UPS").sort((a,b)=>String(b.poDate||"").localeCompare(String(a.poDate||"")))[0]||null;}
+function upsPoNoteHTML(o){
+  const S=logState.ups||{},x=upsCarrierOrder(o),a=carrierAcct(x.shipAcct),car=a?carrierOf(a,x.shipAcctCarrier):"",q=x.shipAcctText?' <span style="color:var(--muted)">“'+esc(x.shipAcctText)+'”</span>':'';
+  const box=(t,warn)=>'<div class="card" style="padding:10px 12px;margin:0 0 8px;font-size:13px'+(warn?';border-left:4px solid var(--warn-t,#a15c00)':'')+'">'+t+'</div>';
+  const past=a?null:upsPastAcct(o),again=past?' PO '+esc(past.poNo||"—")+' shipped on their UPS account <b>'+esc(carrierAcct(past.shipAcct))+'</b>. <button class="pill" data-act="upspast" data-id="'+past.id+'">Use it</button>':'';
+  if(S.poBusy)return box('Reading the PO for their carrier account…');
+  if(S.poDiffers)return box('This order has account <b>'+esc(a)+'</b>, but the PO says <b>'+esc(S.poDiffers)+'</b>. Check the PO before you make the label.',1);
+  if(a&&car==="UPS")return box('<b>PO '+esc(x.poNo||"—")+': bill UPS account '+esc(a)+'</b>'+(x.shipAcctZip?' (ZIP '+esc(x.shipAcctZip)+')':'')+q);
+  if(a)return box('<b>The PO gives '+(car==="FedEx"?'a FedEx account, ':'a carrier account, ')+esc(a)+'.</b> It can’t go on a UPS label.'+q,1);
+  if(x.freightPayer==="them")return box('<b>The PO says to ship on their account but doesn’t give the number.</b>'+q+again,1);
+  if(x.freightPayer==="us")return box('The PO has us pay the shipping.'+q);
+  if(S.poErr)return box('Couldn’t read the PO for a carrier account ('+esc(S.poErr)+'). Open it and check.'+again,1);
+  if(x.carrierAt)return box('No carrier account on the PO.'+again);
+  return again?box(again.trim()):!shipGroup(o).some(y=>y.file)&&o.status!=="loaner"?box('No PO PDF on this order, so it couldn’t be checked for a carrier account.'):'';
+}
+function upsBillPaint(){const S=logState.ups;if(!S)return;
+  document.querySelectorAll('#upBill .qchip').forEach(b=>b.classList.toggle("on",b.dataset.v===S.bill.type));
+  const w=document.getElementById("upBillAcct"),a=document.getElementById("upAcct"),z=document.getElementById("upAcctZip");
+  if(w)w.style.display=S.bill.type==="shipper"?"none":"flex";if(a)a.value=S.bill.account||"";if(z)z.value=S.bill.zip||"";}
+function upsBillSet(o,x){const S=logState.ups,b=upsBillGuess(x);if(!S||b.type==="shipper")return;
+  if(b.type==="receiver"&&!b.zip)b.zip=(val("upZip")||String((o.shipTo||{}).zip||"")).replace(/\D/g,"").slice(0,5);
+  S.bill=b;upsBillPaint();}
+function upsPoNotePaint(o){const el=document.getElementById("upPoNote");if(el)el.innerHTML=upsPoNoteHTML(o);}
+async function upsPoCheck(o){
+  const S=logState.ups,todo=shipGroup(o).filter(x=>x.file&&!x.carrierAt);if(!S||!todo.length)return;
+  S.poBusy=true;upsPoNotePaint(o);
+  for(const x of todo){
+    const bl=await storBlob(x.file),sc=bl?await poScanFile(new File([bl],x.fname||"PO.pdf",{type:"application/pdf"})):{error:"the PDF didn’t download"};
+    const y=orderById(x.id);if(!y)continue; /* a sync may have swapped the record while the PDF was read */
+    if(!sc.po||sc.po.freight_payer==null){S.poErr=sc.error||"the reader is out of date";continue;}
+    if(poTakeCarrier(y,sc.po)==="differs"){S.poDiffers=poCarrier(sc.po).shipAcct;continue;}
+    y.carrierAt=new Date().toISOString();save();
+  }
+  S.poBusy=false;if(logState.ups!==S)return;
+  if(!S.billTouched&&S.bill.type==="shipper")upsBillSet(o,upsCarrierOrder(orderById(o.id)||o));
+  upsPoNotePaint(orderById(o.id)||o);
+}
 /* UPS takes 10 digits and the bridge keeps the LAST 10, so "301-740-3390 x36" went out as 1740339036 (Rescue One, 2026-12-04).
    The extension comes off before the number goes on a label. */
 function upsPhoneMain(v){return String(v||"").replace(/\s*[,;]?\s*(?:x|ext\.?|extension|#)\s*\d{1,6}\s*$/i,"").trim();}
@@ -14819,7 +14883,7 @@ function formUpsShip(oid){
   if(!t.phone&&o.contactPhone)t.phone=o.contactPhone;
   t.phone=upsPhoneMain(t.phone);
   const mem=upsBoxMem(),units=grp?upsUnits(gItems):upsUnits(o);
-  const bill=upsBillGuess(o);if(bill.type!=="shipper")bill.zip=String(t.zip||"").replace(/\D/g,"").slice(0,5);
+  const bill=upsBillGuess(upsCarrierOrder(o));if(bill.type==="receiver"&&!bill.zip)bill.zip=String(t.zip||"").replace(/\D/g,"").slice(0,5);
   logState.ups={oid:o.id,svc:upsSvcGuess(o),bill:bill};
   const S=logState.ups,lbl=x=>'<label class="fl">'+x+'</label>',opt=' <span style="font-weight:400;color:var(--hint)">optional</span>';
   const inp=(id,v,ph,st)=>'<input class="f" id="'+id+'" autocomplete="off" value="'+esc(v==null?"":v)+'" placeholder="'+esc(ph||"")+'"'+(st?' style="'+st+'"':'')+'>';
@@ -14851,6 +14915,7 @@ function formUpsShip(oid){
    '<h3 class="sech" style="margin:16px 0 2px">Boxes <span style="font-weight:400;font-size:12.5px;color:var(--hint)">— pack first, then weigh each box</span></h3>'+
    '<div id="upBoxes">'+upsBoxesHTML()+'</div>'+
    '<h3 class="sech" style="margin:16px 0 6px">Who pays the shipping</h3>'+
+   '<div id="upPoNote">'+upsPoNoteHTML(o)+'</div>'+
    '<div id="upBill" style="display:flex;gap:6px;flex-wrap:wrap">'+UPS_BILLS.map(b=>'<button class="qchip'+(S.bill.type===b[0]?" on":"")+'" data-act="upsbill" data-v="'+b[0]+'">'+esc(b[1])+'</button>').join("")+'</div>'+
    '<div id="upBillAcct" style="display:'+(S.bill.type==="shipper"?'none':'flex')+';gap:10px;flex-wrap:wrap">'+
     '<div>'+lbl('Their UPS account #')+inp("upAcct",S.bill.account,"6 characters","width:150px;text-transform:uppercase")+'</div>'+
@@ -14862,7 +14927,7 @@ function formUpsShip(oid){
    '<label style="display:flex;gap:8px;align-items:center;margin:14px 0 0;font-size:13px;color:var(--muted)"><input type="checkbox" id="upTest"> Test label — UPS test system, nothing is charged and the order isn’t changed</label>'+
    '<button class="btn coral block" data-act="upscreate" data-id="'+o.id+'" style="margin-top:12px">Create UPS label</button>'+
    '<p style="font-size:12.5px;color:var(--hint);margin:8px 0 0">The label opens ready to print (4 × 6). Tracking, ship date and cost go on the order and it’s marked shipped.</p>');
-  setTimeout(upsRatesLoad,60);
+  setTimeout(upsRatesLoad,60);upsPoCheck(o);
 }
 function upsBoxEst(items){let kits=0,other=0;Object.keys(items||{}).forEach(k=>{const q=+items[k]||0;if(isKitSku(k)||/demo/i.test(k))kits+=q;else other+=q;});
   return kits+other?Math.ceil((kits*1.4+other*0.3+0.6)*10)/10:"";} /* a kit ≈1.4 lb boxed, an accessory ≈0.3 lb, plus the carton */
@@ -14933,6 +14998,9 @@ async function upsCreate(oid){
   const o=orderById(oid),b=upsGather(oid);if(!o||!b)return;
   const p=upsProblems(b);if(p.length){toast("Still needed: "+p.join(", "));return;}
   if(upsIsFedex(o)&&!b.test&&!confirm("The PO says "+o.shipVia+". Make a UPS label anyway?"))return;
+  if(!b.test&&b.bill.type==="shipper"){const x=upsCarrierOrder(o),S=logState.ups||{};
+    if(S.poBusy&&!confirm("The PO is still being read for their carrier account.\n\nMake the label now and charge Golden Hour?"))return;
+    if((carrierAcct(x.shipAcct)||x.freightPayer==="them")&&!confirm("The PO says to ship on their account"+(x.shipAcct?" ("+carrierOf(x.shipAcct,x.shipAcctCarrier)+" "+carrierAcct(x.shipAcct)+")":"")+".\n\nCharge Golden Hour anyway?"))return;}
   const pk=upsPackIssues();if(pk.length&&!b.test&&!confirm("The boxes don't match the order:\n"+pk.join("\n")+"\n\nMake the label anyway?"))return;
   const SB=(logState.ups&&logState.ups.boxes||[]).map(x=>Object.assign({},x,{items:Object.assign({},x.items)}));
   let auto=!b.test&&!!LABEL_AUTOPRINT[USER];
@@ -17970,7 +18038,8 @@ document.addEventListener("click",e=>{
   if(a==="upsrates"){upsRatesLoad();return;}
   if(a==="upsboxadd"){const S=logState.ups;if(S&&S.boxes){const L=S.boxes[S.boxes.length-1]||{};S.boxes.push({weight:"",l:L.l||"",w:L.w||"",h:L.h||"",items:{},auto:true});upsBoxesRedraw();}return;}
   if(a==="upsboxdel"){const S=logState.ups;if(S&&S.boxes&&S.boxes.length>1){S.boxes.splice(+t.dataset.i,1);upsBoxesRedraw();}return;}
-  if(a==="upsbill"){const S=logState.ups;if(S){S.bill.type=t.dataset.v;document.querySelectorAll('#upBill .qchip').forEach(b=>b.classList.toggle("on",b.dataset.v===S.bill.type));const w=document.getElementById("upBillAcct");if(w)w.style.display=S.bill.type==="shipper"?"none":"flex";const z=document.getElementById("upAcctZip");if(z&&!z.value)z.value=val("upZip").replace(/\D/g,"").slice(0,5);}return;}
+  if(a==="upspast"){const S=logState.ups,x=orderById(id);if(S&&x){const o=orderById(S.oid);S.billTouched=true;upsBillSet(o,Object.assign({},x,{shipTo:o.shipTo,account:o.account}));toast("Billing their UPS account "+carrierAcct(x.shipAcct)+" — check the ZIP");}return;}
+  if(a==="upsbill"){const S=logState.ups;if(S){S.billTouched=true;S.bill.type=t.dataset.v;document.querySelectorAll('#upBill .qchip').forEach(b=>b.classList.toggle("on",b.dataset.v===S.bill.type));const w=document.getElementById("upBillAcct");if(w)w.style.display=S.bill.type==="shipper"?"none":"flex";const z=document.getElementById("upAcctZip");if(z&&!z.value&&S.bill.type==="receiver")z.value=val("upZip").replace(/\D/g,"").slice(0,5);}return;}
   if(a==="upscreate"){upsCreate(id);return;}
   if(a==="upslabel"){e.stopPropagation();upsLabelOpen(id);return;}
   if(a==="upsvoid"){e.stopPropagation();upsVoid(id);return;}
