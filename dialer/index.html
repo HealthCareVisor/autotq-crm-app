@@ -14926,13 +14926,17 @@ function upsLabelDoc(imgs,title,note){
 }
 function upsBridge(body){return supa("/functions/v1/ups-bridge",{method:"POST",body:JSON.stringify(body)}).then(async r=>{
   const j=await r.json().catch(()=>null);if(!r.ok||!j||!j.ok)throw new Error((j&&j.error)||("the UPS bridge answered "+r.status));return j;});}
+/* these people's labels print by themselves on the office Rollo (job "AutoTQ Rollo auto-print" on Max's PC, rollo_autoprint.py),
+   so making a label opens no window (Max, 2026-12-15). Test labels, and a label that didn't save to storage, still open one. */
+const LABEL_AUTOPRINT={max:1};
 async function upsCreate(oid){
   const o=orderById(oid),b=upsGather(oid);if(!o||!b)return;
   const p=upsProblems(b);if(p.length){toast("Still needed: "+p.join(", "));return;}
   if(upsIsFedex(o)&&!b.test&&!confirm("The PO says "+o.shipVia+". Make a UPS label anyway?"))return;
   const pk=upsPackIssues();if(pk.length&&!b.test&&!confirm("The boxes don't match the order:\n"+pk.join("\n")+"\n\nMake the label anyway?"))return;
   const SB=(logState.ups&&logState.ups.boxes||[]).map(x=>Object.assign({},x,{items:Object.assign({},x.items)}));
-  const w=window.open("","_blank");
+  let auto=!b.test&&!!LABEL_AUTOPRINT[USER];
+  let w=auto?null:window.open("","_blank");
   if(w)w.document.write('<p style="font:15px system-ui,sans-serif;padding:24px">Making the UPS label…</p>');
   const btn=document.querySelector('[data-act="upscreate"]');const reset=()=>{if(btn){btn.disabled=false;btn.textContent="Create UPS label";}};
   if(btn){btn.disabled=true;btn.textContent="Making the label…";}
@@ -14943,6 +14947,7 @@ async function upsCreate(oid){
   if(!b.test){
     for(const l of (j.labels||[]))if(!l.path&&l.b64){const path="labels/"+o.id+"_"+l.tracking+".gif";
       const bin=Uint8Array.from(atob(l.b64),c=>c.charCodeAt(0));if(await storUpload(path,new Blob([bin],{type:"image/gif"})))l.path=path;}
+    if(auto&&!((j.labels||[]).length&&j.labels.every(l=>l.path))){auto=false;w=window.open("","_blank");}
     const now=new Date().toISOString();
     o.shipTo=Object.assign({},o.shipTo||{},b.shipTo,{residential:b.residential});
     o.shipCarrier="UPS";o.shipTracking=j.tracking;o.shipTrackings=j.trackings;o.shipDate=todayStr();o.shipService=j.service;
@@ -14958,7 +14963,7 @@ async function upsCreate(oid){
   }else reset();
   const note=(b.test?"TEST label — UPS test system, not a real shipment · ":"")+j.service+(j.pickNote?" ("+j.pickNote+")":"")+" · "+(j.trackings||[j.tracking]).join(", ")+(cost!=null?" · "+fmtC(cost):" · billed to "+j.billedTo);
   if(w){w.document.open();w.document.write(upsLabelDoc((j.labels||[]).map(l=>"data:image/gif;base64,"+l.b64),"UPS label — "+(shortAcct(o.account)||""),note));w.document.close();}
-  toast((b.test?"Test label made — ":"Label made — ")+j.tracking+(cost!=null?" · "+fmtC(cost):"")+(w?"":" · allow pop-ups, then press UPS label to print"));
+  toast((b.test?"Test label made — ":"Label made — ")+j.tracking+(cost!=null?" · "+fmtC(cost):"")+(auto?" · printing on the Rollo":w?"":" · allow pop-ups, then press UPS label to print"));
 }
 async function upsLabelOpen(oid){
   const o=orderById(oid),L=o&&o.upsLabel;if(!L)return;
