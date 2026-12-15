@@ -13058,7 +13058,7 @@ function packingSlipHTML(s){
   const rows=(items.length?items:[{sku:"1000-0005-TQ",qty:""}]).map(it=>{const k=tqSku(it.sku),th=THUMB_FILE[k];
     return '<tr><td><div class="pn">'+(th?'<img src="'+assetUrl(th)+'" alt="">':'<span class="ph"></span>')+'<span><b contenteditable>'+esc(skuNice(k))+'</b><small contenteditable>'+esc(SKU_NICE[k]?k:(it.sku||""))+'</small></span></div></td>'+
       '<td class="desc" contenteditable>'+esc(SKU_DESC[k]||skuLabel(k)||"")+'</td><td class="r qty" contenteditable>'+(+it.qty||"")+'</td></tr>';}).join("");
-  const note=loaner?"Demo unit — provided at no charge.":(o.notes&&/blind|drop.?ship|lift ?gate|residential|appt/i.test(o.notes)?o.notes:"");
+  const note=loaner?"Demo unit — provided at no charge.":(o.slipNote||""); /* never the order's internal notes (Max, 2026-12-15) */
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Packing Slip — PO '+esc(s.poNo||o.poNo||"")+' — '+esc(shortAcct(s.account||o.account)||"")+'</title><style>'+
   '@font-face{font-family:"Inter";src:url('+assetUrl("inter-latin.woff2")+') format("woff2");font-weight:100 900;font-style:normal}'+
   ':root{--ink:#14181c;--gray:#5c6670;--faint:#9aa3ab;--line:#e7e3dd;--card:#f7f5f2;--coral:#e8402e}'+
@@ -13138,7 +13138,7 @@ function marchSlipHTML(s){
   const pill=s.status==="delivered"?"DELIVERED":s.status==="shipped"?"SHIPPED "+usDate(d):"READY TO SHIP";
   const rows=(items.length?items:[{sku:"1000-0005-TQ",qty:""}]).map(it=>{const k=tqSku(it.sku),th=THUMB_FILE[k];
     return '<div class="ir"><div class="pn">'+(th?'<img src="'+assetUrl(th)+'" alt="">':'<span class="ph"></span>')+'<span><b contenteditable>'+esc(skuNice(k))+'</b><small contenteditable>'+esc((SKU_NICE[k]?k:(it.sku||""))+(SKU_DESC[k]?" · "+SKU_DESC[k]:""))+'</small></span></div><div class="r" contenteditable><b>'+(+it.qty||"")+'</b></div></div>';}).join("");
-  const note=loaner?"Demo unit — provided at no charge.":(o.notes&&/blind|drop.?ship|lift ?gate|residential|appt/i.test(o.notes)?o.notes:"");
+  const note=loaner?"Demo unit — provided at no charge.":(o.slipNote||""); /* never the order's internal notes (Max, 2026-12-15) */
   const kv=(k,v)=>'<div class="kv"><span>'+k+'</span>'+(v?'<b contenteditable>'+esc(v)+'</b>':'<b class="blank" contenteditable></b>')+'</div>';
   const card=(h,c,lines)=>'<div class="card"><h4 style="--k:'+c+'">'+h+'</h4><p contenteditable>'+(lines.length?'<b>'+esc(lines[0])+'</b>'+(lines.length>1?'<br>'+lines.slice(1).map(esc).join("<br>"):''):'—')+'</p></div>';
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>MARCH Packing Slip — PO '+esc(s.poNo||o.poNo||"")+'</title><style>'+
