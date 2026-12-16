@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261216115825";
+const HX_BUILD="20261216123544";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7438,7 +7438,7 @@ function hxPost(p){return {id:p.id,week:p.week||"",slotAt:p.slotAt||"",status:p.
 function hxPosting(){const st=liState();return {poster:LI_POSTER.first,running:st.running||"",err:st.lastError||"",
   days:liSchedule().map(x=>({iso:x.iso,week:x.week,p:x.p&&!x.p.archived?hxPost(x.p):null})),past:hxSafe(()=>liPast().slice(0,8).map(hxPost),[])};}
 function hxCamps(){const per=id=>{const m=TEAM.find(t=>t.id===id),nm=m?m.name:String(id||"");return {id,name:nm,ini:(HX_PEOPLE[id]||[])[2]||initials(nm)};};
-  return mk2Camps().map(c=>({id:c.id,name:c.name||"",st:c.st||"",goal:c.goal||"",run:!!c.run,archived:!!c.archived,mail:c.mail||"",talk:c.talk||[],seen:c.seen||[],last:c.last||null,num:c.num||null,agenda:c.agenda||[],mails:c.mails||[],pub:c.pub||[],people:(c.people||[]).map(per),proof:c.proof||"",
+  return mk2Camps().map(c=>({id:c.id,name:c.name||"",st:c.st||"",goal:c.goal||"",run:!!c.run,archived:!!c.archived,mail:c.mail||"",talk:c.talk||[],seen:c.seen||[],last:c.last||null,num:c.num||null,park:c.park||null,agenda:c.agenda||[],mails:c.mails||[],pub:c.pub||[],people:(c.people||[]).map(per),proof:c.proof||"",
     /* key, owner, due and status feed the Home calendar (2026-12-02); removed steps keep their place so indexes still match */
     next:(c.next||[]).map((x,i)=>{const t=x&&!x.removed?engT(c,x,i):null;return {t:(x&&x.t)||"",done:!!(x&&x.done),key:c.id+"|"+i,owner:t?(t.owner||""):"",due:t?(t.due||""):"",st:t?t.st:"",appr:t?(t.appr||""):"",removed:!t};}),
     lit:mk2LitOf(c.id).filter(l=>["customer","distributor","push"].includes(l.aud)).map(l=>({id:l.id,title:l.title||"",aud:l.aud,st:(MK2_LIT_ST[l.st]||[""])[0],date:l.date||"",n:l.n||1,thumb:l.thumb||"",pdf:l.pdf||"",first:c.first===l.id})),
@@ -7449,7 +7449,7 @@ function hxCamps(){const per=id=>{const m=TEAM.find(t=>t.id===id),nm=m?m.name:St
    in the hub is one mktLib record (kind "run"): the app writes, schedules and follows it (src/runs.ts); these are its reads and writes.
    `archived` {at,by,g,note} on a record puts it in Library > Archive under the line g; nothing is ever deleted. */
 const HX_ARCH=["mktLib","campaigns","ideas","liPosts"],HX_CAMP_OF={"Schools":"camp-schools","Shooting ranges":"camp-ranges","Trainers":"camp-trainers"};
-function hxGone(g){if(g==="Trainers")return true;const c=(DB.mktLib||[]).find(x=>x&&x.id===HX_CAMP_OF[g]);return !!(c&&c.archived);}
+function hxGone(g){if(g==="Trainers")return true;const c=(DB.mktLib||[]).find(x=>x&&x.id===HX_CAMP_OF[g]);return !!(c&&(c.archived||(c.park&&!c.run)));}   /* a parked campaign's cold lists stay out of the way until it is pushed forward */
 function hxRuns(){return mk2Lib("run").filter(r=>r.id&&!r.archived).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));}
 const hxMail=x=>String((x&&x.email)||"").trim().toLowerCase(),hxOkMail=m=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(m);
 /* who a campaign can go to: end users on a conference list (never distributors or people set aside), and the journalists */
@@ -7485,6 +7485,8 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   /* a campaign made in the hub: the whole record, written by the app */
   runSave(rec){if(!pjInner())return false;rec=hxJ(rec);if(!rec||rec.kind!=="run"||!/^run-[\w-]{4,60}$/.test(String(rec.id||""))||!rec.name)return false;return hxWrite(rec);},
   /* the few fields the app keeps current on a running campaign */
+  /* Parked (Max, 2026-12-16): the switch pushes a parked campaign forward (run:true, it shows under Running) or parks it again */
+  park(id,on){if(!pjInner())return false;const c=hxFind(id);if(!c||c.kind!=="camp"||!c.park)return false;const n=JSON.parse(JSON.stringify(c));n.run=!!on;n.parkAt=new Date().toISOString();n.parkBy=USER;return hxWrite(n);},
   campSave(id,patch){if(!pjInner())return false;const c=hxFind(id);if(!c||c.kind!=="camp")return false;patch=hxJ(patch);const n=JSON.parse(JSON.stringify(c));["talk","seen","last"].forEach(k=>{if(patch[k]!==undefined)n[k]=patch[k];});return hxWrite(n);},
   /* someone answered a campaign with "stop" or "no thanks": no hub campaign and no mail merge writes to them again */
   optOut(rows){if(!pjInner())return 0;const have=suppressedSet(),now=new Date().toISOString();let k=0;hxJ(rows).forEach(r=>{const e=hxMail(r);if(!hxOkMail(e)||have.has(e))return;have.add(e);k++;
