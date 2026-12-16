@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261204123900";
+const HX_BUILD="20261216051802";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7388,10 +7388,10 @@ function hxTq(){if(!hxSafe(pjInner,false)||(USER!=="max"&&USER!=="hannah"))retur
   return {runs,props,waiting,replies,crm,brief:brief?{id:brief.id,at:brief.at||"",payload:brief.payload||{}}:null};}
 function hxSnap(){const live=c=>(DB[c]||[]).filter(m=>m&&m.id&&!m.removed),tq=hxSafe(hxTq,null);
   return JSON.stringify({v:1,tqRuns:tq?tq.runs:[],tqProposals:tq?tq.props:[],tqWaiting:tq?tq.waiting:[],tqReplies:tq?tq.replies:[],tqCrm:tq?tq.crm:[],tqBrief:tq?tq.brief:null,tqCrm:tq?tq.crm:[],tqBrief:tq?tq.brief:null,live:true,user:USER,inner:hxSafe(pjInner,false),can:hxSafe(coldCan,false),today:todayStr(),people:HX_PEOPLE,sync:SYNC.state,
-    tasks:hxSafe(hxTasks,[]),waits:hxSafe(hxWaits,{}),done:hxSafe(hxDone,{}),lists:hxSafe(hxLists,[]),per:hxSafe(hxPer,[]),cap:hxSafe(shCap,600),
+    tasks:hxSafe(hxTasks,[]),waits:hxSafe(hxWaits,{}),done:hxSafe(hxDone,{}),lists:hxSafe(()=>hxLists().filter(l=>!hxGone(l.g)),[]),per:hxSafe(hxPer,[]),cap:hxSafe(shCap,600),
     sent:hxSafe(shSent,{all:0,d30:0,days:{}}),conf:hxSafe(shConfPeople,0),rangeApollo:hxSafe(shRangeApollo,0),auto:hxSafe(hxAuto,[]),
     more:hxSafe(()=>shMore().map(m=>({v:m[0],ic:m[1],t:m[2],n:hxSafe(()=>mk2Badge(m[0]),0)})),[]),
-    seo:hxSafe(hxSeo,null),posting:hxSafe(hxPosting,null),spend:hxSafe(hxSpend,null),camps:hxSafe(hxCamps,[]),chat:live("agentChat").sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(-600),mem:live("agentMem"),req:live("agentReq")});}
+    seo:hxSafe(hxSeo,null),posting:hxSafe(hxPosting,null),spend:hxSafe(hxSpend,null),camps:hxSafe(hxCamps,[]),runs:hxSafe(hxRuns,[]),auds:hxSafe(hxAuds,[]),sheets:hxSafe(hxSheets,[]),lib:hxSafe(hxLibrary,[]),archive:hxSafe(hxArchive,[]),chat:live("agentChat").sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(-600),mem:live("agentMem"),req:live("agentReq")});}
 /* one change from a chat card, written into the hub's own records. Returns what Undo needs. An edited email loses its approval:
    changed wording has to be approved again by a person. */
 function hxSpan(t){t.month=t.d0.slice(0,7);t.d1=t.d1&&t.d1>t.d0?t.d1:t.d0;t.span=t.d1!==t.d0?"range":"day";t.when=shFmt(t.d0,{weekday:"short",month:"short",day:"numeric"})+(t.d1!==t.d0?" – "+shFmt(t.d1):"");}
@@ -7436,14 +7436,37 @@ function hxPost(p){return {id:p.id,week:p.week||"",slotAt:p.slotAt||"",status:p.
   text:liText(p),tags:p.hashtags||[],pdf:(p.attachments||[]).length,ext:!!p.external,handoff:p.handoff?p.handoff.at||"":"",edited:!!p.edited,why:p.why||"",
   fails:hxSafe(()=>(p.checks||[]).concat(livChecks(p)).filter(c=>!c.ok).map(c=>c.text),[]),reject:p.rejectReason||"",url:p.postedUrl||"",postedAt:p.postedAt||""};}
 function hxPosting(){const st=liState();return {poster:LI_POSTER.first,running:st.running||"",err:st.lastError||"",
-  days:liSchedule().map(x=>({iso:x.iso,week:x.week,p:x.p?hxPost(x.p):null})),past:hxSafe(()=>liPast().slice(0,8).map(hxPost),[])};}
+  days:liSchedule().map(x=>({iso:x.iso,week:x.week,p:x.p&&!x.p.archived?hxPost(x.p):null})),past:hxSafe(()=>liPast().slice(0,8).map(hxPost),[])};}
 function hxCamps(){const per=id=>{const m=TEAM.find(t=>t.id===id),nm=m?m.name:String(id||"");return {id,name:nm,ini:(HX_PEOPLE[id]||[])[2]||initials(nm)};};
-  return mk2Camps().map(c=>({id:c.id,name:c.name||"",st:c.st||"",goal:c.goal||"",people:(c.people||[]).map(per),proof:c.proof||"",
+  return mk2Camps().map(c=>({id:c.id,name:c.name||"",st:c.st||"",goal:c.goal||"",run:!!c.run,archived:!!c.archived,mail:c.mail||"",talk:c.talk||[],seen:c.seen||[],last:c.last||null,num:c.num||null,agenda:c.agenda||[],mails:c.mails||[],pub:c.pub||[],people:(c.people||[]).map(per),proof:c.proof||"",
     /* key, owner, due and status feed the Home calendar (2026-12-02); removed steps keep their place so indexes still match */
     next:(c.next||[]).map((x,i)=>{const t=x&&!x.removed?engT(c,x,i):null;return {t:(x&&x.t)||"",done:!!(x&&x.done),key:c.id+"|"+i,owner:t?(t.owner||""):"",due:t?(t.due||""):"",st:t?t.st:"",appr:t?(t.appr||""):"",removed:!t};}),
     lit:mk2LitOf(c.id).filter(l=>["customer","distributor","push"].includes(l.aud)).map(l=>({id:l.id,title:l.title||"",aud:l.aud,st:(MK2_LIT_ST[l.st]||[""])[0],date:l.date||"",n:l.n||1,thumb:l.thumb||"",pdf:l.pdf||"",first:c.first===l.id})),
     posts:hxSafe(()=>mk2CampPosts(c).map(p=>({id:p.id,slotAt:p.slotAt||"",title:liTitle(p),status:p.status||"draft"})),[]),
     notes:hxSafe(()=>mk2CampNotes(c).slice(0,60).map(u=>({at:u.at||"",text:u.text||""})),[])}));}
+/* the simple hub (Max, 2026-12-16: "tasks waiting on our approval should literally just be verbiage approval ... it should basically run on
+   its own once the campaign is set up ... we have way too many campaigns"). Home = wording to approve + what is running. A campaign made
+   in the hub is one mktLib record (kind "run"): the app writes, schedules and follows it (src/runs.ts); these are its reads and writes.
+   `archived` {at,by,g,note} on a record puts it in Library > Archive under the line g; nothing is ever deleted. */
+const HX_ARCH=["mktLib","campaigns","ideas","liPosts"],HX_CAMP_OF={"Schools":"camp-schools","Shooting ranges":"camp-ranges","Trainers":"camp-trainers"};
+function hxGone(g){if(g==="Trainers")return true;const c=(DB.mktLib||[]).find(x=>x&&x.id===HX_CAMP_OF[g]);return !!(c&&c.archived);}
+function hxRuns(){return mk2Lib("run").filter(r=>r.id&&!r.archived).sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));}
+const hxMail=x=>String((x&&x.email)||"").trim().toLowerCase(),hxOkMail=m=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(m);
+/* who a campaign can go to: end users on a conference list (never distributors or people set aside), and the journalists */
+function hxAudRows(id){const sup=suppressedSet(),seen=new Set(),out=[],add=(m,name,title,company,state)=>{if(!hxOkMail(m)||sup.has(m)||seen.has(m))return;seen.add(m);out.push({email:m,name:String(name||""),title:String(title||""),company:String(company||""),state:String(state||"")});};
+  const conf=n=>(DB.confLeads||[]).forEach(l=>{if(l&&!l.removed&&(n==="*"||l.conf===n)&&(l.segment==="End User"||!l.segment))add(hxMail(l),l.name,l.title,l.company,l.state);});
+  if(id==="press")(DB.prospects||[]).forEach(p=>{if(p&&!p.removed&&p.camp==="press-hannah")add(hxMail(p),p.name,p.title,p.company||p.org||"","");});
+  else if(id.slice(0,5)==="conf:")conf(id.slice(5));return out;}
+function hxAuds(){const names=[...new Set((DB.confLeads||[]).filter(l=>l&&!l.removed&&l.conf).map(l=>l.conf))];
+  return names.map(n=>({id:"conf:"+n,label:n,n:hxAudRows("conf:"+n).length})).sort((a,b)=>b.n-a.n).concat([{id:"press",label:"Safety and campus journalists",n:hxAudRows("press").length}]).filter(a=>a.n);}
+function hxSheets(){return mk2Lib("lit").filter(l=>+l.rows>0&&l.file&&!l.archived).map(l=>({id:l.id,label:l.title||"",n:+l.rows,file:l.file})).sort((a,b)=>b.n-a.n);}
+function hxLibrary(){return mk2Lib("lit").filter(l=>["customer","distributor","push"].includes(l.aud)&&!l.archived).map(l=>({id:l.id,title:l.title||"",aud:l.aud==="distributor"?"distributor":"customer",st:(MK2_LIT_ST[l.st]||[""])[0],date:l.date||"",n:l.n||1,thumb:l.thumb||"",pdf:l.pdf||"",first:false}))
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.title.localeCompare(b.title));}
+function hxArchive(){const by={};HX_ARCH.forEach(c=>(DB[c]||[]).forEach(r=>{if(!r||!r.id||r.removed||!r.archived)return;const a=r.archived,g=a.g||r.name||"Other",o=by[g]=by[g]||{g,note:"",at:"",n:0,camp:"",back:false,items:[]};
+    if(a.note&&!o.note)o.note=a.note;if(String(a.at||"")>o.at)o.at=String(a.at||"");o.n++;if(c==="mktLib"&&(r.kind==="camp"||r.kind==="run")){o.camp=r.id;o.back=true;}else o.items.push(c==="liPosts"?hxSafe(()=>liTitle(r),"")||"LinkedIn draft":r.name||r.title||r.t||"");if(c==="liPosts")o.back=true;}));
+  return Object.keys(by).map(k=>by[k]).map(o=>Object.assign(o,{items:o.items.filter(Boolean).slice(0,80)})).sort((a,b)=>b.n-a.n||a.g.localeCompare(b.g));}
+const hxFind=id=>(DB.mktLib||[]).find(x=>x&&x.id===String(id)&&!x.removed);
+function hxWrite(rec){rec.updatedAt=new Date().toISOString();rec.updatedBy=USER;put("mktLib",rec);render();return true;}
 const hxJ=x=>typeof x==="string"?JSON.parse(x):JSON.parse(JSON.stringify(x));
 window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   toggle(id){shToggle(String(id));render();},
@@ -7459,6 +7482,20 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   put(coll,rec){if(!/^agent(Chat|Mem|Req)$/.test(coll))return;rec=hxJ(rec);if(!rec||!rec.id)return;put(coll,rec);hxEmit();},
   seoMove(id,status,note){if(!pjInner()||!["proposed","approved","changes","dropped"].includes(status))return false;const m=(DB.seoMoves||[]).find(x=>x&&x.id===String(id));if(!m)return false;
     const n=JSON.parse(JSON.stringify(m)),now=new Date().toISOString();n.status=status;if(note!=null)n.note=String(note).slice(0,600);n.updatedBy=USER;n.updatedAt=now;if(status==="approved"){n.approvedBy=USER;n.approvedAt=now;}put("seoMoves",n);render();return true;},
+  /* a campaign made in the hub: the whole record, written by the app */
+  runSave(rec){if(!pjInner())return false;rec=hxJ(rec);if(!rec||rec.kind!=="run"||!/^run-[\w-]{4,60}$/.test(String(rec.id||""))||!rec.name)return false;return hxWrite(rec);},
+  /* the few fields the app keeps current on a running campaign */
+  campSave(id,patch){if(!pjInner())return false;const c=hxFind(id);if(!c||c.kind!=="camp")return false;patch=hxJ(patch);const n=JSON.parse(JSON.stringify(c));["talk","seen","last"].forEach(k=>{if(patch[k]!==undefined)n[k]=patch[k];});return hxWrite(n);},
+  /* someone answered a campaign with "stop" or "no thanks": no hub campaign and no mail merge writes to them again */
+  optOut(rows){if(!pjInner())return 0;const have=suppressedSet(),now=new Date().toISOString();let k=0;hxJ(rows).forEach(r=>{const e=hxMail(r);if(!hxOkMail(e)||have.has(e))return;have.add(e);k++;
+      put("suppress",{id:e,email:e,reason:"not interested",detail:(String(r.name||e)+" ("+String(r.camp||"Campaign")+"), replied "+String(r.at||now).slice(0,10)+": \""+String(r.said||"").slice(0,200)+"\""),at:now,by:USER});});return k;},
+  audience(id){return pjInner()?JSON.stringify(hxAudRows(String(id))):"[]";},
+  archive(id,note){if(!pjInner())return false;const c=hxFind(id);if(!c||(c.kind!=="camp"&&c.kind!=="run"))return false;const n=JSON.parse(JSON.stringify(c));n.archived={at:new Date().toISOString(),by:USER,g:c.name||"Campaign",note:String(note||"").slice(0,160)};return hxWrite(n);},
+  restore(g){if(!pjInner())return false;const now=new Date().toISOString();let k=0;HX_ARCH.forEach(c=>(DB[c]||[]).slice().forEach(r=>{if(!r||r.removed||!r.archived||(r.archived.g||r.name||"Other")!==String(g))return;
+      const n=JSON.parse(JSON.stringify(r));delete n.archived;if(n.kind==="camp")n.run=true;n.updatedAt=now;n.updatedBy=USER;put(c,n);k++;}));render();return k>0;},
+  /* wording changed by hand in the reader: the page text, its word count and its Google data move together */
+  articleSave(id,d){if(!pjInner())return false;d=hxJ(d);const m=(DB.seoMoves||[]).find(x=>x&&x.id===String(id));if(!m||!m.draft||m.status==="live"||!d||!String(d.html||"").trim()||!String(d.title||"").trim())return false;
+    const n=JSON.parse(JSON.stringify(m)),now=new Date().toISOString();if(!n.draft.html0)n.draft.html0=n.draft.html;n.draft.title=String(d.title).trim().slice(0,160);n.draft.html=String(d.html);n.draft.words=+d.words||n.draft.words;if(d.schema)n.draft.schema=String(d.schema);n.draft.handAt=now;n.draft.handBy=USER;n.updatedAt=now;n.updatedBy=USER;put("seoMoves",n);render();return true;},
   connect(action,tool,key){if(!pjInner())return Promise.reject(new Error("Not allowed"));return supa("/functions/v1/connect",{method:"POST",body:JSON.stringify(action==="list"?{action}:action==="connect"?{action,tool,key}:{action,tool})}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("Couldn't reach Connections ("+r.status+")"));return JSON.stringify(j);});},
   call(fn,body){return supa("/functions/v1/"+fn,{method:"POST",body:typeof body==="string"?body:JSON.stringify(body)});},
   /* TQbot: one tq-run call (start | events | confirm | stop) with the signed-in person's session; the answer comes back as JSON text */
@@ -7508,7 +7545,12 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
     else{const x=c.next[+i];if(!x)return false;x.done=!x.done;x.doneBy=USER;x.doneAt=now;}
     c.updatedAt=now;put("mktLib",c);render();return true;},
   go(v){hxClassic(true);goView(String(v));},
+  /* the browser tab shows how much wording waits */
+  waiting(n){HXS.n=+n||0;hxTitle();},
   on(f){HXS.subs.push(f);return ()=>{HXS.subs=HXS.subs.filter(x=>x!==f);};}};
+function hxTitle(){document.title=(HXS.n?"("+HXS.n+") ":"")+"AutoTQ Marketing";}
+/* the old pages' counter and pop-ups (clicks on the archived campaigns) only run while an old page is open */
+if(APP==="marketing"){const _p=actPing;actPing=function(){if(HXS.classic)return _p();hxTitle();};}
 {const _r=render;render=function(){try{hxColdSync();}catch(e){}const x=_r.apply(this,arguments);try{hxMount();hxEmit();}catch(e){}return x;};}
 /* engine:end */
 /* boot */
