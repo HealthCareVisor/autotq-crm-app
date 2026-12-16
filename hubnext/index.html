@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261216051045";
+const HX_BUILD="20261216051424";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7486,6 +7486,9 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   runSave(rec){if(!pjInner())return false;rec=hxJ(rec);if(!rec||rec.kind!=="run"||!/^run-[\w-]{4,60}$/.test(String(rec.id||""))||!rec.name)return false;return hxWrite(rec);},
   /* the few fields the app keeps current on a running campaign */
   campSave(id,patch){if(!pjInner())return false;const c=hxFind(id);if(!c||c.kind!=="camp")return false;patch=hxJ(patch);const n=JSON.parse(JSON.stringify(c));["talk","seen","last"].forEach(k=>{if(patch[k]!==undefined)n[k]=patch[k];});return hxWrite(n);},
+  /* someone answered a campaign with "stop" or "no thanks": no hub campaign and no mail merge writes to them again */
+  optOut(rows){if(!pjInner())return 0;const have=suppressedSet(),now=new Date().toISOString();let k=0;hxJ(rows).forEach(r=>{const e=hxMail(r);if(!hxOkMail(e)||have.has(e))return;have.add(e);k++;
+      put("suppress",{id:e,email:e,reason:"not interested",detail:(String(r.name||e)+" ("+String(r.camp||"Campaign")+"), replied "+String(r.at||now).slice(0,10)+": \""+String(r.said||"").slice(0,200)+"\""),at:now,by:USER});});return k;},
   audience(id){return pjInner()?JSON.stringify(hxAudRows(String(id))):"[]";},
   archive(id,note){if(!pjInner())return false;const c=hxFind(id);if(!c||(c.kind!=="camp"&&c.kind!=="run"))return false;const n=JSON.parse(JSON.stringify(c));n.archived={at:new Date().toISOString(),by:USER,g:c.name||"Campaign",note:String(note||"").slice(0,160)};return hxWrite(n);},
   restore(g){if(!pjInner())return false;const now=new Date().toISOString();let k=0;HX_ARCH.forEach(c=>(DB[c]||[]).slice().forEach(r=>{if(!r||r.removed||!r.archived||(r.archived.g||r.name||"Other")!==String(g))return;
