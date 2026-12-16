@@ -3603,7 +3603,7 @@ function scState(u,mon){
   /* the homepage metrics (Hannah, 2026-11-24): "X / 50 units added to pipeline this week" leads, the pipeline box stays as it was,
      and one Activity card holds everything that used to be its own tile (meetings, meeting days, call days, distributor calls,
      outbound emails, man-rep contact). 11-24 later: no empty West seat, no weekly-goals line, no follow-ups (band, row or suggestions) on Home. The units goal is paced on the weekdays that are over, like the other standards. */
-  const pp=scPipe(u,mon),units=pp.added.reduce((a,o)=>a+(+o.units||0),0),dollars=pp.added.reduce((a,o)=>a+(+o.amount||0),0);
+  const pp=scPipe(u,mon),units=pp.added.reduce((a,o)=>a+(+o.units||0),0),dollars=pp.added.reduce((a,o)=>a+scPipeVal(o),0);
   const frac=Math.max(1,judge.length)/5,uPct=pc(units,SC_GOAL.units*frac),dPct=pc(dollars,SC_GOAL.dollars*frac);
   const fuPct=null,actT=tiles;
   const actP=actT.filter(x=>SC_ACT_K.includes(x.k)).map(x=>x.pct).filter(p=>p!=null),actPct=actP.length?Math.round(actP.reduce((a,p)=>a+Math.min(100,p),0)/actP.length):null;
@@ -3795,7 +3795,7 @@ function scPipe(u,mon){const days=goalDays(mon),T=todayStr(),plus=n=>{const d=ne
   const mine=myOpps().filter(o=>o&&oppGhRep(o)===u),open=mine.filter(oppIsOpen),cd=o=>String(o.closeDate||"").slice(0,10);
   const added=mine.filter(o=>{const d=oppAddDay(o);return d>=days[0]&&d<=days[6];});
   return {added:added,c30:open.filter(o=>cd(o)>=T&&cd(o)<=d30),c60:open.filter(o=>cd(o)>=T&&cd(o)<=d60),open:open,late:open.filter(oppOverdue).length};}
-function scPipeHTML(u,mon){const p=scPipe(u,mon),amt=l=>fmtK(l.reduce((s,o)=>s+(+o.amount||0),0)),n=(l,w)=>l.length+" "+w+(l.length===1?"":"s");
+function scPipeHTML(u,mon){const p=scPipe(u,mon),amt=l=>fmtK(l.reduce((s,o)=>s+scPipeVal(o),0)),n=(l,w)=>l.length+" "+w+(l.length===1?"":"s");
   const line=(lbl,l,sub,cls)=>'<span class="spl'+(cls||"")+'"><span class="scl">'+lbl+'</span><b class="scv">'+amt(l)+'<small> '+esc(sub)+'</small></b></span>';
   return '<button class="scpipe" data-act="pipef" data-k="rep" data-v="'+u+'" title="Deals where '+esc(teamById(u).name)+' is the Golden Hour sales person. New pipeline: deals added '+(mon===goalMonday()?"this week":"that week")+'. To close: open deals with a close date in the next 30 / 60 days (60 includes the 30). Total: every open deal. Tap for the Pipeline.">'+
    line("New pipeline",p.added,n(p.added,"deal"))+line("To close · next 30 days",p.c30,n(p.c30,"deal"))+line("To close · next 60 days",p.c60,n(p.c60,"deal"))+
@@ -3806,6 +3806,9 @@ function scWeekNavHTML(mon){const cur=goalMonday(),d=goalDays(mon);
    '<button class="ibtn" data-act="scweek" data-v="1" title="Next week" aria-label="Next week"'+(mon>=cur?' disabled':'')+'>'+svg("chevR")+'</button>'+
    (mon!==cur?'<button class="btn sm" data-act="scweek" data-v="0">This week</button>':'')+'</div>';}
 const SC_GOAL={units:50,dollars:19000};
+/* Hannah, 2026-12-15: pipeline on Home is valued at the $380 sell price per AutoTQ unit, not the amount typed on the deal
+   (many are at $544 or $680 list). A deal with no units (brackets, cuff packs) keeps its amount. Closed on POs stays the PO dollars. */
+const SC_SELL=380;function scPipeVal(o){const u=+(o&&o.units)||0;return u>0?u*SC_SELL:(+(o&&o.amount)||0);}
 /* Hannah, 2026-11-24: the weekly goals written out above the reps, and under each rep a few accounts to follow up on next */
 function scGoalsHTML(){const c=goalCfg(),m=c.week.mtg;
   return '<div class="scgoals"><b>Weekly goals</b>'+["50 AutoTQ units added to pipeline",fmtK(SC_GOAL.dollars)+" new pipeline",c.week.call+" distributor calls",(c.day.office.email[0]*5)+" outbound emails",
@@ -3870,7 +3873,7 @@ function scQuota(u){const st0=REP_START[u];if(!st0)return null;const st=st0>SC_C
      it should follow the steady pace (scBobTarget) */
   const bobFrom=st,target=f=>scBobTarget(f*len/7);
   const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&oppAddDay(o)>=st&&oppAddDay(o)<=T).sort((a,b)=>oppAddDay(a).localeCompare(oppAddDay(b)));
-  const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+(+o.amount||0),0);
+  const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+scPipeVal(o),0);
   /* closed business = POs: every order with a dollar amount credited to them since the start date (received, invoiced or paid), not loaners, samples or duplicates */
   const pos=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(+o.amount||0)>0&&!["loaner","supplier"].includes(o.status)&&scPoRep(o)===u&&String(o.poDate||"").slice(0,10)>=st&&String(o.poDate||"").slice(0,10)<=T).sort((a,b)=>String(a.poDate).localeCompare(String(b.poDate)));
   const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),offC=Math.max(0,dd(st,SC_CLOSE_FROM)),closeT=f=>Math.min(SC_QUOTA_UNITS,SC_CLOSE_MO*Math.max(0,f*len-offC)/(365.25/12));
@@ -3886,7 +3889,7 @@ const SC_PACE={ok:"On pace",warn:"Close to pace",dang:"Building to pace"},SC_PAC
 function scPaceRowHTML(u,s,me){
   const t=teamById(u),q=scQuota(u),f=s.four,cur=s.mon===goalMonday(),wkw=cur?"this week":"that week",WK=cur?"This week":"That week",nm=shortName(u);
   const fu=n=>Math.round(n||0).toLocaleString(),band=p=>p==null||s.live===false?"":GB[goalBand(p)],w=p=>Math.min(100,Math.max(0,p||0));
-  const p=scPipe(u,s.mon),amt=l=>fmtK(l.reduce((a,o)=>a+(+o.amount||0),0)),n=(l,wd)=>l.length+" "+wd+(l.length===1?"":"s"),toGo=Math.max(0,SC_GOAL.units-f.units);
+  const p=scPipe(u,s.mon),amt=l=>fmtK(l.reduce((a,o)=>a+scPipeVal(o),0)),n=(l,wd)=>l.length+" "+wd+(l.length===1?"":"s"),toGo=Math.max(0,SC_GOAL.units-f.units);
   let h='<article class="scpcard"><div class="scph"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
    '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+' · '+esc(s.mix)+'</small><small class="sclogd">'+s.logged+' logged '+(cur?'this week · '+s.loggedT+' today':'that week')+'</small></span></button>'+
    '<div class="scpact"><button class="lnk scpgo" data-act="scopen" data-id="'+u+'">'+(me?"My week":"The week")+' '+chev()+'</button>'+scBigBtn(u)+'</div></div>';
