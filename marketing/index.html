@@ -7325,8 +7325,8 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    COLD_RANGES / COLD_VOL: the live hub's Cold tab does not read them yet. Nothing here sends anything.
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
-if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261216124710";
+if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily","webinarAdmin"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
+const HX_BUILD="20261217144942";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7386,12 +7386,34 @@ function hxTq(){if(!hxSafe(pjInner,false)||(USER!=="max"&&USER!=="hannah"))retur
     .slice(0,400).map(p=>({...fol(p),answered:ans(p)}));
   const brief=(DB.tqProposals||[]).filter(p=>p&&p.id&&!p.removed&&p.kind==="brief").sort(newest)[0]||null;
   return {runs,props,waiting,replies,crm,brief:brief?{id:brief.id,at:brief.at||"",payload:brief.payload||{}}:null};}
+/* Webinar tab (Max, 2026-12-17): the storyboard is mktLib records (kind "webinar" = its parts, kind "beat" = one per beat) that the
+   whole marketing team reads and edits; the studio parts and the Friday report's snapshot are webinarAdmin records, Max and Hannah
+   only. A number on a beat is "to check" (ok:false) until Max or Hannah presses Checked with a source; new text unchecks it. */
+function hxWebinar(){const w=(DB.mktLib||[]).find(x=>x&&x.id==="webinar"&&x.kind==="webinar"&&!x.removed);if(!w)return null;const admin=!!hxSafe(pjInner,false);
+  return {title:w.title||"Webinar",parts:Array.isArray(w.parts)?w.parts:[],beats:(DB.mktLib||[]).filter(x=>x&&x.id&&x.kind==="beat"&&!x.removed),
+    studio:admin?(DB.webinarAdmin||[]).filter(x=>x&&x.id&&x.kind==="part"&&!x.removed):null,admin};}
+function hxWebOk(){return !!(USER&&HX_PEOPLE[USER]);}
+function hxBeat(id){return (DB.mktLib||[]).find(x=>x&&x.id===String(id)&&x.kind==="beat"&&!x.removed)||null;}
+function hxBeatIn(b,old){const w=(DB.mktLib||[]).find(x=>x&&x.id==="webinar"&&!x.removed),parts=w&&Array.isArray(w.parts)?w.parts.map(p=>p.id):[];
+  if(!b||b.kind!=="beat"||!/^beat-[\w-]{3,60}$/.test(String(b.id||""))||!parts.includes(b.part))return null;
+  const s=(v,n)=>String(v==null?"":v).slice(0,n),br=b.broll||{},ob=(old&&old.broll)||{};
+  const n={id:b.id,kind:"beat",part:b.part,ord:+b.ord||0,t:s(b.t,160).trim()||"New beat",line:s(b.line,2000),lineDraft:!!b.lineDraft,
+    broll:{what:s(br.what,400),how:s(br.how,300)},st:["idea","making","ready"].includes(b.st)?b.st:"idea"};
+  ["file","poster","dur"].forEach(k=>{if(ob[k]!=null)n.broll[k]=ob[k];});const cue=s(br.cue,40).trim();if(cue)n.broll.cue=cue;
+  if(String(b.note||"").trim())n.note=s(b.note,1000);
+  const nt=s((b.num||{}).text,300).trim(),src=s((b.num||{}).src,300).trim(),on=old&&old.num;
+  if(nt)n.num=on&&on.ok&&String(on.text||"").trim()===nt?{text:nt,src:src||on.src||"",ok:true,okBy:on.okBy,okAt:on.okAt}:Object.assign({text:nt,ok:false},src?{src}:{});
+  return n;}
+function hxPartIn(p,old){if(!p||p.kind!=="part"||!/^part-[\w-]{3,60}$/.test(String(p.id||"")))return null;const s=(v,n)=>String(v==null?"":v).slice(0,n);
+  const n={id:p.id,kind:"part",g:s(p.g,60).trim()||"Other",t:s(p.t,160).trim(),qty:Math.max(0,Math.round(+p.qty||0)),each:Math.max(0,Math.round((+p.each||0)*100)/100),
+    store:s(p.store,60).trim(),ordered:!!p.ordered,ord:+p.ord||0};if(!n.t)return null;if(String(p.note||"").trim())n.note=s(p.note,400);
+  if(n.ordered){n.orderedAt=old&&old.ordered&&old.orderedAt?old.orderedAt:todayStr();n.orderedBy=old&&old.ordered&&old.orderedBy?old.orderedBy:USER;}return n;}
 function hxSnap(){const live=c=>(DB[c]||[]).filter(m=>m&&m.id&&!m.removed),tq=hxSafe(hxTq,null);
   return JSON.stringify({v:1,tqRuns:tq?tq.runs:[],tqProposals:tq?tq.props:[],tqWaiting:tq?tq.waiting:[],tqReplies:tq?tq.replies:[],tqCrm:tq?tq.crm:[],tqBrief:tq?tq.brief:null,tqCrm:tq?tq.crm:[],tqBrief:tq?tq.brief:null,live:true,user:USER,inner:hxSafe(pjInner,false),can:hxSafe(coldCan,false),today:todayStr(),people:HX_PEOPLE,sync:SYNC.state,
     tasks:hxSafe(hxTasks,[]),waits:hxSafe(hxWaits,{}),done:hxSafe(hxDone,{}),lists:hxSafe(()=>hxLists().filter(l=>!hxGone(l.g)),[]),per:hxSafe(hxPer,[]),cap:hxSafe(shCap,600),
     sent:hxSafe(shSent,{all:0,d30:0,days:{}}),conf:hxSafe(shConfPeople,0),rangeApollo:hxSafe(shRangeApollo,0),auto:hxSafe(hxAuto,[]),
     more:hxSafe(()=>shMore().map(m=>({v:m[0],ic:m[1],t:m[2],n:hxSafe(()=>mk2Badge(m[0]),0)})),[]),
-    seo:hxSafe(hxSeo,null),posting:hxSafe(hxPosting,null),spend:hxSafe(hxSpend,null),camps:hxSafe(hxCamps,[]),runs:hxSafe(hxRuns,[]),auds:hxSafe(hxAuds,[]),sheets:hxSafe(hxSheets,[]),lib:hxSafe(hxLibrary,[]),archive:hxSafe(hxArchive,[]),chat:live("agentChat").sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(-600),mem:live("agentMem"),req:live("agentReq")});}
+    seo:hxSafe(hxSeo,null),posting:hxSafe(hxPosting,null),spend:hxSafe(hxSpend,null),webinar:hxSafe(hxWebinar,null),camps:hxSafe(hxCamps,[]),runs:hxSafe(hxRuns,[]),auds:hxSafe(hxAuds,[]),sheets:hxSafe(hxSheets,[]),lib:hxSafe(hxLibrary,[]),archive:hxSafe(hxArchive,[]),chat:live("agentChat").sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(-600),mem:live("agentMem"),req:live("agentReq")});}
 /* one change from a chat card, written into the hub's own records. Returns what Undo needs. An edited email loses its approval:
    changed wording has to be approved again by a person. */
 function hxSpan(t){t.month=t.d0.slice(0,7);t.d1=t.d1&&t.d1>t.d0?t.d1:t.d0;t.span=t.d1!==t.d0?"range":"day";t.when=shFmt(t.d0,{weekday:"short",month:"short",day:"numeric"})+(t.d1!==t.d0?" – "+shFmt(t.d1):"");}
@@ -7525,6 +7547,26 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
     const n=JSON.parse(JSON.stringify(p));n.reply.seen=true;n.reply.seenBy=USER;put("tqProposals",n);render();return true;},
   proposal(id,status){if(!pjInner()||(USER!=="max"&&USER!=="hannah")||!["approved","rejected"].includes(status))return false;const p=(DB.tqProposals||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!p)return false;
     const n=JSON.parse(JSON.stringify(p)),now=new Date().toISOString();n.status=status;n[status+"By"]=USER;n[status+"At"]=now;put("tqProposals",n);render();return true;},
+  /* Webinar tab: beats (everyone on the marketing team), Checked (Max or Hannah), studio parts (Max and Hannah) */
+  beatSave(rec){if(!hxWebOk())return false;rec=hxJ(rec);const old=hxBeat((rec||{}).id);if(!old&&(DB.mktLib||[]).some(x=>x&&x.id===String((rec||{}).id)&&!x.removed))return false;
+    const n=hxBeatIn(rec,old);if(!n)return false;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("mktLib",n);render();return true;},
+  beatsSave(list){if(!hxWebOk())return false;list=hxJ(list);if(!Array.isArray(list))return false;const now=new Date().toISOString();let k=0;
+    list.forEach(b=>{const o=hxBeat(b&&b.id);if(!o)return;const n=JSON.parse(JSON.stringify(o));n.ord=+b.ord||0;n.updatedAt=now;n.updatedBy=USER;put("mktLib",n);k++;});render();return k>0;},
+  beatRemove(id){if(!hxWebOk())return false;const o=hxBeat(id);if(!o)return false;const n=JSON.parse(JSON.stringify(o));n.removed=true;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("mktLib",n);render();return true;},
+  beatCheck(id){if(USER!=="max"&&USER!=="hannah")return false;const o=hxBeat(id);if(!o||!o.num||!String(o.num.text||"").trim()||!String(o.num.src||"").trim())return false;
+    const n=JSON.parse(JSON.stringify(o)),now=new Date().toISOString();n.num.ok=true;n.num.okBy=USER;n.num.okAt=now;n.updatedAt=now;n.updatedBy=USER;put("mktLib",n);render();return true;},
+  partSave(rec){if(!pjInner())return false;rec=hxJ(rec);const old=(DB.webinarAdmin||[]).find(x=>x&&x.id===String((rec||{}).id)&&x.kind==="part"&&!x.removed)||null;
+    const n=hxPartIn(rec,old);if(!n)return false;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarAdmin",n);render();return true;},
+  partRemove(id){if(!pjInner())return false;const o=(DB.webinarAdmin||[]).find(x=>x&&x.id===String(id)&&x.kind==="part"&&!x.removed);if(!o)return false;
+    const n=JSON.parse(JSON.stringify(o));n.removed=true;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarAdmin",n);render();return true;},
+  /* a clip from the beat page: the MP4 (and a JPG poster the app cut from it) into marketing/hub/webinar/, then onto the beat */
+  async clipUpload(id,mp4,jpg){if(!hxWebOk())throw new Error("Not allowed");const o=hxBeat(id);if(!o)throw new Error("That beat is gone");
+    if(!mp4||mp4.type!=="video/mp4")throw new Error("Use an MP4 file");if(mp4.size>45e6)throw new Error("That clip is over 45 MB");
+    const base="hub/webinar/"+o.id+"-"+Date.now(),up=async(path,body,type)=>{const r=await supa("/storage/v1/object/marketing/"+path,{method:"POST",headers:{"Content-Type":type,"x-upsert":"true"},body});
+      if(!r.ok){let m="";try{m=(await r.json()).message||"";}catch(e){}throw new Error(m||("The upload didn't go through ("+r.status+")"));}};
+    await up(base+".mp4",mp4,"video/mp4");if(jpg)await up(base+".jpg",jpg,"image/jpeg");
+    const n=JSON.parse(JSON.stringify(hxBeat(id)||o)),now=new Date().toISOString();n.broll=Object.assign({},n.broll,{file:base+".mp4"});if(jpg)n.broll.poster=base+".jpg";else delete n.broll.poster;
+    n.updatedAt=now;n.updatedBy=USER;put("mktLib",n);render();return true;},
   map(){const r=pjInner()?(DB.settings||[]).find(x=>x&&x.id==="marketingMap"&&!x.removed):null;return JSON.stringify(r||null);},
   hubs(){const o=[],full=HUB_USERS.includes(USER);try{if(crmUser())o.push({t:"AutoTQ CRM",url:CRM_URL});if(full)o.push({t:"AutoTQ Catalog",url:HUB_URLS.catalog});
     if(full&&devUser())o.push({t:"AutoTQ Development",url:HUB_URLS.development});if(full&&progUser())o.push({t:"AutoTQ Progress",url:HUB_URLS.progress});}catch(e){}return JSON.stringify(o.filter(h=>h.url));},
