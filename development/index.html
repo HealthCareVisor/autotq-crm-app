@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily","webinarAdmin"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261217144942";
+const HX_BUILD="20261217150324";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7400,6 +7400,7 @@ function hxBeatIn(b,old){const w=(DB.mktLib||[]).find(x=>x&&x.id==="webinar"&&!x
   const n={id:b.id,kind:"beat",part:b.part,ord:+b.ord||0,t:s(b.t,160).trim()||"New beat",line:s(b.line,2000),lineDraft:!!b.lineDraft,
     broll:{what:s(br.what,400),how:s(br.how,300)},st:["idea","making","ready"].includes(b.st)?b.st:"idea"};
   ["file","poster","dur"].forEach(k=>{if(ob[k]!=null)n.broll[k]=ob[k];});const cue=s(br.cue,40).trim();if(cue)n.broll.cue=cue;
+  const who=s(b.who,40).trim();if(who)n.who=who;
   if(String(b.note||"").trim())n.note=s(b.note,1000);
   const nt=s((b.num||{}).text,300).trim(),src=s((b.num||{}).src,300).trim(),on=old&&old.num;
   if(nt)n.num=on&&on.ok&&String(on.text||"").trim()===nt?{text:nt,src:src||on.src||"",ok:true,okBy:on.okBy,okAt:on.okAt}:Object.assign({text:nt,ok:false},src?{src}:{});
