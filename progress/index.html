@@ -7326,7 +7326,7 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
 if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily","webinarAdmin"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261217150324";
+const HX_BUILD="20261217150739";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7554,7 +7554,8 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
   beatsSave(list){if(!hxWebOk())return false;list=hxJ(list);if(!Array.isArray(list))return false;const now=new Date().toISOString();let k=0;
     list.forEach(b=>{const o=hxBeat(b&&b.id);if(!o)return;const n=JSON.parse(JSON.stringify(o));n.ord=+b.ord||0;n.updatedAt=now;n.updatedBy=USER;put("mktLib",n);k++;});render();return k>0;},
   beatRemove(id){if(!hxWebOk())return false;const o=hxBeat(id);if(!o)return false;const n=JSON.parse(JSON.stringify(o));n.removed=true;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("mktLib",n);render();return true;},
-  beatCheck(id){if(USER!=="max"&&USER!=="hannah")return false;const o=hxBeat(id);if(!o||!o.num||!String(o.num.text||"").trim()||!String(o.num.src||"").trim())return false;
+  beatCheck(id,seen){if(USER!=="max"&&USER!=="hannah")return false;const o=hxBeat(id);if(!o||!o.num||!String(o.num.text||"").trim()||!String(o.num.src||"").trim())return false;
+    if(seen!==undefined){const v=hxJ(seen)||{};if(String(v.text||"").trim()!==String(o.num.text).trim()||String(v.src||"").trim()!==String(o.num.src).trim())return false;}
     const n=JSON.parse(JSON.stringify(o)),now=new Date().toISOString();n.num.ok=true;n.num.okBy=USER;n.num.okAt=now;n.updatedAt=now;n.updatedBy=USER;put("mktLib",n);render();return true;},
   partSave(rec){if(!pjInner())return false;rec=hxJ(rec);const old=(DB.webinarAdmin||[]).find(x=>x&&x.id===String((rec||{}).id)&&x.kind==="part"&&!x.removed)||null;
     const n=hxPartIn(rec,old);if(!n)return false;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarAdmin",n);render();return true;},
