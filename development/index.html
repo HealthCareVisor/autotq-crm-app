@@ -7325,8 +7325,8 @@ mk2SideHTML=function(){const more=shMore(),open=SH.more||more.some(([v])=>mk2On(
    COLD_RANGES / COLD_VOL: the live hub's Cold tab does not read them yet. Nothing here sends anything.
    TQbot (Max + Hannah): HX.tq relays one call to the tq-run function; the snap carries tqRuns + the person's tqProposals, and
    HX.proposal records a yes or no on a proposal (status + approvedBy/approvedAt or rejectedBy/rejectedAt). */
-if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily","webinarAdmin"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
-const HX_BUILD="20261221032238";
+if(APP==="marketing"){["agentChat","agentMem","agentReq","seo","seoMoves","tqRuns","tqProposals","connections","spendDaily","webinarAdmin","demoBookings","webinarEvents","webinarSignups"].forEach(c=>{if(!PULL_COLLECTIONS.includes(c))PULL_COLLECTIONS.push(c);});}
+const HX_BUILD="20261221142411";
 const HXS={classic:false,subs:[],t:null};
 const HX_PEOPLE={max:["Max Herbst","Strategic Accounts","MH"],hannah:["Hannah Herbst","Founder, CEO","HH"],kellan:["Kellan Phillips","Outreach","KP"],carisse:["Carisse Joseph","Marketing","CJ"],elvi:["Elvi Levonja","Marketing","EL"]};
 const HX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -7391,7 +7391,11 @@ function hxTq(){if(!hxSafe(pjInner,false)||(USER!=="max"&&USER!=="hannah"))retur
    only. A number on a beat is "to check" (ok:false) until Max or Hannah presses Checked with a source; new text unchecks it. */
 function hxWebinar(){const w=(DB.mktLib||[]).find(x=>x&&x.id==="webinar"&&x.kind==="webinar"&&!x.removed);if(!w)return null;const admin=!!hxSafe(pjInner,false);
   return {title:w.title||"Webinar",parts:Array.isArray(w.parts)?w.parts:[],beats:(DB.mktLib||[]).filter(x=>x&&x.id&&x.kind==="beat"&&!x.removed),
-    studio:admin?(DB.webinarAdmin||[]).filter(x=>x&&x.id&&x.kind==="part"&&!x.removed):null,admin};}
+    studio:admin?(DB.webinarAdmin||[]).filter(x=>x&&x.id&&x.kind==="part"&&!x.removed):null,schedule:admin?hxSafe(()=>hxSched(w),null):null,admin};}
+/* Schedule (Max, 2026-12-21): demo requests, webinar sessions and their sign-ups are written by the demo-book function; the hub
+   reads them here (Max and Hannah only, also by RLS) and changes Outlook only through that function (HX.demoCall). */
+function hxSched(w){const live=c=>(DB[c]||[]).filter(x=>x&&x.id&&!x.removed&&!x.deleted);
+  return {bookings:live("demoBookings").map(b=>{const o=Object.assign({},b);delete o.ipHash;return o;}),sessions:live("webinarEvents"),signups:live("webinarSignups"),rules:((DB.webinarAdmin||[]).find(x=>x&&x.id==="bookingRules"&&!x.removed)||{}).rules||null};}
 function hxWebOk(){return !!(USER&&HX_PEOPLE[USER]);}
 function hxBeat(id){return (DB.mktLib||[]).find(x=>x&&x.id===String(id)&&x.kind==="beat"&&!x.removed)||null;}
 function hxBeatIn(b,old){const w=(DB.mktLib||[]).find(x=>x&&x.id==="webinar"&&!x.removed),parts=w&&Array.isArray(w.parts)?w.parts.map(p=>p.id):[];
@@ -7568,6 +7572,22 @@ window.HX={v:1,build:HX_BUILD,snap:hxSnap,
     const n=hxPartIn(rec,old);if(!n)return false;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarAdmin",n);render();return true;},
   partRemove(id){if(!pjInner())return false;const o=(DB.webinarAdmin||[]).find(x=>x&&x.id===String(id)&&x.kind==="part"&&!x.removed);if(!o)return false;
     const n=JSON.parse(JSON.stringify(o));n.removed=true;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarAdmin",n);render();return true;},
+  /* Schedule: the hours people may ask for (webinarAdmin record "bookingRules", Max and Hannah only; demo-book checks every value again), how a past demo
+     went, who came to a webinar, and one call to demo-book for everything that touches Outlook */
+  rulesSave(rec){if(!pjInner())return false;rec=hxJ(rec);const w=(DB.webinarAdmin||[]).find(x=>x&&x.id==="bookingRules")||{id:"bookingRules",kind:"rules"};
+    if(!rec||!Array.isArray(rec.days)||!rec.days.length||!/^\d\d:\d\d$/.test(String(rec.from))||!/^\d\d:\d\d$/.test(String(rec.to))||rec.from>=rec.to)return false;
+    const n=JSON.parse(JSON.stringify(w));delete n.removed;n.rules={days:rec.days.map(Number),from:rec.from,to:rec.to,mins:+rec.mins,pad:+rec.pad,minDays:+rec.minDays,maxDays:+rec.maxDays,tz:String(rec.tz||"America/New_York"),first:String(rec.first||"")};
+    n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarAdmin",n);render();return true;},
+  bookingMark(id,status){if(!pjInner()||!["happened","noshow"].includes(status))return false;const o=(DB.demoBookings||[]).find(x=>x&&x.id===String(id)&&!x.removed);
+    if(!o||o.status!=="booked"||!(Date.parse(o.end)<Date.now()))return false;const n=JSON.parse(JSON.stringify(o));n.status=status;n.markedBy=USER;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("demoBookings",n);render();return true;},
+  signupShowed(id,on){if(!pjInner())return false;const o=(DB.webinarSignups||[]).find(x=>x&&x.id===String(id)&&!x.removed);if(!o)return false;
+    const n=JSON.parse(JSON.stringify(o));n.showed=!!on;n.updatedAt=new Date().toISOString();n.updatedBy=USER;put("webinarSignups",n);render();return true;},
+  demoCall(body){if(!pjInner())return Promise.reject(new Error("Not allowed"));const b=hxJ(body);if(!b||!/^hub[A-Z][A-Za-z]{2,20}$/.test(String(b.action)))return Promise.reject(new Error("Not allowed"));
+    return supa("/functions/v1/demo-book",{method:"POST",body:JSON.stringify(b)}).then(async r=>{const t=await r.text();
+      if(r.status===403)throw new Error("Only Max and Hannah can change the schedule.");if(r.status===404)throw new Error("The booking function isn't live yet.");
+      if(!r.ok&&r.status!==503)throw new Error("That didn't go through ("+r.status+"). Try again.");
+      if(b.action!=="hubSlots"&&typeof pullChanges==="function")try{await pullChanges(false);render();}catch(e){}
+      return r.status===503?JSON.stringify({ok:false,why:"down",starts:[]}):t;});},
   /* a clip from the beat page: the MP4 (and a JPG poster the app cut from it) into marketing/hub/webinar/, then onto the beat */
   async clipUpload(id,mp4,jpg){if(!hxWebOk())throw new Error("Not allowed");const o=hxBeat(id);if(!o)throw new Error("That beat is gone");
     if(!mp4||mp4.type!=="video/mp4")throw new Error("Use an MP4 file");if(mp4.size>45e6)throw new Error("That clip is over 45 MB");
