@@ -724,6 +724,7 @@ span.gtag{cursor:default}.gtag.on{border-color:var(--st-warn);color:#8a6800;font
 .scph{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:12px 16px 0 10px}.scph .scwho{flex:0 1 auto;min-width:0}
 .scpact{margin-left:auto;display:flex;align-items:center;gap:16px}.scpgo{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--coral-btn);text-decoration:none}
 .scphero{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 20px 12px}.scpl .scfigs{max-width:620px}.scpl{min-width:0}
+.scfigb{border:0;background:none;padding:6px 8px;margin:-6px -8px;border-radius:10px;text-align:left;font:inherit;color:inherit;cursor:pointer;width:calc(100% + 16px)}.scfigb:hover{background:var(--line-2)}.scfmore{margin-left:8px;font-size:12px;font-weight:600;color:var(--coral-tt,#A8161A)}
 .scfigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;margin:0 0 14px}.scfig{min-width:0}
 .scfl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--ink-2);margin:0 0 8px;white-space:nowrap}
 .scsw{flex:none;width:16px;height:0;border-top:3px solid var(--c);border-radius:2px}
@@ -3795,6 +3796,13 @@ function scPipe(u,mon){const days=goalDays(mon),T=todayStr(),plus=n=>{const d=ne
   const mine=myOpps().filter(o=>o&&oppGhRep(o)===u),open=mine.filter(oppIsOpen),cd=o=>String(o.closeDate||"").slice(0,10);
   const added=mine.filter(o=>{const d=oppAddDay(o);return d>=days[0]&&d<=days[6];});
   return {added:added,c30:open.filter(o=>cd(o)>=T&&cd(o)<=d30),c60:open.filter(o=>cd(o)>=T&&cd(o)<=d60),open:open,late:open.filter(oppOverdue).length};}
+/* Hannah, 2026-12-21: tap "Units added this week" to see the deals behind it. Same deals and values as the card (scPipe().added, scPipeVal). */
+function scAddedSheet(u,mon){const t=teamById(u),cur=mon===goalMonday(),d=goalDays(mon),deals=scPipe(u,mon).added.slice().sort((a,b)=>String(oppAddDay(b)).localeCompare(String(oppAddDay(a))));
+  const units=deals.reduce((a,o)=>a+(+o.units||0),0),val=deals.reduce((a,o)=>a+scPipeVal(o),0);
+  let h='<h2 style="margin:0 0 2px">'+esc(t.name)+' · units added '+(cur?'this week':'that week')+'</h2><p class="muted" style="margin:0 0 14px">'+goalMD(d[0])+' – '+goalMD(d[6])+' · '+units+' units on '+deals.length+' deal'+(deals.length===1?'':'s')+' · '+fmtK(val)+' at $'+SC_SELL+' a unit</p>';
+  if(!deals.length)return openSheet(h+'<p class="muted">No deals added '+(cur?'this week':'that week')+' yet.</p>');
+  h+='<div class="list">'+deals.map(o=>'<button class="tk" data-act="editopp" data-id="'+esc(o.id)+'" style="width:100%;text-align:left;font:inherit;cursor:pointer"><div class="grow"><p class="t1">'+esc(o.name||oppAcctLabel(o))+'</p><p class="t2">'+esc(oppAcctLabel(o))+' · added '+esc(goalMD(oppAddDay(o)))+' · '+esc(OPP_SHORT[o.stage]||o.stage||"")+(o.wonBy==="po"?' · from a PO':'')+'</p></div><b style="flex:none;text-align:right">'+(+o.units||0)+' units<br><small class="muted" style="font-weight:500">'+fmtK(scPipeVal(o))+'</small></b></button>').join("")+'</div>';
+  openSheet(h);}
 function scPipeHTML(u,mon){const p=scPipe(u,mon),amt=l=>fmtK(l.reduce((s,o)=>s+scPipeVal(o),0)),n=(l,w)=>l.length+" "+w+(l.length===1?"":"s");
   const line=(lbl,l,sub,cls)=>'<span class="spl'+(cls||"")+'"><span class="scl">'+lbl+'</span><b class="scv">'+amt(l)+'<small> '+esc(sub)+'</small></b></span>';
   return '<button class="scpipe" data-act="pipef" data-k="rep" data-v="'+u+'" title="Deals where '+esc(teamById(u).name)+' is the Golden Hour sales person. New pipeline: deals added '+(mon===goalMonday()?"this week":"that week")+'. To close: open deals with a close date in the next 30 / 60 days (60 includes the 30). Total: every open deal. Tap for the Pipeline.">'+
@@ -3835,7 +3843,17 @@ function scSuggest(u){const T=todayStr(),out=[],seen={},add=(k,x)=>{if(seen[k]||
 /* Hannah, 2026-11-24: book of business in AutoTQ units (deals they've added since starting) against where it should be
    (scBobTarget: 1,800 units by month 8), with closed units on POs against scCloseTarget; the $750k-closed-in-the-first-year goal and closed POs ride along in the header. Under pace →
    "Help me get to my goal" opens accounts to work: biggest open deals, people talked to lately with nothing set, never-contacted accounts. */
-const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUOTA_UNITS,SC_BOB_WK=50,SC_CLEAN="2026-12-01",SC_MONTHS=13,SC_CLOSE_FROM="2026-12-01",SC_CLOSE_MO=SC_QUOTA_UNITS/12;
+/* Hannah, 2026-12-21: "change their BoB to reflect the updated comp plan". The 2027 comp plan sent 2026-12-16: quota $600,000 closed
+   in Jan-Dec 2027 = 1,584 kits at $380 (rounded up), ramping $5,000 a month from $22,500 in January to $77,500 in December
+   (Q1 $82,500 · Q2 $127,500 · Q3 $172,500 · Q4 $217,500); $750,000 is the stretch. So: SC_QUOTA_UNITS 1,800 -> 1,584; the closed pace
+   follows that monthly ramp from 2027-01-01 (December 2026 has no quota; POs from Dec 1 still count); the book goal stays 2x quota
+   (3,168) and its pace is steady from the clean start to 2027-12-31 (about 57 a week). The 50-a-week units-added goal is unchanged. */
+const SC_QUOTA=600000,SC_STRETCH=750000,SC_QUOTA_UNITS=1584,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUOTA_UNITS,SC_BOB_WK=50,SC_CLEAN="2026-12-01",SC_MONTHS=13,SC_CLOSE_FROM="2027-01-01",SC_CLOSE_MO=SC_QUOTA_UNITS/12;
+const SC_RAMP=[22500,27500,32500,37500,42500,47500,52500,57500,62500,67500,72500,77500]; /* 2027 monthly closed-revenue quota */
+/* closed units the ramp expects by a date: whole 2027 months before it + the share of its month that is over */
+function scRampUnits(d){if(d<SC_CLOSE_FROM)return 0;const y=+d.slice(0,4),m=+d.slice(5,7),day=+d.slice(8,10);if(y>2027)return SC_QUOTA_UNITS;
+  let usd=0;for(let i=0;i<m-1;i++)usd+=SC_RAMP[i];const dim=new Date(y,m,0).getDate();usd+=SC_RAMP[m-1]*Math.min(1,day/dim);
+  return Math.min(SC_QUOTA_UNITS,usd/SC_QUOTA*SC_QUOTA_UNITS);} /* in the plan's own kits (1,584 for $600k, rounded up), so Dec 31 = quota */
 /* Hannah, 2026-12-09: closing pace is a steady amount each month: 1,800 / 12 = 150 units a month, starting the week of 2026-12-14
    (0 before), so the 1,800 is reached 2027-12-14, inside the 13-month window. Replaces the 25%/75% back-loaded closed curve. */
 /* Hannah, 2026-12-09 (later still): "reset their deals to 0. 13 month quota. so december-december. so let's start them clean." Everyone
@@ -3854,7 +3872,7 @@ const SC_QUOTA=750000,SC_QUOTA_UNITS=1800,SC_BOB_FULL=243/7,SC_BOB_GOAL=2*SC_QUO
    spread evenly over the first 8 months (about 52 a week, in line with the 50-a-week goal), then it holds at 1,800. It used to
    compound 5% a week, which asked for almost nothing early and ~90 units a week by month 8. Closing is the second line, unchanged:
    25% across months 1-8 on a steep curve (cubed), the other 75% over months 9-12 (SC_CLOSE_EARLY). */
-function scBobTarget(weeks){return Math.min(SC_BOB_GOAL,SC_BOB_WK*Math.max(0,weeks));} /* weeks since the clean start */
+function scBobTarget(weeks,lenW){return Math.min(SC_BOB_GOAL,SC_BOB_GOAL*Math.max(0,weeks)/(lenW||56.43));} /* weeks since the clean start; 2026-12-21: steady to the 2x-quota book goal by the window end */
 function scCloseTarget(weeks,tot){tot=tot||52.14;const w8=tot-4*30.44/7,w=Math.max(0,weeks); /* 25% before the last 4 months (cubed), 75% in them */
   return w<=w8?SC_CLOSE_EARLY*SC_QUOTA_UNITS*Math.pow(w/w8,3):SC_CLOSE_EARLY*SC_QUOTA_UNITS+(1-SC_CLOSE_EARLY)*SC_QUOTA_UNITS*Math.min(1,(w-w8)/(tot-w8));}
 const SC_CLOSE_EARLY=.25; /* Hannah, 2026-11-24 ("closed expectation is too high"): only 25% by month 8, on a steep curve; 75% in the last 4 months */
@@ -3871,12 +3889,12 @@ function scQuota(u){const st0=REP_START[u];if(!st0)return null;const st=st0>SC_C
   const days=Math.max(1,dd(st,T)),x=Math.min(1,days/len);
   /* book of business = AutoTQ units on every deal they've added since their start date (open or won; lost deals drop out);
      it should follow the steady pace (scBobTarget) */
-  const bobFrom=st,target=f=>scBobTarget(f*len/7);
+  const bobFrom=st,target=f=>scBobTarget(f*len/7,len/7);
   const deals=myOpps().filter(o=>o&&oppGhRep(o)===u&&o.stage!=="Closed Lost"&&oppAddDay(o)>=st&&oppAddDay(o)<=T).sort((a,b)=>oppAddDay(a).localeCompare(oppAddDay(b)));
   const units=deals.reduce((a,o)=>a+(+o.units||0),0),dollars=deals.reduce((a,o)=>a+scPipeVal(o),0);
   /* closed business = POs: every order with a dollar amount credited to them since the start date (received, invoiced or paid), not loaners, samples or duplicates */
   const pos=(DB.orders||[]).filter(o=>o&&!o.dupOf&&(+o.amount||0)>0&&!["loaner","supplier"].includes(o.status)&&scPoRep(o)===u&&String(o.poDate||"").slice(0,10)>=st&&String(o.poDate||"").slice(0,10)<=T).sort((a,b)=>String(a.poDate).localeCompare(String(b.poDate)));
-  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),offC=Math.max(0,dd(st,SC_CLOSE_FROM)),closeT=f=>Math.min(SC_QUOTA_UNITS,SC_CLOSE_MO*Math.max(0,f*len-offC)/(365.25/12));
+  const closed=pos.reduce((a,o)=>a+(+o.amount||0),0),closedU=pos.reduce((a,o)=>a+orderUnits(o),0),should=target(x),offC=Math.max(0,dd(st,SC_CLOSE_FROM)),closeT=f=>{const d=new Date(st+"T12:00:00");d.setDate(d.getDate()+Math.round(f*len));return scRampUnits(ymd(d));};
   return {len:len,bobFrom:bobFrom,st:st,end:end,days:days,x:x,deals:deals,units:units,dollars:dollars,should:should,yearEnd:SC_QUOTA_UNITS,closed:closed,closedU:closedU,pos:pos,closeShould:closeT(x),closeT:closeT,target:target,dd:dd,pct:should>0?Math.round(units/should*100):null,
     dl:deals.map(o=>[oppAddDay(o),+o.units||0]),pl:pos.map(o=>[String(o.poDate).slice(0,10),orderUnits(o)])};}
 /* The scorecard card (2026-12-07, Hannah's pick "3b · Pace to goal", Max: "push your best version"). Book of business and Closed on
@@ -3898,10 +3916,10 @@ function scPaceRowHTML(u,s,me){
      number and its chart are off the card, and the chip is judged on this week's units. */
   if(q){const k=f.uPct==null?"ok":goalBand(f.uPct),hitB=f.units>=SC_GOAL.units,col=hitB?"var(--st-ok)":"var(--muted)",cPct=q.closeShould>0?Math.round(q.closedU/q.closeShould*100):null;
     const push=WK+': <b>'+f.units+'</b> of '+SC_GOAL.units+' units added'+(toGo?' · <b>'+toGo+'</b> to go':' · goal met')+'.';
-    const fig=(lab,c,num,d,pace,pc,of)=>'<div class="scfig"><p class="scfl"><i class="scsw" style="--c:'+c+'"></i>'+lab+'</p><div class="scfn">'+fu(num)+'<small>'+(of?'/ '+of+' ':'')+'units</small></div>'+
+    const fig=(lab,c,num,d,pace,pc,of,btn)=>(btn?'<button class="scfig scfigb" '+btn+'>':'<div class="scfig">')+'<p class="scfl"><i class="scsw" style="--c:'+c+'"></i>'+lab+(btn?'<span class="scfmore">See deals ›</span>':'')+'</p><div class="scfn">'+fu(num)+'<small>'+(of?'/ '+of+' ':'')+'units</small></div>'+
      '<p class="scfd">'+fmtK(d)+' · pace by today <b>'+fu(pace)+'</b></p><span class="scfm" style="--c:'+c+'" role="img" aria-label="'+(pc==null?"No pace yet":pc+"% of the pace")+'"><i style="width:'+w(pc)+'%"></i></span>'+
-     '<p class="scfp">'+(pc==null?"—":pc+"% of pace")+'</p></div>';
-    h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Units added "+wkw,col,f.units,f.dollars,f.uShould,f.uPct,SC_GOAL.units)+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
+     '<p class="scfp">'+(pc==null?"—":pc+"% of pace")+'</p>'+(btn?'</button>':'</div>');
+    h+='<div class="scphero"><div class="scpl"><div class="scfigs">'+fig("Units added "+wkw,col,f.units,f.dollars,f.uShould,f.uPct,SC_GOAL.units,'data-act="scadded" data-id="'+u+'" data-v="'+s.mon+'" title="See the deals '+esc(t.name)+' added '+wkw+'"')+fig("Closed on POs","var(--ink)",q.closedU,q.closed,q.closeShould,cPct)+'</div>'+
      '<span class="scpchip'+(hitB?" hit":"")+'" title="Judged on AutoTQ units added '+wkw+' against the pace by today: 85%+ on pace, 50–84% close to pace, under 50% building to pace">'+svg(SC_PACE_IC[k])+SC_PACE[k]+'</span>'+
      '<p class="scpush">'+push+'</p><p class="scpq">AutoTQ units on deals added '+wkw+' · goal '+SC_GOAL.units+' a week, starts over every Monday · closed on POs since '+goalMD(q.st)+'</p>'+
      /* Hannah, 2026-12-09: the help button shows for everyone, on pace or not (follow-ups and accounts to work) */'<button class="btn coral sm scphelp" data-act="schelp" data-id="'+u+'">'+(me?"Help me close more units":"Help "+esc(nm)+" close more units")+' '+chev()+'</button>'+'</div></div>';}
@@ -18494,6 +18512,7 @@ document.addEventListener("click",e=>{
     if(!v)m=cur;else{const p=m.split("-").map(Number);m=ymd(new Date(p[0],p[1]-1,p[2]+7*v));}if(m>cur)m=cur;
     logState.scWeek=m===cur?null:m;logState.scDay=null;render();return;}
   if(a==="scwk"){logState.scWeek=t.dataset.v===goalMonday()?null:t.dataset.v;logState.scDay=null;render();return;}
+  if(a==="scadded"){scAddedSheet(id,t.dataset.v||goalMonday());return;}
   if(a==="scopen"){pushNav();curRep=id;view="repweek";logState.scDay=null;logState.scF="all";logState.scQ="";render();window.scrollTo(0,0);return;}
   if(a==="scday"){logState.scDay=t.dataset.v||null;render();return;}
   if(a==="scf"){logState.scF=t.dataset.v;render();return;}
