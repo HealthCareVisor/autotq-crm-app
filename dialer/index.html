@@ -3495,15 +3495,17 @@ function scSelf(u){return !!u&&u===USER&&SC_REPS.includes(USER);}
    dated today, or a conference-lead call from the Marketing hub). Everyone looking at that rep sees the same; past weeks keep
    their colours. */
 function loggedToday(u){const T=todayStr();
-  return calActs(u,T,T).length>0||(DB.confLeads||[]).some(l=>(l.calls||[]).some(c=>c&&c.by===u&&histDay(c.at)===T));}
+  if(calActs(u,T,T).length>0||(DB.confLeads||[]).some(l=>(l.calls||[]).some(c=>c&&c.by===u&&histDay(c.at)===T)))return true;
+  /* Hannah, 2026-12-22 ("make sure that activity is auto updated in the CRM for emails"): an email sent today counts too */
+  const m=rmStats(u,goalMonday()),i=goalDays(goalMonday()).indexOf(T);return !!(m&&i>=0&&m.out[i]>0);}
 function faceHTML(id,cls){const t=teamById(id);
   if(t.vacant)return '<span class="face vac '+(cls||"")+'" title="Open seat" aria-hidden="true"></span>';
   return '<span class="face '+(cls||"")+'" style="background:'+t.c+'"><b>'+initials(t.name)+'</b><img src="'+assetUrl("face_"+id+".jpg")+'" alt="" onerror="this.remove()"></span>';}
 const RM={weeks:{},at:{},busy:{},days:{},run:null,last:null,err:""};
-/* the week's emails (all reps), loaded once and kept 30 minutes; null while loading */
+/* the week's emails (all reps), loaded once and kept 15 minutes (the sync runs every 15, Hannah 2026-12-22); null while loading */
 function rmWeek(mon){
   if(!scAccess()&&!scSelf(USER))return [];
-  if(!(RM.weeks[mon]&&Date.now()-(RM.at[mon]||0)<30*60000)&&!RM.busy[mon]){RM.busy[mon]=true;rmLoad(mon);}
+  if(!(RM.weeks[mon]&&Date.now()-(RM.at[mon]||0)<15*60000)&&!RM.busy[mon]){RM.busy[mon]=true;rmLoad(mon);}
   return RM.weeks[mon]||null;
 }
 async function rmLoad(mon){
@@ -3532,7 +3534,7 @@ function rmDays(from,to){const k=from+"|"+to;
 function rmUpdLine(){
   if(RM.err)return RM.err;
   const f=iso=>{const d=new Date(iso);return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+", "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});};
-  return "CRM live · email "+(RM.run?"updated "+f(RM.run.at)+(RM.run.ok?"":" (with a problem)"):"updates every evening");
+  return "CRM live · email "+(RM.run?"updated "+f(RM.run.at)+(RM.run.ok?"":" (with a problem)"):"updates every 15 minutes");
 }
 /* who an outside address is: a CRM contact by email, else the account whose website or contacts share the domain */
 let RMI=null;
@@ -3597,7 +3599,7 @@ function scState(u,mon){
     {k:"call",label:"Distributor calls this week",v:call,tgt:oWeek?"/ "+Math.round(cfg.week.call*oWeek/5):"",pct:oWeek?pc(call,oDue):null,
       sub:pl(allCalls,"call")+" in all",title:"200 an office week · calls on travel days count too"},
     {k:"email",label:"Outbound emails",v:sent,tgt:"/ "+eDay*5,pct:pc(sent,eDue),
-      sub:crmMail+" logged in the CRM · "+(mail?mail.sent+" from the mailbox":"mailbox loading…"),title:"Emails sent to someone outside the company: each day counts the larger of the emails logged in the CRM and the mailbox import (every evening) · 100 a week"},
+      sub:crmMail+" logged in the CRM · "+(mail?mail.sent+" from the mailbox":"mailbox loading…"),title:"Emails sent to someone outside the company: each day counts the larger of the emails logged in the CRM and the mailbox sync (every 15 minutes) · 100 a week"},
     {k:"calls",label:"All calls",v:allCalls,tgt:"",pct:null,sub:"",title:"Every call logged this week: distributors, conference leads, end users, man-reps"},
     {k:"conf",label:"Conference leads called",v:conf.n,tgt:"",pct:null,sub:pl(conf.calls,"call")+(conf.today?" · "+conf.today+" today":""),title:"Different conference leads called this week, from the conference call lists or a lead's page"},
     {k:"mr",label:"Man-rep contact",v:mr.ok,tgt:"/ "+mr.n,pct:mr.n?pc(mr.ok,mr.n):null,sub:mr.n?"Each one every 2 weeks":"None on file in the territory",title:"Man-reps in the territory called or visited on time"}];
@@ -3616,7 +3618,10 @@ function scState(u,mon){
   /* Hannah, 2026-11-24: On track / Close / Behind is judged on book of business alone (units vs. the compounding target), not activity */
   const bq=scQuota(u),bp=bq&&bq.pct,status=bp==null?null:bp<50?"dang":bp<85?"warn":"ok";
   const nT=typ.filter(t=>t==="zone"||t==="both").length,nO=typ.filter(t=>t==="office"||t==="both").length;
-  return {u:u,mon:mon,days:days,typ:typ,tally:tally,mail:mail,tiles:tiles,four:four,status:status,today:today,live:live,logged:acts.length,loggedT:calActs(u,T,T).length,mix:[nT&&"Travel "+nT,nO&&"Office "+nO].filter(Boolean).join(" · ")||"No weekdays yet"};
+  /* Hannah, 2026-12-22: emails count as logged activity by themselves — per day, the mailbox's outside emails beyond the ones the
+     rep logged in the CRM by hand are added to "N logged", so an email is never counted twice */
+  const ti=days.indexOf(T),xm=i=>Math.max(0,(mail?mail.out[i]||0:0)-(tally.email[i]||0)),mailX=days.reduce((a,d,i)=>a+xm(i),0);
+  return {u:u,mon:mon,days:days,typ:typ,tally:tally,mail:mail,tiles:tiles,four:four,status:status,today:today,live:live,logged:acts.length+mailX,loggedT:calActs(u,T,T).length+(ti>=0?xm(ti):0),loggedMail:mail?mail.sent:null,mix:[nT&&"Travel "+nT,nO&&"Office "+nO].filter(Boolean).join(" · ")||"No weekdays yet"};
 }
 /* the open seat (Max, 2026-11-17: "just have his window show the activity that is happening within that inbox"): no KPIs to judge,
    just what the mailbox did that week — read from public.rep_mail like every other seat (calendar / auto replies left out) */
@@ -3904,12 +3909,15 @@ function scQuota(u){const st0=REP_START[u];if(!st0)return null;const st=st0>SC_C
    the same weight and each its own dashed pace line; under it units added this week, pipeline and activity. A seller sees only their
    own card (scHomeHTML's me). */
 const SC_PACE={ok:"On pace",warn:"Close to pace",dang:"Building to pace"},SC_PACE_IC={ok:"check",warn:"clock",dang:"chevU"},SC_ACT_K=["mtg","call","email","mr"];
+/* "12 logged this week (9 emails) · 3 today": CRM calls, notes and visits plus the emails the mailbox sync copies in */
+function scLoggedTxt(s,cur){const e=s.loggedMail?' ('+s.loggedMail+' email'+(s.loggedMail===1?'':'s')+')':'';
+  return s.logged+' logged '+(cur?'this week'+e+' · '+s.loggedT+' today':'that week'+e);}
 function scPaceRowHTML(u,s,me){
   const t=teamById(u),q=scQuota(u),f=s.four,cur=s.mon===goalMonday(),wkw=cur?"this week":"that week",WK=cur?"This week":"That week",nm=shortName(u);
   const fu=n=>Math.round(n||0).toLocaleString(),band=p=>p==null||s.live===false?"":GB[goalBand(p)],w=p=>Math.min(100,Math.max(0,p||0));
   const p=scPipe(u,s.mon),amt=l=>fmtK(l.reduce((a,o)=>a+scPipeVal(o),0)),n=(l,wd)=>l.length+" "+wd+(l.length===1?"":"s"),toGo=Math.max(0,SC_GOAL.units-f.units);
   let h='<article class="scpcard"><div class="scph"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
-   '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+' · '+esc(s.mix)+'</small><small class="sclogd">'+s.logged+' logged '+(cur?'this week · '+s.loggedT+' today':'that week')+'</small></span></button>'+
+   '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(userRegion(u)||"")+' · '+esc(s.mix)+'</small><small class="sclogd">'+scLoggedTxt(s,cur)+'</small></span></button>'+
    '<div class="scpact"><button class="lnk scpgo" data-act="scopen" data-id="'+u+'">'+(me?"My week":"The week")+' '+chev()+'</button>'+scBigBtn(u)+'</div></div>';
   /* Hannah, 2026-12-15: no running total on Home. The card leads with AutoTQ units added this week against the 50-a-week goal,
      starting over every Monday, with its pace by today (50 spread over the weekdays); Closed on POs stays beside it. The book-since-Dec-1
@@ -4115,7 +4123,7 @@ function scHomeHTML(){
    '<span class="scupd">'+esc(rmUpdLine())+'</span></div>'+'<div class="scrows">'+(me?[USER]:scReps(mon).filter(u=>!vacant(u))).map(u=>{const s=scState(u,mon),t=teamById(u);
     if(s.four&&!s.inbox&&!s.dial)return scPaceRowHTML(u,s,me);
     return '<div class="scrow pp"><div class="scwhocol"><button class="scwho" data-act="scopen" data-id="'+u+'" title="Open '+esc(t.name)+'’s week">'+faceHTML(u,"lg")+
-     '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+(s.dial?'':esc(userRegion(u)||"")+' · ')+esc(s.mix)+'</small><small class="sclogd">'+(s.line?esc(s.line):s.inbox?(s.mail?'Inbox · '+s.mail.recv+' in · '+s.mail.sent+' out '+(mon===goalMonday()?'this week':'that week'):'Inbox loading…'):s.logged+' logged '+(mon===goalMonday()?'this week · '+s.loggedT+' today':'that week'))+'</small>'+(s.status?'<span class="gst '+GB[s.status]+'">'+GOAL_STATUS[s.status]+'</span>':'')+'</span>'+
+     '<span class="scnm"><b>'+esc(t.name)+'</b><small>'+(s.dial?'':esc(userRegion(u)||"")+' · ')+esc(s.mix)+'</small><small class="sclogd">'+(s.line?esc(s.line):s.inbox?(s.mail?'Inbox · '+s.mail.recv+' in · '+s.mail.sent+' out '+(mon===goalMonday()?'this week':'that week'):'Inbox loading…'):scLoggedTxt(s,mon===goalMonday()))+'</small>'+(s.status?'<span class="gst '+GB[s.status]+'">'+GOAL_STATUS[s.status]+'</span>':'')+'</span>'+
      '<span class="scgo">'+(me?"My week":"The week")+' '+chev()+'</span></button>'+scBigBtn(u)+'</div>'+('<div class="sctiles'+(s.inbox||s.dial?(s.tiles.length===7?' fu7':''):' fu7')+'">'+s.tiles.map(x=>scTileHTML(x,s.live)).join("")+(s.inbox||s.dial?'':fuTileHTML(u,s.today))+'</div>'+scPipeHTML(u,mon))+'</div>';}).join("")+
    (me?[]:RA_REPS.filter(u=>!SC_REPS.includes(u))).map(u=>{const t=teamById(u);
     return '<div class="raentry">'+faceHTML(u,"lg")+'<span class="scnm"><b>'+esc(t.name)+'</b><small>'+esc(t.role)+' · every email and everything in the CRM</small></span>'+raBigBtn(u)+'</div>';}).join("")+(me?scPeersHTML(mon):"")+'</div>'+
